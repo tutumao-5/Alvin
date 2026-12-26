@@ -9,7 +9,8 @@
 1. 小镇开局只有测量花园亮着，点进去。
 2. 点一处破损的地方，听艾文说想法，写下自己的判断，然后开工。凉亭那处要自己在图上画线，把地基分成会算的图形。
 3. 错了可以改，也可以求助，一次给一条提示。改的时候要写理由。
-4. 修好后把材料拖到一起合成，摆进花园，再做一道没有提示的小题。七处都修好，花园和小镇一起变样，之后随时能回来看。花园修好后拼图工坊开放，有三块剪拼。
+4. 修好后把材料拖到一起合成，摆进花园，再做一道没有提示的小题。七处都修好，花园和小镇一起变样，之后随时能回来看。花园修好后拼图工坊门口亮灯开放，有三块剪拼。
+   顶栏的「方格尺」随时能开关，打开后地面和图纸上都有一米见方的格子。
 5. 右上角「老师」进入老师查看，点任意一处，按顺序看最初的判断、求助、修改理由和小题。
 
 记录只存在当前浏览器里。「更多」里可以从头开始。演示请用虚构内容。
@@ -22,7 +23,7 @@
 | `garden-scene.js` | 花园场景，按米摆放部件 |
 | `garden-plan.js` | 按比例的图纸、剪拼和画线分割 |
 | `garden.js`、`garden-town.js` | 修复流程、过程记录、老师查看、小镇地图 |
-| `garden-puzzle.js` | 拼图工坊的三块剪拼。整块提交，撤掉那次提交就回到未开放 |
+| `garden-puzzle.js` | 拼图工坊的三块剪拼。不要时在 `garden.html` 删掉引用它的那一行再打包，小镇上就只亮灯、写未开放 |
 | `model/garden/` | Blender 部件渲染、压缩和字体取字脚本 |
 | `tests/` | 题库核对和全流程点击测试 |
 
@@ -30,6 +31,8 @@
 node build-garden.cjs            # 打包成 Alvin-Town.html
 node tests/data.mjs <台本.html>   # 核对七处答案、小题和文字
 node tests/play.mjs <截图目录> 1440 900   # 用全新的 Chrome 从零点到尾
+node tests/extras.mjs             # 方格尺、一句总结、亮灯和几处中途打断
+node tests/perf.mjs Alvin-Town.html   # 用有画面的 Chrome 量帧率，IDLE=1 量静止时的占用
 ```
 
 重新渲染部件用 `blender -b --factory-startup -P model/garden/garden.py -- farm`，再运行 `python3 model/garden/pack.py`。界面字体取自资源圆体（Resource Han Rounded，SIL OFL 1.1）。
