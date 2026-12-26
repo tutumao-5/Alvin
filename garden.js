@@ -279,7 +279,7 @@
 
   // ---------- 更多 ----------
   function menu() {
-    const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>更多</h2>${TownLink.served ? '<a class="row" href="/#lessons">和艾文上每日一课</a>' : ''}<button class="row" data-again>再听一次开场</button><button class="row warn" data-reset>从头开始</button></div>`; m.className = 'on'; const off = () => { m.className = ''; };
+    const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>更多</h2><button class="row" data-again>再听一次开场</button><button class="row warn" data-reset>从头开始</button></div>`; m.className = 'on'; const off = () => { m.className = ''; };
     m.querySelector('[data-x]').onclick = off; m.querySelector('[data-again]').onclick = () => { off(); intro(); };
     m.querySelector('[data-reset]').onclick = () => { m.innerHTML = `<div class="paper"><h2>真的从头开始吗？</h2><p>${DEMO ? '后面四处会回到没修的样子，写过的想法也会清掉。花园和工坊保持修好。' : '修好的地方和写过的想法都会清掉，找不回来。'}</p><div class="pick2"><button data-no>不清</button><button class="warn" data-yes>清掉，从头开始</button></div></div>`; m.querySelector('[data-no]').onclick = off; m.querySelector('[data-yes]').onclick = reset; };
   }

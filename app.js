@@ -9,6 +9,8 @@ function valid(v){return validateDay(v)&&validSpeech(v)&&v.history.every(r=>vali
 const rehearsal=!connectedStudent&&UNIT.find(c=>location.hash==='#practice-'+numLabel(c.id))
 let s=newDay(rehearsal||UNIT[0]),page='学生',screen=rehearsal?'work':'home',timer,localOK=true
 const inviteKey=key+'-invitation-1'
+// 有本机服务或线上服务时，小镇就是学生端，这个页面只当教师端用
+const teacherOnly=!connectedStudent&&!rehearsal&&!!document.querySelector('meta[name="alvin-teacher"]')
 if(rehearsal){
  document.title='临时试教 · 艾文小镇'
  $('header').insertAdjacentHTML('beforebegin','<aside class="rehearsal">临时试教 · 不计入学习记录，刷新后清空</aside>')
@@ -29,23 +31,25 @@ function acceptInvite(){
 }
 function resetDemo(){
  if(rehearsal){location.reload();return}
- if(!confirm('清空本机个人记录和备课草稿并返回欢迎页？已导入的班级摘要保留，可在相应课次单独清空。'))return
+ if(!confirm('清空本机个人记录和备课草稿'+(teacherOnly?'':'并返回欢迎页')+'？已导入的班级摘要保留，可在相应课次单独清空。'))return
  dailyDrafts.clear()
  s=newDay(UNIT[0]);previewId=0;teacherStep=0
  try{localStorage.removeItem(inviteKey);localStorage.setItem(key,JSON.stringify(s))}catch{}
- openInvitation()
+ teacherOnly?go('教师'):openInvitation()
 }
 function save(){if(rehearsal)return;if(connectedStudent)pupilChanged();try{localStorage.setItem(key,JSON.stringify(s))}catch{localOK=false;msg('存储不可用，请导出本次记录')}}
 function msg(t){$('#toast').innerText=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').innerText='',3100)}
 function log(t){s.logs.push(new Date().toTimeString().slice(0,5)+'　'+t);save()}
 function pop(title,body,keepMic=false){endVoice('',keepMic);dlg.innerHTML='<button class="close" onclick="dlg.close()">×</button><h2>'+title+'</h2>'+body;dlg.showModal()}
+function enterDesk(){
+ previewId=s.day||1
+ teacherStep=s.assignedAt||s.complete||s.dialogue?.turn||s.clues?.length||s.proof?.length?1:0
+ townArrive()
+}
 function go(p,view='home'){
  if(p!=='学生'&&(p!=='教师'||connectedStudent))return
- if(p==='教师'&&page!=='教师'){
-  previewId=s.day||1
-  teacherStep=s.assignedAt||s.complete||s.dialogue?.turn||s.clues?.length||s.proof?.length?1:0
-  townArrive()
- }
+ if(p==='学生'&&teacherOnly){location.href=townBase();return}
+ if(p==='教师'&&page!=='教师')enterDesk()
  endVoice()
  cancelModel()
  dlg.close();clearTimeout(timer);$('#toast').textContent=''
@@ -62,7 +66,7 @@ if(page==='教师')unitTeacher();else if(screen==='home')home();else work()
 }
 function options(){pop('演示设置',`<button class="listbtn" onclick="modelPanel()">对话设置 <span>${liveModel.enabled?'DeepSeek 已连接':'连接 DeepSeek'} ›</span></button>
 ${canRecord||BrowserMic?`<button class="listbtn" onclick="voiceSettings()">听写方式 <span>${talkVoice.engine==='windows'?'本机听写':talkVoice.engine==='browser'?'浏览器听写':'未选择'} ›</span></button>`:''}
-<p>本机学习记录可随时导出。录音和图片仅用于回看。</p><button class="listbtn" onclick="openInvitation()">重看艾文的邀请信 <span>›</span></button><button onclick="download()">导出记录</button> <label class="btn">导入记录<input hidden type="file" accept=".json" onchange="restore(this)"></label><hr><button onclick="resetDemo()">重置演示</button>`)}
+<p>本机学习记录可随时导出。录音和图片仅用于回看。</p>${teacherOnly?'':'<button class="listbtn" onclick="openInvitation()">重看艾文的邀请信 <span>›</span></button>'}<button onclick="download()">导出记录</button> <label class="btn">导入记录<input hidden type="file" accept=".json" onchange="restore(this)"></label><hr><button onclick="resetDemo()">重置演示</button>`)}
 function download(){downloadData({...s,learner:learnerId(),trial:!!rehearsal},'Alvin.json')}
 async function restore(el){try{let v=JSON.parse(await el.files[0].text());if(!!v.trial!==!!rehearsal)return msg('试教与正式记录分开，请选择对应的文件。');if(!sets[v.id]||!Number.isInteger(v.id)||!Number.isInteger(v.draft)||!sets[v.draft]||!Number.isInteger(v.stage)||v.stage<0||v.stage>4||!Number.isInteger(v.color)||!palette[v.color]||!['logs','tiles','proof','practice','history'].every(k=>Array.isArray(v[k]))||!v.wrong||!valid(v)||[v.cut,v.rotation,v.lesson].some(x=>x!=null&&!Number.isInteger(x)))throw Error();if(confirm('替换本机记录？')){s=v;previewId=0;teacherStep=0;go('学生')}}catch{msg('无法读取记录')}}
 const phases=['找出对应的高','剪拼图形','计算面积','密铺广场','广场已建成']
@@ -214,14 +218,15 @@ function publish(){
  if(!title)return msg('请填写任务名称')
  if(!archiveActive())return
  roamReset();s={...fresh(),still:s.still,title,id,draft:id,history:s.history,learner:s.learner}
- log('教师发布 · '+title);go('学生');msg('已发布，学生端已同步')
+ log('教师发布 · '+title);go(teacherOnly?'教师':'学生');msg('已发布，学生端已同步')
 }
+if(teacherOnly){enterDesk();page='教师';screen='home'}
 if(!connectedStudent)draw()
 if(typeof startGroup==='function')startGroup()
 if(!connectedStudent&&/^#town(=|$)/.test(location.hash))openTown(location.hash)
 else if(!connectedStudent&&location.hash==='#lessons'){history.replaceState(null,'',location.pathname);go('学生')}
 if(liveModel.enabled&&location.hash==='#connected'){
- history.replaceState(null,'',location.pathname)
+ history.replaceState(null,'',location.pathname+(teacherOnly?'#town':''))
  if(deskBefore()==='town')openTown('#town')
  msg('DeepSeek 已通过测试，艾文和专家可以对话了。')
 }

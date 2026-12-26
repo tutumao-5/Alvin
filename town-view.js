@@ -191,7 +191,7 @@ function openTown(hash){
  const key=hash.split('=')[1]||''
  townPick=/^[a-z]+\.[a-z]+$/.test(key)?key:'';townFollow=!townPick
  classView='town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
- history.replaceState(null,'',location.pathname+location.search)
+ history.replaceState(null,'',location.pathname+location.search+(teacherOnly?'#town':'')) // 刷新后还在教师端
  draw()
  const now=$('.town-list [aria-pressed=true]'),list=$('.town-list')
  if(now)list.scrollTop=now.offsetTop-list.offsetTop-list.clientHeight/2

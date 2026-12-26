@@ -21,7 +21,7 @@ function open(hash){
  const calls=[]
  const state=script.runInNewContext({
   location:{hash,reload:()=>calls.push('reload')},liveModel:{enabled:false},
-  document:{querySelector:()=>({insertAdjacentHTML(){}})},
+  document:{querySelector:q=>q.startsWith('meta')?null:{insertAdjacentHTML(){}}},
   localStorage:{
    getItem(k){calls.push('get');return store.get(k)},
    setItem(k,v){calls.push('set');store.set(k,v)},
