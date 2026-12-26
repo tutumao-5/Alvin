@@ -46,13 +46,14 @@ const Plan = (() => {
     }
     node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${ruler}${after}</svg>`;
     const svg = node.firstChild;
-    const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut);
+    const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut, o.joined);
     if (id === 'pavilion') liner(svg, P, u, hint, o);
     if (hint === 3 && id === 'sea') svg.querySelectorAll('.zone').forEach(z => { const f = () => o.onTick && o.onTick(z.dataset.zone); z.onclick = f; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
   }
-  function cutter(svg, el, done) {
+  function cutter(svg, el, done, joined) {
     let x0 = 0, off = 0, drag = false, fin = false; const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return p; };
     const put = (x, y = 0) => { off = x; el.setAttribute('transform', `translate(${x} ${y})`); };
+    if (joined) { fin = true; el.classList.add('set'); put(6); svg.classList.add('joined'); el.querySelector('text').textContent = ''; } // 拼好了就一直是拼好的样子
     const finish = () => { if (fin) return; fin = true; el.classList.add('set'); const s = off, t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 420); put(s + (6 - s) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); else { svg.classList.add('joined'); el.querySelector('text').textContent = ''; done && done(); } })(t0); };
     el.addEventListener('pointerdown', e => { if (fin) return; drag = true; x0 = at(e).x - off; el.setPointerCapture(e.pointerId); e.preventDefault(); });
     el.addEventListener('pointermove', e => { if (drag) { const x = Math.max(-.4, Math.min(6.3, at(e).x - x0)); put(x); if (x > 5.1) { drag = false; finish(); } } });

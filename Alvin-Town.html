@@ -52,7 +52,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .ch{display:flex;align-items:center;gap:11px;padding:12px 10px 10px 16px;flex:none}.ch h2{font-size:21px}.ch small{color:var(--soft);font-size:14px;line-height:1.2;display:block}.ch .no{width:40px;height:40px;border-radius:50%;background:var(--amber);color:#fff;font-size:23px;font-weight:900;display:grid;place-items:center;flex:none}
 .x{width:44px;height:44px;border-radius:50%;margin-left:auto;font-size:28px;line-height:1;color:var(--soft);flex:none}.x:hover{background:#f0e3c4}
 .cb{overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:11px;flex:1;overscroll-behavior:contain}
-.cb>*{flex:none}.cb h3{font-size:17px}
+.cf{flex:none;padding:11px 16px 17px;box-shadow:0 -7px 12px -6px #5a3a1833;z-index:1}.cf .go{min-height:52px}.cb>*{flex:none}.cb h3{font-size:17px}
 .ask{font-size:18px;line-height:1.55;font-weight:900;user-select:text;-webkit-user-select:text}
 .screen{background:var(--navy);border:5px solid #f3ead6;outline:3px solid var(--teal);outline-offset:-1px;border-radius:24px;overflow:hidden;margin:3px}
 .screen svg{width:100%;height:auto;max-height:216px;touch-action:none}
@@ -718,13 +718,14 @@ const Plan = (() => {
     }
     node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${ruler}${after}</svg>`;
     const svg = node.firstChild;
-    const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut);
+    const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut, o.joined);
     if (id === 'pavilion') liner(svg, P, u, hint, o);
     if (hint === 3 && id === 'sea') svg.querySelectorAll('.zone').forEach(z => { const f = () => o.onTick && o.onTick(z.dataset.zone); z.onclick = f; z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
   }
-  function cutter(svg, el, done) {
+  function cutter(svg, el, done, joined) {
     let x0 = 0, off = 0, drag = false, fin = false; const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return p; };
     const put = (x, y = 0) => { off = x; el.setAttribute('transform', `translate(${x} ${y})`); };
+    if (joined) { fin = true; el.classList.add('set'); put(6); svg.classList.add('joined'); el.querySelector('text').textContent = ''; } // 拼好了就一直是拼好的样子
     const finish = () => { if (fin) return; fin = true; el.classList.add('set'); const s = off, t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 420); put(s + (6 - s) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); else { svg.classList.add('joined'); el.querySelector('text').textContent = ''; done && done(); } })(t0); };
     el.addEventListener('pointerdown', e => { if (fin) return; drag = true; x0 = at(e).x - off; el.setPointerCapture(e.pointerId); e.preventDefault(); });
     el.addEventListener('pointermove', e => { if (drag) { const x = Math.max(-.4, Math.min(6.3, at(e).x - x0)); put(x); if (x > 5.1) { drag = false; finish(); } } });
@@ -899,7 +900,8 @@ const Workshop = (() => {
     const K = SETS[i], q = item(i), set = q.edge != null && !live, p = put(K, q.x, q.y, q.r), c = mid(p); let g = ''; for (let x = 0; x <= VW; x++) g += `<path class="g" d="M${x} 0V${VH}"/>`; for (let y = .6; y < VH; y++) g += `<path class="g" d="M0 ${y}H${VW}"/>`;
     const lab = (poly, list, hide) => list.filter(([e]) => !hide.includes(e)).map(([e, t]) => { const o = outward(poly, e); return `<text x="${o[0]}" y="${o[1] + .18}">${t}</text>`; }).join('');
     const h = K.height ? `<path class="ht" d="M${K.height[0]}L${K.height[1]}"/><path class="ht sq" d="M${K.height[1][0] + .3} ${K.height[1][1]}v-.3h-.3"/><text x="${K.height[0][0] + .62}" y="${(K.height[0][1] + K.height[1][1]) / 2 + .5}">${K.height[2]}</text>` : '';
-    const inner = set ? (K.fits ? [[1], [2]] : [[q.edge], [q.edge]]) : [[], []], rot = K.turn && !set ? `<g class="rot" data-rot role="button" aria-label="转一转" transform="translate(${Math.min(VW - .8, c[0])} ${Math.min(...p.map(v => v[1])) - .85})"><circle r=".6"/><path transform="scale(-1 1)" d="M-.28 .12A.31 .31 0 1 0 -.2 -.24M-.24 -.42V-.2H-.02"/></g>` : '';
+    const top = Math.min(...p.map(v => v[1])) - .85, tag = K.moveLabels.some(([e]) => { const o = outward(p, e); return Math.abs(o[0] - c[0]) < 1.2 && Math.abs(o[1] - top) < .95; }); // 上边标着数，按钮就让到旁边
+    const inner = set ? (K.fits ? [[1], [2]] : [[q.edge], [q.edge]]) : [[], []], rot = K.turn && !set ? `<g class="rot" data-rot role="button" aria-label="转一转" transform="translate(${Math.min(VW - .8, c[0] + (tag ? 1.4 : 0))} ${top})"><circle r=".6"/><path transform="scale(-1 1)" d="M-.28 .12A.31 .31 0 1 0 -.2 -.24M-.24 -.42V-.2H-.02"/></g>` : '';
     $('#mat').innerHTML = `<svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="${K.title}">${DEFS}${g}<polygon class="piece" points="${pts(K.base)}" fill="url(#${K.color})"/>${h}<g class="mv" tabindex="${set ? -1 : 0}" role="button" aria-label="要拼的一块"><polygon class="piece" points="${pts(K.move)}" transform="translate(${q.x} ${q.y}) rotate(${q.r} ${mid(K.move)})" fill="url(#${K.color})"/></g>${lab(K.base, K.baseLabels, inner[0])}${lab(p, K.moveLabels, inner[1])}${set ? `<polygon class="frame" points="${pts(join(K, q.edge))}"/>` : ''}${rot}</svg>`;
     if (!set) hands(i);
   }
@@ -962,7 +964,7 @@ window.Workshop = Workshop;
   const NO = '①②③④⑤⑥⑦', $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const nb = s => esc(s).replace(/[\d.]+ (平方米|平方分米|分米|米|块|株|枚)[，。！？；：、]*/g, m => `<span class="nb">${m}</span>`); // 数和单位不拆行
   const talk = t => String(t ?? '').split(/(?<=[，。！？；：])(?![”」])/).map(c => c.length < 15 ? `<span class="nb">${esc(c)}</span>` : nb(c)).join(''); // 说话按半句换行
-  const RULED = '打开方格尺看图形';
+  const RULED = '打开方格尺看图形', JOINED = '把角剪下来拼成了长方形';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const DECO0 = { fence: [-.55, 3], path: [5.6, 5.45], lawn: [1.9, .55], flowerbed: [10.4, .5], pond: [.35, 5.6], pavilion: [10.8, 7.3], sea: [3.9, 9.2] };
 
@@ -1078,22 +1080,22 @@ window.Workshop = Workshop;
   function card(id) {
     const t = BY[id], q = s.spots[id], e = $('#card'), d = q.draft, u = t.steps[0].unit, hints = t.hints.slice(0, q.hints);
     const hintBox = q.hints ? `<ol class="hints">${hints.map((h, i) => `<li class="${i === q.hints - 1 ? 'now' : ''}">${h}</li>`).join('')}</ol>` : '';
-    let body = '';
+    let body = '', foot = ''; // foot 是一直看得见的主按钮
     if (q.stage === 'new') {
       body = `<div class="quote">${face('puzzle')}<p>“${nb(t.alvin.say)}”</p></div><h3>艾文说得对吗？</h3>
         <div class="pick2"><button data-j="yes" class="${d.j === 'yes' ? 'on' : ''}">对，就用 <span class="nb">${t.alvin.value} ${u}</span></button><button data-j="no" class="${d.j === 'no' ? 'on' : ''}">不对，我来算</button></div>
-        ${d.j ? `${d.j === 'no' ? `<h3>${t.steps[0].ask}</h3>${numPad(u, d.n || '')}` : ''}<label class="note"><span>先写下你的想法</span><textarea id="why" rows="2" maxlength="120" placeholder="我是这样想的……">${esc(d.why || '')}</textarea></label><button class="go" data-go>开工</button>` : ''}`;
+        ${d.j ? `${d.j === 'no' ? `<h3>${t.steps[0].ask}</h3>${numPad(u, d.n || '')}` : ''}<label class="note"><span>先写下你的想法</span><textarea id="why" rows="2" maxlength="120" placeholder="我是这样想的……">${esc(d.why || '')}</textarea></label>${words(t)}` : ''}`; if (d.j) foot = '<button class="go" data-go>开工</button>';
     } else if (q.stage === 'try') {
       const l = builds(id).at(-1), left = 3 - q.hints;
       body = `<div class="oops"><b>${t.repair.verb} ${l.value} ${u}</b><p>${nb(result(t, l.value))}</p></div>${hintBox}
         ${left ? `<button class="help" data-help><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/></svg>${q.hints ? '再给一条提示' : '求助，给一条提示'}</button>` : ''}
-        <h3>改成多少？</h3>${numPad(u, d.n || '')}<label class="note"><span>我改了什么，为什么</span><textarea id="why" rows="2" maxlength="160" placeholder="刚才……，现在……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>重新施工</button>`;
+        <h3>改成多少？</h3>${numPad(u, d.n || '')}<label class="note"><span>我改了什么，为什么</span><textarea id="why" rows="2" maxlength="160" placeholder="刚才……，现在……">${esc(d.why || '')}</textarea></label>${words(t)}`; foot = '<button class="go" data-go>重新施工</button>';
     } else if (q.stage === 'teach') {
-      body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
+      body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}`; foot = '<button class="go" data-go>讲给艾文听</button>';
     } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p class="stamp">${stamp(id)}</p><p>${t.solution}</p></div>${timeline(id)}<button class="help" data-r>${passed(id) ? '再做一次小题' : '做小题'}</button>`;
-    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${nb(t.ask)}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
+    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${nb(t.ask)}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>${foot ? `<div class="cf">${foot}</div>` : ''}`;
     const lines = !!t.steps[0].draw && ['new', 'try'].includes(q.stage), told = () => { const c = $('#cut'); if (c) c.innerHTML = q.cut ? cutText(q.cut) : lines ? '在图上画线：从边上一个点，拉到另一个点。' : ''; }; told();
-    Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
+    Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: JOINED }); }, joined: q.log.some(e => e.what === JOINED), onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
     wire(id, e);
   }
   function wire(id, e) {
@@ -1105,13 +1107,14 @@ window.Workshop = Workshop;
     const h = e.querySelector('[data-help]'); if (h) h.onclick = () => { snd.tap(); q.hints++; rec(id, 'hint', { n: q.hints, text: t.hints[q.hints - 1] }); card(id); e.querySelector('.cb').scrollTop = 0; say(t.hints[q.hints - 1]); };
     const again = e.querySelector('[data-r]'); if (again) again.onclick = () => { snd.tap(); quiz(id); };
     if (!go) return;
-    const need = (el, m) => { toast(m); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); };
+    const need = (el, m) => { toast(m); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); };
     go.onclick = () => {
       const why = (box ? box.value : '').trim();
       if (q.stage === 'teach') { if (why.length < 4) return need(box, '多说一点，艾文才听得懂'); rec(id, 'teach', { why }); q.stage = 'merge'; q.draft = {}; save(); snd.good(); show('card', false); say(t.learn, 'happy'); setTimeout(() => view === id && merge(id), 2600); return; }
       const n = q.stage === 'new' && d.j === 'yes' ? t.alvin.value : val(d.n || '');
       if (n == null || n <= 0) return need(e.querySelector('.num'), '先填一个数'); if (q.stage === 'try' && n === builds(id).at(-1).value) return need(e.querySelector('.num'), '这个数刚才试过了，换一个想想');
       if (t.steps[0].draw && !q.cut && !(q.stage === 'new' && d.j === 'yes')) { e.querySelector('.cb').scrollTop = 0; return need($('#plan'), '先在图上画一条线，分一分'); }
+      if (q.stage === 'new' && why.length < 2) return need(box, '先写一点你的想法，再开工');
       if (q.stage === 'try' && why.length < 4) return need(box, '写一写你为什么这样改');
       if (q.stage === 'new') rec(id, 'first', { agree: d.j === 'yes', value: n, why }); else rec(id, 'revise', { from: builds(id).at(-1).value, value: n, why, hints: q.hints });
       work(id, n, q.stage === 'new');
