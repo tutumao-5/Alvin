@@ -1,10 +1,13 @@
 // Run with Node from this folder. All assets stay local.
 const fs=require('fs'),assert=require('node:assert/strict')
 const read=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'')
-const scripts=['town.js','course.js','diagrams.js','unit.js','app.js']
+const scripts=['town.js','course.js','diagrams.js','unit.js','dialogue.js','teaching.js','teaching-tools.js','ink-weights.js','ink.js','model-chat.js','voice.js','verification.js','teacher.js','rubric.js','class-sync.js','app.js']
 const {UNIT,weeks,unitDiagram}=Function(read('course.js')+'\n'+read('diagrams.js')+'\nreturn {UNIT,weeks,unitDiagram}')()
 const write=(file,data)=>fs.writeFileSync(file,data,'utf8')
 const pad=i=>String(i).padStart(2,'0')
+const {verification,followupChecks}=require('./verification.js')
+const extraChecks=[5*7-4,4,8*5,200*150/10000,3*100-80,14*6/2,8*5/2,16*5/2,36*2/(5+7),8*6-4*3/2,(8+6/2)*2,12-(12-3+1),360/60,48/2/4,(8/2)*(9/3),20*12*2,8*4/2+(4+6)*4/2,15/3*6,4*8*6,24*3*2]
+assert.equal(followupChecks.length,UNIT.length)
 const answers=[5*3-2,Math.sqrt(25-9),10*4,300*200/1e4,2*1e6/1e4,8*5/2,10*6/2,(4+10)*3/2,24*2/12,10*6-4*2,12+6/2,12-(12-1),360-3*108,5*3*2,6*6/4,12*6,6*2/2+12*2/2,72/(2*1),36*5,24*12/2]
 const checks=[4*6-3,8,9*6,1e4/(50*25),400/100,12*3/2,9*4/2-9*4/2,(5+9)*4/2,40*2/16,9*7-3*2,18+8/2,10-(10-2),360/120,4*4*2,6*8/4,16*8,8*3/2+10*2/2,12*4/2,4*6*7,(5*3)*(4*3)]
 assert.equal(UNIT.length,20)
@@ -14,6 +17,9 @@ UNIT.forEach((c,i)=>{
  assert.equal(c.week,Math.ceil(c.id/5))
  assert.equal(c.answer,answers[i])
  assert.equal(c.result,checks[i])
+ const extra=verification(c,1)
+ assert.equal(extra.result,extraChecks[i])
+ assert.ok(extra.check&&extra.check!==c.check&&extra.measure&&extra.review)
  assert.notEqual(c.answer,c.wrong)
  assert.ok(Object.values(c).every(v=>v!=null&&String(v).trim()!==''||Array.isArray(v)))
  for(const p of c.pre){
@@ -90,7 +96,7 @@ for(const c of UNIT)sheet('第 '+c.week+' 周　/　'+weeks[c.week-1],pad(c.id)+
 write('Alvin-guide.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>艾文小镇 · 五年级数学教学资源</title><style>'+
  '@page{size:A4;margin:0}*{box-sizing:border-box}body{background:#f0f6f4;margin:0;color:#203e42;font:15px/1.65 "Microsoft YaHei",sans-serif}article{width:210mm;min-height:296mm;padding:15mm 16mm;margin:16px auto;background:white;break-after:page}article:last-child{break-after:auto}header,span,b,.tag{color:#087565}header{border-bottom:2px solid #198571;padding:0 0 12px;font-weight:bold;font-size:14px}span{float:right}h1{font-size:28px;margin:16px 0 12px}h2{font-size:20px;margin:20px 0 6px}p{margin:7px 0 12px}.intro{background:#edf8f2;padding:14px;border-left:4px solid #148771;margin:14px 0}.line{display:grid;grid-template-columns:120px 1fr;gap:10px;border-bottom:1px solid #dae6e3;padding:10px 0}.task{display:grid;grid-template-columns:48% 1fr;align-items:center;gap:16px;margin:16px 0}table{border-collapse:collapse;font-size:13px;line-height:1.38;width:100%}td,th{border:1px solid #c6dcd4;text-align:left;padding:4px 6px}th{background:#dff5eb}td:first-child{width:21%;color:#0a6b61}td:nth-child(2),td:nth-child(3){min-width:68px}svg{width:100%;display:block}hr{border:0;border-top:1px solid #c4dcd4;margin-top:22px}@media print{body{background:white;print-color-adjust:exact}article{margin:0;min-height:0}}@media screen and (max-width:800px){article{width:auto;padding:18px;min-height:0}.task{display:block}.line{grid-template-columns:1fr}td,th{padding:3px}td:nth-child(2),td:nth-child(3){min-width:0}}'+
 '</style><body>'+pages.join('')+'</body></html>')
-console.log(UNIT.length+' lessons, 40 numeric checks, '+pages.length+' printable sheets, all prerequisites verified')
+console.log(UNIT.length+' lessons, 60 numeric checks, '+pages.length+' printable sheets, all prerequisites verified')
 const pupil=UNIT.map(c=>`<article>
  <header>ALVIN　/　艾文小镇　　·　　第 ${c.week} 周　${weeks[c.week-1]}<span>小老师 ____________　日期 ____________</span></header>
  <h1>${pad(c.id)}　${c.name}</h1>
@@ -116,5 +122,5 @@ for(let i=1;i<=25;i++)assets['walk'+i]=asset('walk/'+String(i).padStart(2,'0'))
 const app=read('app.js').replace('src="assets/alvin.png"','src="${images.alvin}"')
 const town=read('town.js').replace(/function stepSources\(\)\{[\s\S]*?\n\}/,"function stepSources(){return Array.from({length:25},(_,i)=>images['walk'+(i+1)])}").replace('src="assets/motion-bg.png"','src="${images[\'motion-bg\']}"').replace('"assets/\'+(mood?', '"\'+images[mood?').replace("'alvin')+'.png", "'alvin']+'")
 if((app+town).includes('assets/'))throw Error('asset paths left')
-const html=read('index.html').replace('<link rel="stylesheet" href="unit.css">','').replace(/<link rel=.*?>/,()=>'<style>'+read('style.css')+'\n'+read('unit.css')+'</style>').replace(/<script src=.*/,()=>'<script>const images='+JSON.stringify(assets)+';<\/script>\n<script>'+[town,read('course.js'),read('diagrams.js'),read('unit.js')].join('\n')+'<\/script>\n<script>'+app+'<\/script>')
+const html=read('index.html').replace('<link rel="stylesheet" href="teaching.css">','').replace('<link rel="stylesheet" href="unit.css">','').replace(/<link rel=.*?>/,()=>'<style>'+read('style.css')+'\n'+read('unit.css')+'\n'+read('teaching.css')+'</style>').replace(/<script src=.*/,()=>'<script>const images='+JSON.stringify(assets)+';<\/script>\n<script>'+[town,read('course.js'),...scripts.slice(2,-1).map(read)].join('\n')+'<\/script>\n<script>'+app+'<\/script>')
 fs.writeFileSync('Alvin-Unit.html',html);console.log(html.length)
