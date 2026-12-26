@@ -4,7 +4,7 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
-root = Path(__file__).resolve().parents[2]; text = set(''.join((root / f).read_text('utf8') for f in ('garden.html', 'garden-tasks.js', 'garden.js', 'garden-plan.js', 'garden-scene.js', 'garden-town.js', 'garden-puzzle.js') if (root / f).exists()))
+root = Path(__file__).resolve().parents[2]; text = set(''.join((root / f).read_text('utf8') for f in ('garden.html', 'garden-tasks.js', 'garden.js', 'garden-plan.js', 'garden-scene.js', 'garden-town.js', 'garden-puzzle.js', 'garden-lite-data.js', 'garden-lite-art.js', 'garden-lite.js') if (root / f).exists()))
 text |= set(chr(c) for c in range(32, 127)) | set('，。、；：？！“”‘’（）《》…—·×÷−＋＝①②③④⑤⑥⑦⑧⑨⑩⌫')
 o = subset.Options(); o.layout_features = ['kern', 'palt', 'tnum']; o.name_IDs = [0, 1, 2, 13, 14]; o.notdef_outline = True
 f = TTFont(sys.argv[1]); print([(a.axisTag, a.minValue, a.maxValue) for a in f['fvar'].axes])

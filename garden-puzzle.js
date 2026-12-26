@@ -81,13 +81,14 @@ const Workshop = (() => {
   function sparkle() { const r = $('#mat').getBoundingClientRect(), f = document.getElementById('float'); for (let i = 0; i < 26; i++) { const d = document.createElement('i'), a = i / 26 * 6.28, v = 120 + (i % 5) * 40; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--x:${Math.cos(a) * v}px;--y:${Math.sin(a) * v}px;background:${['#ffb515', '#64ffcc', '#ff866b', '#fff'][i % 4]};animation-duration:.9s`; f.append(d); setTimeout(() => d.remove(), 950); } }
 
   // ---------- 右边的卡片 ----------
+  const found = i => { const e = item(i).log.filter(x => x.type === 'say').at(-1); return e ? `<div class="yes"><b>我的发现</b><p>${esc(e.why)}</p></div>` : ''; };
   const steps = i => `<div class="steps">${SETS.map((_, k) => `<i class="${item(k).stage === 'done' ? 'ok' : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
   function side(i) {
     const K = SETS[i], q = item(i), e = $('.side'), head = `<header class="ch"><span class="no">${i + 1}</span><div><h2>${K.title}</h2><small>来自花园的${K.name}</small></div></header>`;
     let b = `<p class="ask">${K.ask}</p>`;
     if (q.stage === 'play') b += `<p class="cut">${K.turn ? '点一下转一转，拖过去拼起来。' : '拖动剪下的角，拼到右边。'}</p>`;
     else if (q.stage === 'say') b += `<div class="yes"><b>拼成了${K.made}！</b></div><label class="note big"><span>${K.say}</span><textarea id="pw" rows="4" maxlength="200" placeholder="我发现……">${esc(q.draft)}</textarea></label><div class="words">${K.words.map(w => `<button type="button" data-w="${w}">${w}</button>`).join('')}</div><button class="go" data-go>讲给艾文听</button>`;
-    else b += `<div class="yes"><b>我的发现</b><p>${esc(q.log.filter(x => x.type === 'say').at(-1).why)}</p></div><p class="sumline">${K.sum}</p><button class="go" data-next>${i < 2 ? '拼下一块' : '工坊修好了'}</button>`;
+    else b += `${found(i)}<p class="sumline">${K.sum}</p><button class="go" data-next>${i < 2 ? '拼下一块' : '工坊修好了'}</button>`;
     e.innerHTML = head + `<div class="cb">${steps(i)}${b}</div>`;
     const t = e.querySelector('#pw'); if (t) { t.oninput = () => { q.draft = t.value; G().save(); }; e.querySelectorAll('[data-w]').forEach(w => w.onclick = () => { G().snd.tap(); const p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + w.dataset.w + t.value.slice(p); t.focus({ preventScroll: true }); t.selectionStart = t.selectionEnd = p + w.dataset.w.length; t.oninput(); }); }
     const go = e.querySelector('[data-go]'); if (go) go.onclick = () => { const why = t.value.trim(); if (why.length < 4) { t.classList.remove('miss'); void t.offsetWidth; t.classList.add('miss'); return G().toast('多说一点，艾文才听得懂'); } rec(i, 'say', { why }); q.stage = 'done'; q.draft = ''; G().save(); G().snd.good(); side(i); tell(K.reply, 'happy'); };
@@ -95,7 +96,7 @@ const Workshop = (() => {
   }
   function menu() { // 三块都拼好以后再来
     const e = $('.side'); e.innerHTML = `<header class="ch"><span class="no">拼</span><div><h2>拼图工坊</h2><small>点一块，看看当时怎么拼的</small></div></header><div class="cb"><div class="shops">${SETS.map((K, i) => `<button data-i="${i}">${mini(i)}<span>${K.title}</span></button>`).join('')}</div></div>`;
-    e.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { G().snd.tap(); const i = +b.dataset.i; draw(i); tell(SETS[i].reply, 'happy'); const c = e.querySelector('.cb'); c.querySelectorAll('.yes,.sumline').forEach(x => x.remove()); c.insertAdjacentHTML('beforeend', `<div class="yes"><b>我的发现</b><p>${esc(item(i).log.filter(x => x.type === 'say').at(-1).why)}</p></div><p class="sumline">${SETS[i].sum}</p>`); });
+    e.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { G().snd.tap(); const i = +b.dataset.i; draw(i); tell(SETS[i].reply, 'happy'); const c = e.querySelector('.cb'); c.querySelectorAll('.yes,.sumline').forEach(x => x.remove()); c.insertAdjacentHTML('beforeend', `${found(i)}<p class="sumline">${SETS[i].sum}</p>`); });
   }
   const mini = i => { const K = SETS[i], q = item(i); if (q.edge == null) return ''; const p = [...K.base, ...put(K, q.x, q.y, q.r)], x = p.map(v => v[0]), y = p.map(v => v[1]), a = Math.min(...x) - .5, b = Math.min(...y) - .5; return `<svg class="pmini" viewBox="${a} ${b} ${Math.max(...x) - a + .5} ${Math.max(...y) - b + .5}" role="img" aria-label="拼成的样子" style="max-height:78px"><polygon points="${pts(K.base)}" fill="#54c4ea88" stroke="#64ffcc" stroke-width=".12"/><polygon points="${pts(put(K, q.x, q.y, q.r))}" fill="#ffb51588" stroke="#ffd15c" stroke-width=".12"/></svg>`; };
   function show(i) { S().at = i; G().save(); const K = SETS[i], q = item(i); draw(i); side(i); tell(q.stage === 'play' ? (K.turn ? '两块一样，怎么拼才严丝合缝？' : '剪下的这个角，能拼到哪里去？') : q.stage === 'say' ? `拼成${K.made}啦！` : K.reply, q.stage === 'play' ? 'puzzle' : 'happy'); }
@@ -106,8 +107,8 @@ const Workshop = (() => {
   function hide() { on = false; root.className = ''; document.body.classList.remove('inshop'); }
 
   // ---------- 老师查看 ----------
-  const brief = () => { const p = G().state.puzzle; if (!p) return '还没开始'; const n = p.items.filter(q => q.stage === 'done').length; return n === 3 ? '三块都拼好了，也讲了发现' : `拼好 ${p.items.filter(q => q.edge != null).length} 块，讲了 ${n} 块`; };
-  function review() { const p = G().state.puzzle; return SETS.map((K, i) => { const q = p.items[i], j = q.log.find(e => e.type === 'join'); return `<h3>${i + 1} ${K.title}</h3><ol class="line">${j ? `<li class="ok"><b>拼成了</b><div>${K.made}${K.turn ? `，转了 ${j.turns} 次` : ''}，${j.tries ? `试了 ${j.tries + 1} 次才对上` : '一次就对上'}<br>${mini(i)}</div></li>` : '<li><b>还没拼好</b><div></div></li>'}${q.log.filter(e => e.type === 'say').map(e => `<li class="r"><b>${K.say}</b><div><q>${esc(e.why)}</q></div></li>`).join('')}</ol>`; }).join(''); }
+  const brief = () => { const p = G().state.puzzle; if (!p) return '还没开始'; const n = p.items.filter(q => q.stage === 'done').length; return n === 3 ? (p.items.some(q => q.log.length) ? '三块都拼好了，也讲了发现' : '已经修好，没有过程记录') : `拼好 ${p.items.filter(q => q.edge != null).length} 块，讲了 ${n} 块`; };
+  function review() { const p = G().state.puzzle; return SETS.map((K, i) => { const q = p.items[i], j = q.log.find(e => e.type === 'join'); return `<h3>${i + 1} ${K.title}</h3><ol class="line">${j ? `<li class="ok"><b>拼成了</b><div>${K.made}${K.turn ? `，转了 ${j.turns} 次` : ''}，${j.tries ? `试了 ${j.tries + 1} 次才对上` : '一次就对上'}<br>${mini(i)}</div></li>` : `<li><b>${q.stage === 'done' ? '已经修好，没有过程记录' : '还没拼好'}</b><div></div></li>`}${q.log.filter(e => e.type === 'say').map(e => `<li class="r"><b>${K.say}</b><div><q>${esc(e.why)}</q></div></li>`).join('')}</ol>`; }).join(''); }
   return { open, hide, progress, brief, review, SETS, goals, join, put, get on() { return on; } };
 })();
 window.Workshop = Workshop;

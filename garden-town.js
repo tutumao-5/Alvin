@@ -16,8 +16,9 @@ const Town = (() => {
   let on = false, D = 1, k = 1, ox = 0, oy = 0, amt = {}, last = 0;
   const G = () => window.Garden, st = () => G().state;
   const ready = { garden: () => true, puzzle: () => !!window.Workshop && G().fixedCount() === 7 };
-  const open = z => ready[z.id] ? ready[z.id]() : false;
-  const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) && Workshop.progress() >= 1 ? 1 : 0) : 0;
+  const after = () => G().fixedCount() === 7 && (!window.Workshop || Workshop.progress() >= 1), lite = id => !!window.Lite && Lite.places.some(p => p.id === id); // 工坊完成后，四处一起开放
+  const open = z => ready[z.id] ? ready[z.id]() : lite(z.id) && after();
+  const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) && Workshop.progress() >= 1 ? 1 : 0) : open(z) ? Lite.progress(z.id) : 0;
   function size() { D = Scene.ratio(); cv.width = base.width = Math.round(innerWidth * D); cv.height = base.height = Math.round(innerHeight * D); stale = true; k = Math.min(innerWidth / 1790, (innerHeight - 58) / 1330); ox = innerWidth / 2 - 960 * k; oy = 58 + (innerHeight - 58) / 2 - 775 * k; off.width = 960; off.height = 744; place(); touch = performance.now(); kick(); }
   function place() { root.querySelectorAll('.tpin').forEach(b => { const z = ZONES.find(z => z.id === b.dataset.z); b.style.transform = `translate(${ox + z.pin[0] * k}px,${oy + z.pin[1] * k}px)`; }); const a = root.querySelector('.ta'); a.style.transform = `translate(${ox + 700 * k}px,${oy + 1000 * k}px)`; a.style.setProperty('--h', Math.max(96, 190 * k) + 'px'); }
   function mask() { // 已经修好的地方才露出新样子
@@ -57,21 +58,22 @@ const Town = (() => {
   function kick() { clearTimeout(timer); timer = 0; if (on && !raf) raf = requestAnimationFrame(frame); }
   const wake = () => { touch = performance.now(); if (on && air < 1) kick(); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake, { capture: true, passive: true }); document.addEventListener('visibilitychange', () => document.hidden || wake());
   function pins() {
-    root.querySelector('.tp').innerHTML = ZONES.map(z => { const op = open(z), n = G().fixedCount(), sub = z.id === 'garden' ? (n === 7 ? '随时能进' : n ? `修好 ${n} / 7` : '等你来修') : z.id === 'puzzle' && op ? (Workshop.progress() >= 1 ? '随时能进' : '新开放') : '未开放'; return `<button class="tpin ${op ? 'on' : ''}" data-z="${z.id}"><b>${z.name}</b><em>${sub}</em></button>`; }).join('');
-    root.querySelectorAll('.tpin').forEach(b => b.onclick = () => { G().snd.tap(); const z = ZONES.find(z => z.id === b.dataset.z); if (!open(z)) return G().toast(z.id === 'puzzle' && window.Workshop ? '花园全部修好，这里就开放' : `${z.name}还没开放`); enter(z); }); place();
+    root.querySelector('.tp').innerHTML = ZONES.map(z => { const op = open(z), n = G().fixedCount(), sub = z.id === 'garden' ? (n === 7 ? '随时能进' : n ? `修好 ${n} / 7` : '等你来修') : z.id === 'puzzle' && op ? (Workshop.progress() >= 1 ? '随时能进' : '新开放') : op ? (p => p >= 1 ? '随时能进' : p ? '修好 1 / 2' : '等你来修')(Lite.progress(z.id)) : '未开放'; return `<button class="tpin ${op ? 'on' : ''}" data-z="${z.id}"><b>${z.name}</b><em>${sub}</em></button>`; }).join('');
+    root.querySelectorAll('.tpin').forEach(b => b.onclick = () => { G().snd.tap(); const z = ZONES.find(z => z.id === b.dataset.z); if (!open(z)) return G().toast(z.id === 'puzzle' && window.Workshop ? '花园全部修好，这里就开放' : lite(z.id) ? '拼图工坊完成后，这里就开放' : `${z.name}还没开放`); enter(z); }); place();
   }
-  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').innerHTML = G().talk(!n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了！拼图工坊的灯也亮了，去瞧瞧吧。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了！下一处的灯也亮了，等它开门我们再去。'); }
+  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').innerHTML = G().talk(!n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了！拼图工坊的灯也亮了，去瞧瞧吧。' : window.Lite && Lite.places.length ? (l => l.every(p => Lite.progress(p.id) >= 1) ? '整个小镇都修好啦！谢谢你，小师傅！' : l.some(p => Lite.progress(p.id)) ? '小镇越来越好看了，接下来去哪儿？' : '工坊也修好啦！另外几处都开门了，想先去哪儿？')(Lite.places) : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了！下一处的灯也亮了，等它开门我们再去。'); }
   function enter(z) {
+    if (lite(z.id)) Lite.warm(z.id);
     root.style.setProperty('--zx', ox + z.at[0] * k + 'px'); root.style.setProperty('--zy', oy + z.at[1] * k + 'px'); root.classList.add('zoom');
-    setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
+    setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); if (lite(z.id)) return Lite.open(z.id); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
   }
   function hide() { on = false; tourT.forEach(clearTimeout); tourT = []; root.querySelector('.tour').style.transform = ''; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; root.className = ''; document.body.classList.remove('intown'); }
-  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0, lamp: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; lampOn = amt.lamp === 1; if (G().fixedCount() === 7 && !lampOn) tour(); }
+  function show() { if (window.Workshop) Workshop.hide(); if (window.Lite) Lite.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0, lamp: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; lampOn = amt.lamp === 1; if (G().fixedCount() === 7 && !lampOn) tour(); }
   addEventListener('resize', () => on && size());
   return {
-    show, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
+    show, zone: id => ZONES.find(z => z.id === id), go(id) { hide(); Lite.open(id); }, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
     buttons: tea => on || tea ? '' : '<button data-a="town">小镇</button>',
-    boot() { if (st().place === 'garden') return false; if (st().place === 'puzzle' && window.Workshop) Workshop.open(); else show(); return true; },
+    boot() { if (st().place === 'garden') return false; const p = String(st().place); if (p === 'puzzle' && window.Workshop) Workshop.open(); else if (!(p.startsWith('lite:') && lite(p.slice(5)) && after() && Lite.open(p.slice(5)))) show(); return true; },
     fresh() { show(); }
   };
 })();

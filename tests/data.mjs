@@ -15,7 +15,7 @@ assert.equal(96 - 6 - 24 - 10 - 9 - 16, 31); assert.equal(12 * 8 - ['path', 'law
 assert.deepEqual(G.tasks.map(t => t.requires), [[], [], [], ['lawn'], ['lawn'], ['flowerbed', 'pond'], ['fence', 'path', 'lawn', 'flowerbed', 'pond', 'pavilion']]);
 let words = 0;
 if (process.argv[2]) {
-  const html = readFileSync(process.argv[2], 'utf8'), clean = s => s.replace(/<[^>]+>/g, '').replace(/[“”]/g, '').trim(), jobs = html.split('<article class="job"').slice(1);
+  const html = readFileSync(process.argv[2], 'utf8'), clean = s => s.replace(/<[^>]+>/g, '').replace(/[“”]/g, '').trim(), jobs = html.split('<article class="job"').slice(1, 8);
   const pick = (h, a, b) => { const i = h.indexOf(a) + a.length; return clean(h.slice(i, h.indexOf(b, i))); };
   jobs.forEach((h, i) => { const t = G.tasks[i], same = (a, b, n) => { assert.equal(a, b, `${t.title} ${n}`); words++; };
     same(t.title, pick(h, '<h3>', '</h3>'), '名称'); same(t.topic, pick(h, '</h3><span>', '</span>'), '知识点'); same(t.story, pick(h, '<p class="scene">', '</p>'), '场景'); same(t.ask, pick(h, '<p class="q">', '</p>'), '题面');
@@ -26,3 +26,12 @@ if (process.argv[2]) {
     const tr = h.slice(h.indexOf('class="tr"')); same(t.transfer.ask, clean(tr.match(/<\/b>(.*?)<strong>/)[1]), '小题'); same(`${t.transfer.answer} ${t.transfer.unit}`, clean(tr.match(/<strong>(.*?)<\/strong>/)[1]), '小题答案'); });
 }
 console.log('题库核对通过：七处答案', G.tasks.map(t => t.steps[0].answer).join('、'), '｜小题', G.tasks.map(t => t.transfer.answer).join('、'), '｜96-6-24-10-9-16 =', 96 - 6 - 24 - 10 - 9 - 16, words ? `｜与台本逐字一致 ${words} 项` : '');
+// 另外四处：独立重算，再和台本逐字核对
+{
+  const w = { GARDEN_SPRITES: {} }; new Function('window', readFileSync(join(root, 'garden-lite-data.js'), 'utf8'))(w); const L = w.LITE_PLACES, calc2 = { wheat: 250 * 80 / 10000, orchard: (30 + 50) * 20 / 2 / 10, deck: 18 * 2 / (4 + 5), rocket: 6 * 4 + 4 * 3 / 2, shade: 4.5 * 2, sail: 12 * 2 / 6, floor: (400 / 50) * (200 / 40) * 2 }, bad2 = { wheat: 250 * 80 / 1000, orchard: (30 + 50) * 20 / 10, deck: 18 / 9, rocket: 24 + 12, shade: 4.5 * 2.5, sail: 12 / 6, floor: (400 / 50) * (200 / 40) }; let n2 = 0;
+  assert.deepEqual(L.map(p => p.items.length), [2, 2, 2, 2]); for (const p of L) for (const t of p.items) { if (t.id === 'shapes') { assert.deepEqual([3, 4, 5, 6].filter(k => 360 % (180 - 360 / k)), [5]); assert.equal(t.answer, t.pick[2]); assert.equal(t.answer, '正五边形'); } else { assert.equal(t.answer, calc2[t.id], t.id); assert.equal(t.alvin.value, bad2[t.id], t.id + ' 错误数'); } }
+  if (process.argv[2]) { const h = readFileSync(process.argv[2], 'utf8'), seg = h.slice(h.indexOf('<h2 id="lite">'), h.indexOf('<h2 id="teacher">')), cl = x => x.replace(/<[^>]+>/g, '').replace(/[“”]/g, '').trim(), cards = seg.split('<article class="job"').slice(1); assert.equal(cards.length, 4);
+    cards.forEach((c, i) => { const p = L.find(p => p.name === cl(c.match(/<h3>(.*?)<\/h3>/)[1])), eq = (a, b, k) => { assert.equal(a, b, `${p.name} ${k}`); n2++; }; assert.ok(p); eq(p.topic, cl(c.match(/<\/h3><span>(.*?)<\/span>/)[1]), '知识点'); eq(`修之前：${p.before}。修好后：${p.after[1]}。`, cl(c.match(/class="scene">(.*?)<\/p>/)[1]), '场景');
+      c.split('class="q">').slice(1).forEach((q, k) => { const t = p.items[k], f = r => cl(q.match(r)[1]); eq(`${k + 1}. ${t.ask}`, cl(q.slice(0, q.indexOf('</p>'))), '题面'); eq(`${t.answer}${t.unit ? ' ' + t.unit : ''}`, f(/<strong>(.*?)<\/strong>/), '答案'); eq(t.solution, f(/<\/strong>(.*?)<\/p>/), '算法'); eq(t.alvin.say, f(/艾文会这样想：(.*?)<\/p>/), '艾文'); eq(t.scene, f(/照它说的施工：(.*?)<\/p>/), '后果'); eq(t.hint, f(/求助时的提示：(.*?)<\/p>/), '提示'); eq(t.learn, f(/修好后艾文说：(.*?)<\/p>/), '修好后'); }); }); }
+  console.log('四处核对通过：答案', L.flatMap(p => p.items.map(t => t.answer)).join('、'), n2 ? `｜与台本逐字一致 ${n2} 项` : '');
+}
