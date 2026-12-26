@@ -50,13 +50,14 @@ function townBrief(t,x){
   t.quiz&&t.done?x.quiz.length?x.quiz[0].ok?'小题一次做对':x.quiz.some(e=>e.ok)?'小题第 '+(x.quiz.findIndex(e=>e.ok)+1)+' 次做对':'小题还没做对':'小题还没做':''].filter(Boolean).join('，')
 }
 
+const townQuote=e=>({text:[e.value==null?'':'<i>写的数</i>'+townValue(e),e.words?'<i>原话</i>“'+esc(e.words)+'”':''].filter(Boolean).join('　')})
 // 没有 DeepSeek 时的五维观察，只看记录里有没有依据
 function townObserve(t,x){
  const said=[...x.tries.map(e=>({...e,words:e.type==='first'?e.words:x.reasons.find(r=>r.at===e.at)?.words||''})),...x.reasons.filter(r=>!x.tries.some(e=>e.at===r.at))].sort((a,b)=>a.at-b.at)
  const key=w=>t.words.some(k=>w.includes(k.replace(/\s/g,'')))||/[×÷+−\-*/=乘除加减]/.test(w)
  const flat=e=>String(e.words||'').replace(/\s/g,'')
  const why=e=>flat(e).length>=8&&key(flat(e))&&/因为|所以|才|只|一半|两个|要|不是|应该|原来|得到|拼|[=÷−]/.test(flat(e))
- const quote=e=>({text:[townValue(e),e.words?'“'+esc(e.words)+'”':''].filter(Boolean).join('　')})
+ const quote=townQuote
  const row=(level,note,ask,...from)=>({level,note,ask,quotes:from.filter(Boolean).map(quote)})
  const good=said.filter(e=>e.ok!==false&&why(e)),spoken=said.filter(e=>flat(e)),last=said.at(-1),right=x.last?.ok
  const ask='你能指着图，再讲一遍为什么这样算吗？',fixed=said.find(e=>x.fixed&&e.at===x.fixed.at),before=x.fixed&&said.filter(e=>e.at<x.fixed.at&&e.ok===false).at(-1)
@@ -90,10 +91,23 @@ const townDims=rows=>rows.map((r,i)=>`<details><summary><b>${dimensions[i]}</b><
 
 // AI 建议：老师点了才发，结果存在本机，记录有变化就提示重新看
 const townMark=(d,key)=>townSteps(d,key).length+'-'+(townTrail(d,key).list.at(-1)?.at||0)
+function townAdvice(d,key){
+ const saved=townSaved()[key],own=townSteps(d,key).filter(e=>e.type!=='hint')
+ return saved&&saved.mark===townMark(d,key)?saved.ratings.map(r=>({...r,ask:r.ask||'可以再讲讲你的想法吗？',quotes:r.turns.map(n=>own[n-1]).filter(Boolean).map(townQuote)})):null
+}
+// 题目下面一行看五项，点一项跳到依据
+function townGlance(d,t,x){
+ if(!townSteps(d,townKey(t)).some(e=>e.type!=='hint'))return ''
+ const ai=townAdvice(d,townKey(t))
+ return `<div class="town-glance"><span>${ai?'AI 建议':'本机观察'}</span>${(ai||townObserve(t,x)).map((r,i)=>`<button onclick="showTownDim(${i})"><b>${dimensions[i]}</b><em class="level l${r.level}">${evidenceLevels[r.level]}</em></button>`).join('')}</div>`
+}
+function showTownDim(i){
+ const row=document.querySelectorAll('.town-rubric details')[i]
+ row.open=true;row.scrollIntoView({block:'center',behavior:'smooth'})
+}
 function townReview(d,t,x){
- const key=townKey(t),steps=townSteps(d,key),saved=townSaved()[key],hit=saved&&saved.mark===townMark(d,key)?saved:null
+ const key=townKey(t),steps=townSteps(d,key),saved=townSaved()[key],ai=townAdvice(d,key)
  if(!steps.some(e=>e.type!=='hint'))return ''
- const own=steps.filter(e=>e.type!=='hint'),ai=hit?hit.ratings.map(r=>({...r,ask:r.ask||'可以再讲讲你的想法吗？',quotes:r.turns.map(n=>own[n-1]).filter(Boolean).map(e=>({text:[townValue(e),e.words?'“'+esc(e.words)+'”':''].filter(Boolean).join('　')}))})):null
  const live=teacherService&&liveModel.enabled,busy=townAsking===key
  const action=live?`<div class="town-ai"><button id="townAsk" ${townAsking?'disabled':''} onclick="askTown()">${busy?'AI 正在看…':ai?'再请 AI 看一次':saved?'有新记录，请 AI 再看':'请 AI 看看这段过程'}</button><small>点了才会发送这道题、参考答案和孩子写的话。</small></div>`:''
  const local='<h3>五维学习观察</h3><small>本机观察 · 暂无证据不扣分</small>'+townDims(townObserve(t,x))
@@ -120,14 +134,14 @@ function townLine(t,e){
  const cls=['build','quiz'].includes(e.type)?e.ok?'ok':'bad':e.type
  const why=e.type==='build'&&!e.ok&&t.mistakes.find(m=>m.value===e.value)
  const body={
-  first:()=>`<strong>${townValue(e)}</strong><small>${esc(e.note)}</small>`,
-  build:()=>(e.value==null?'':`<strong>${townValue(e)}</strong>`)+`<p>${esc(e.note)}</p>${why?'<small>可能是'+esc(why.why)+'</small>':''}`,
+  first:()=>`<i>${typeof e.value==='string'?'选的':'写的数'}</i><strong>${townValue(e)}</strong><small>${esc(e.note)}</small>`,
+  build:()=>(e.value==null?'':`<i>照着做</i><strong>${townValue(e)}</strong>`)+`<p>${esc(e.note)}</p>${why?'<small>可能是'+esc(why.why)+'</small>':''}`,
   hint:()=>`<p>第 ${esc(e.value)} 条提示：${esc(e.note)}</p>`,
   revise:()=>`<strong>${esc(e.note)}</strong>`,
   reason:()=>`<small>${esc(e.note)}</small>`,
-  quiz:()=>`<small>${esc(e.question)}</small><strong>${townValue(e)}</strong><em>${e.ok?'做对了':'不对'}</em>`,
+  quiz:()=>`<small class="q">${esc(e.question)}</small><i>写的数</i><strong>${townValue(e)}</strong><em>${e.ok?'做对了':'不对'}</em>`,
   tool:()=>`<p>${esc(e.note)}</p>`}[e.type]()
- return `<li class="${cls}"><a href="${townLook(e)}"><b>${townKind[e.type]}</b><div>${body}${e.words?'<q>'+esc(e.words)+'</q>':''}</div><time>${townTime(e.at)}</time><span class="go">看当时 ›</span></a></li>`
+ return `<li class="${cls}"><a href="${townLook(e)}"><b>${townKind[e.type]}</b><div>${body}${e.words?'<q><i>孩子原话</i>'+esc(e.words)+'</q>':''}</div><time>${townTime(e.at)}</time><span class="go">看当时 ›</span></a></li>`
 }
 function townPanel(){
  const d=townData()
@@ -144,6 +158,7 @@ function townPanel(){
  return `<div class="town-board"><nav class="town-list" aria-label="小镇任务">${nav}</nav>
  <article class="town-task"><header><div><small>${esc(t.placeName)}</small><h2>${t.no}　${esc(t.taskName)}</h2></div><span class="status-label ${t.done?'done':''}">${t.done?'已修好':'还在修'}</span></header>
  <p class="town-ask">${esc(t.question)}</p>
+ ${townGlance(d,t,x)}
  <details class="town-key"><summary>参考答案</summary><p>${esc(t.solution)}</p></details>
  <ol class="town-line">${x.list.map(e=>townLine(t,e)).join('')}</ol>
  ${townReview(d,t,x)}</article></div>`

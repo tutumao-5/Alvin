@@ -187,3 +187,8 @@ nav.town-list button[aria-pressed=true]{background:#0b7c68;color:#fff}.town-list
 .town-ai{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}.town-ai button{background:#0b7c68;color:#fff;font-weight:700;padding:11px 20px;border-radius:14px}.town-ai small{color:#5a736c;font-size:14px}
 .town-local summary{cursor:pointer;color:#296c60;font-weight:650;font-size:15px}
 @media(max-width:860px){.town-board{grid-template-columns:1fr}nav.town-list{position:static;max-height:none}.town-line a{grid-template-columns:1fr auto;gap:4px 12px}.town-line a>div{grid-column:1/-1;grid-row:2}.town-line .go{grid-column:1/-1}}
+.town-line i,.town-rubric blockquote i,.town-local blockquote i{font-style:normal;font-size:13px;font-weight:500;color:#5a736c;margin-right:8px}
+.town-line q i{color:#7d6a33}.town-line small.q{display:block}
+.town-glance{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.town-glance>span{font-size:14px;font-weight:700;color:#345d55}
+.town-glance button{display:flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;background:#fff;border:1px solid #d6e6de;border-radius:11px;color:#234b45}.town-glance button:hover{border-color:#0e8b72;translate:none}
+.town-glance b{font-size:14px}.town-glance em{font-style:normal;margin:0}

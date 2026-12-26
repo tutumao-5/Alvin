@@ -202,14 +202,18 @@ async function generate(secret,input,request,signal){
  if(kind==='recap'&&!numeric.test(text))fail('format')
  return result
 }
-function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',port=PORT,voiceEngine=voice.enabled?voice.defaultVoice:null,classDirectory=file('class-data')}={}){
+const validKey=key=>/^sk-[a-zA-Z0-9_-]{12,160}$/.test(key)
+function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',auto=false,port=PORT,voiceEngine=voice.enabled?voice.defaultVoice:null,classDirectory=file('class-data')}={}){
  const classes=createClasses({directory:classDirectory,page})
  const handleVoice=voiceEngine&&voice.voiceEndpoint(voiceEngine)
  let activeKey='',session='',inFlight=0,times=[]
+ // 双击启动时密钥来自本机钥匙串，打开教师页就已连接。手动断开后不再自动连。
+ if(auto&&validKey(envKey)){activeKey=envKey;session=randomUUID()}
+ const automatic=session
  const server=http.createServer(async(req,res)=>{
   const host=HOST+':'+server.address().port
   const trusted=req.headers.host===host
-  const authorized=Boolean(activeKey&&session&&req.headers.cookie?.split(/; */).includes('alvinSession='+session))
+  let authorized=Boolean(activeKey&&session&&req.headers.cookie?.split(/; */).includes('alvinSession='+session))
   const pending=new AbortController()
   res.on('close',()=>{if(!res.writableEnded)pending.abort()})
   res.setHeader('Cache-Control','no-store')
@@ -246,6 +250,10 @@ function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',por
      return html(townView)
     }
     if(!['/','/Alvin.html','/student'].includes(req.url))return send(404,{error:'找不到页面'})
+    if(automatic&&session===automatic&&!authorized&&req.url!=='/student'){
+     res.setHeader('Set-Cookie','alvinSession='+session+'; HttpOnly; SameSite=Strict; Path=/')
+     authorized=true
+    }
     const role=req.url==='/student'?'<meta name="alvin-pupil" content="local">':'<meta name="alvin-teacher" content="ready"><meta name="alvin-class" content="ready">'
     const tag='<meta name="alvin-service" content="'+(authorized?'active':'ready')+'">'+role+(handleVoice?'<meta name="alvin-voice" content="windows">':'')
     return html(fs.readFileSync(page,'utf8').replace('<title>',tag+'<title>'))
@@ -272,7 +280,7 @@ function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',por
    inFlight++;computing=true;times.push(Date.now())
    if(setup){
     const key=(new URLSearchParams(body).get('key')?.trim()||envKey).trim()
-    if(!/^sk-[a-zA-Z0-9_-]{12,160}$/.test(key))fail('auth')
+    if(!validKey(key))fail('auth')
     const test=await completion(key,'这是连接测试。完成一位数加法。只返回 json 对象，例如 {"kind":"test","text":"3"}，text 仅填计算结果。',{题目:'2 + 3'},request,pending.signal)
     if(test.text!=='5')fail('format')
     if(pending.signal.aborted)return
@@ -302,7 +310,8 @@ function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',por
  return server
 }
 if(require.main===module){
- const app=createServer()
+ const app=createServer({auto:process.env.ALVIN_AUTO==='1'})
+ delete process.env.DEEPSEEK_API_KEY
  app.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Alvin port already in use.':'Unable to start Alvin.');process.exitCode=1})
  app.listen(PORT,HOST,()=>console.log('Alvin: http://'+HOST+':'+PORT+'/connect'))
 }
