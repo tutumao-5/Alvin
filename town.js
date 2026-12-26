@@ -124,12 +124,13 @@ function mountAlvin(done){
  if(!frameImages)frameImages=stepSources().map(src=>{let img=new Image();img.src=src;return img})
  const k=s.stage,[b,h,l]=sets[s.id]
  const title=s.title==='帮艾文测量广场'?'今日任务':s.title
- const line=s.day?(s.complete?'我收到你的讲解啦！再来挑战一个问题吗？':unitCard().ask):done?(s.builtDate!==new Date().toDateString()?'上次你教我铺的广场，还记得吗？':'广场铺好啦！来看看我们的作品吧！'):
+ const line=s.dialogue?(s.complete?'我把讲解记下来啦！一起回顾一下吧。':s.dialogue.mode==='recap'?'轮到我讲啦，帮我检查一下吧！':s.dialogue.mode==='tiles'?'再来给广场铺上花砖吧！':s.dialogue.turn?'刚才那一步，我还有个问题。':taskCard().ask):s.day?(s.complete?'我收到你的讲解啦！再来挑战一个问题吗？':unitCard().ask):done?(s.builtDate!==new Date().toDateString()?'上次你教我铺的广场，还记得吗？':'广场铺好啦！来看看我们的作品吧！'):
  [`我算出广场有 ${b*l} 平方米，能帮我找找错在哪儿吗？`,'沿高剪开后，怎样拼成长方形呀？',`底 ${b} 米，高 ${h} 米，广场有多大？`,s.count?'来和我一起给广场铺地砖吧！':'铺满广场，要准备多少块砖呀？'][k]
- const action=s.day?(s.complete?'回顾讲解':s.answered?'继续教学':'开始教学'):done?'查看作品':k?'继续教学':'开始教学'
+ const action=s.dialogue?(s.complete?'回顾讲解':s.dialogue.turn?'继续教学':'开始教学'):s.day?(s.complete?'回顾讲解':s.answered?'继续教学':'开始教学'):done?'查看作品':k?'继续教学':'开始教学'
  const el=document.createElement('button')
  el.className='walker'
- el.innerHTML=`<span class="speech"><span class="speech-head"><span>${done&&!s.day?'广场已建成':esc(title)}</span><em>${s.day?'第'+s.day+'课':done?'✓':(k+1)+' / 4'}</em></span><span class="ask">${line}</span><span class="invite">${action} ${icon('arrow')}</span></span><span class="footprint"></span><span class="actor"></span>`
+ const memory=!s.complete&&!s.dialogue?.turn&&recallLesson()
+ el.innerHTML=`<span class="speech"><span class="speech-head"><span>${done&&!s.day?'广场已建成':esc(title)}</span><em>${s.day?'第'+s.day+'课':s.dialogue?(s.complete?'✓':'教学中'):done?'✓':(k+1)+' / 4'}</em></span><span class="ask">${esc(memory?.line||line)}</span><span class="invite">${action} ${icon('arrow')}</span></span><span class="footprint"></span><span class="actor"></span>`
  $('.isle').appendChild(el)
  el.onclick=()=>go('学生','work')
  const art=el.querySelector('.actor'),pin=$('.pin')
