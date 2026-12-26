@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export async function launch({ w = 1440, h = 900, dpr = 1, touch = false } = {}) {
+export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env.TOUCH } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'alvin-garden-'));
   const p = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--disable-background-networking', '--disable-component-update', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
   let port; for (let i = 0; i < 100 && !port; i++) { try { port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { await sleep(80); } }
@@ -24,7 +24,9 @@ export async function launch({ w = 1440, h = 900, dpr = 1, touch = false } = {})
   const size = (w, h, d = dpr) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: touch }); await size(w, h);
   const js = async x => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   const until = async (x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await js(`!!(${x})`).catch(() => 0)) return; await sleep(60); } throw new Error('等不到 ' + x); };
-  const mouse = (type, x, y, b = 1) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: b, clickCount: 1 });
+  if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  // TOUCH=1 时全部换成手指触摸
+  const mouse = (type, x, y, b = 1) => touch ? (type === 'mouseMoved' && !b ? 0 : send('Input.dispatchTouchEvent', { type: { mousePressed: 'touchStart', mouseMoved: 'touchMove', mouseReleased: 'touchEnd' }[type], touchPoints: type === 'mouseReleased' ? [] : [{ x, y }] })) : send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: b, clickCount: 1 });
   // 取元素中心，并确认那一点真的点得到它（没被别的东西挡住）
   const spot = async sel => { for (let i = 0; i < 50; i++) { const r = await js(`(()=>{const e=${sel.startsWith('js:') ? sel.slice(3) : `document.querySelector(${JSON.stringify(sel)})`};if(!e)return null;const b0=e.getBoundingClientRect();if(b0.top<0||b0.bottom>innerHeight){e.scrollIntoView({block:'center'})}const q=(e.classList.contains('pin')?e.querySelector('span'):e),b=q.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,h=document.elementFromPoint(x,y);return{x,y,w:b.width,ok:!!h&&(e.contains(h)||h.contains(e)),by:h&&(h.id||h.className||h.tagName)}})()`); if (r && r.ok && r.w) return r; await sleep(80); if (i === 49) throw new Error('点不到 ' + sel + ' ' + JSON.stringify(r)); } };
   const click = async sel => { const r = await spot(sel); await mouse('mouseMoved', r.x, r.y, 0); await mouse('mousePressed', r.x, r.y); await mouse('mouseReleased', r.x, r.y, 0); await sleep(50); };
