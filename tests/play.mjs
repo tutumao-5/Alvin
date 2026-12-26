@@ -1,7 +1,7 @@
 // 全新浏览器从零点完花园。node tests/play.mjs <截图目录> <宽> <高> [前缀] [网页]
-// 整套约两分钟。改小处时可以分段跑：PART=3-5 表示只点第 4、5 处（从 0 数，不含末尾），PART=6-7 是花海、小镇、老师、重置。分段从上次留下的 state-*.json 接着点
+// HEADED=1 用有画面的窗口跑。整套约三分钟。改小处时可以分段跑：PART=3-5 表示只点第 4、5 处（从 0 数，不含末尾），PART=6-7 是花海、小镇、老师、重置。分段从上次留下的 state-*.json 接着点
 import assert from 'node:assert/strict'; import { readFile, writeFile } from 'node:fs/promises'; import { dirname, join, resolve } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { launch, sleep } from './drive.mjs';
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , out, W = 1440, H = 900, P = 'desk', page] = process.argv, b = await launch({ w: +W, h: +H, dpr: 1, touch: false }), t0 = Date.now(), done = []; let step = '';
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), [, , out, W = 1440, H = 900, P = 'desk', page] = process.argv, b = await launch({ w: +W, h: +H, dpr: 1, touch: false, headed: !!process.env.HEADED }), t0 = Date.now(), done = []; let step = '';
 const url = pathToFileURL(resolve(page || join(root, 'Alvin-Town.html'))).href, KEY = 'alvin-garden-v2';
 const PART = process.env.PART || '', [FROM, TO] = PART ? PART.split('-').map(Number) : [0, 7], snap = n => join(out, `state-${n}.json`);
 const shot = n => b.shot(join(out, `${P}-${n}.png`)), st = () => b.js(`JSON.parse(localStorage.getItem('${KEY}'))`), say = s => { done.push(s); };

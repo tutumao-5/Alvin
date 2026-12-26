@@ -995,7 +995,7 @@ window.Workshop = Workshop;
   function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${talk(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; sayBox = null; spot = ''; Scene.wake(); if (mood) Scene.mood(mood); }
   const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
-    const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
+    const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[。．｡]/g, '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
     const upd = () => { i.value = fix(i.value); onChange && onChange(i.value); };
     i.addEventListener('input', upd); i.addEventListener('focus', () => root.querySelector('.pad').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     root.querySelectorAll('.pad button').forEach(b => b.onclick = () => { snd.tap(); i.value = b.dataset.k === 'del' ? i.value.slice(0, -1) : i.value + b.dataset.k; upd(); });
@@ -1051,7 +1051,7 @@ window.Workshop = Workshop;
 
   // ---------- 场景与记录同步 ----------
   function sync(id, snap) {
-    const q = s.spots[id], b = builds(id), l = b[b.length - 1];
+    const q = s.spots[id], b = builds(id), l = b[b.length - 1], going = Scene.st[id].done; if (going) going(); // 正在回放就先收住，别让后面的步骤一直等
     Scene.set(id, { n: l ? l.value : null, ok: !!(l && l.ok), style: 0, dur: 0, t0: -1e9, fin: -1e9, done: null, deco: q.deco });
   }
   const SIGN = { x: 1.7, y: 9.1, style: 0, name: T.title };
@@ -1132,15 +1132,15 @@ window.Workshop = Workshop;
 
   // ---------- 合成 ----------
   function merge(id) {
-    const t = BY[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); $('#card').innerHTML = ''; say(''); $('#hud').className = '';
-    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? icon(TASKS[i]) : null })), sel = null;
+    const t = BY[id], q = s.spots[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); $('#card').innerHTML = ''; say(''); $('#hud').className = '';
+    const N = list.length; let items = (q.mix || list.map((v, i) => ({ k: i, v, tier: 0, c: i }))).map(x => ({ ...x, icon: medals ? icon(TASKS[x.k]) : null })), sel = null; // q.mix 是合到一半的样子，刷新后接着合
     const total = list.reduce((a, b) => a + b, 0), top = medals ? pic('sign0') : icon(t), art = i => medals ? (i.v === total ? top : pic('medal')) : i.tier === 2 ? top : pic(`ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
     tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [[pic('medal'), m.names[0]], [top, m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : pic(`ic${t.no}${i}`), n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${a}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
     const board = tray.querySelector('.board'), cellsE = [...board.children];
     const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${i.icon}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
     const join = (a, b) => {
       if (a === b) return; if (!medals && a.tier !== b.tier) { snd.oops(); toast('要两个一样的才能合成'); sel = null; return draw(); }
-      items = items.filter(x => x !== a); const eq = `${a.v} + ${b.v} = ${a.v + b.v}`; b.v += a.v; b.tier++; sel = null; snd.merge(b.tier); draw(b); const f = document.createElement('strong'); f.className = 'eq'; f.textContent = eq; cellsE[b.c].append(f); burst(b.el);
+      items = items.filter(x => x !== a); const eq = `${a.v} + ${b.v} = ${a.v + b.v}`; b.v += a.v; b.tier++; sel = null; q.mix = items.map(({ k, v, tier, c }) => ({ k, v, tier, c })); save(); snd.merge(b.tier); draw(b); const f = document.createElement('strong'); f.className = 'eq'; f.textContent = eq; cellsE[b.c].append(f); burst(b.el);
       if (items.length === 1) setTimeout(done, 900);
     };
     function drag(b, i) {
@@ -1153,14 +1153,14 @@ window.Workshop = Workshop;
       b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } };
     }
     const tap = i => { snd.tap(); if (sel && sel !== i) return join(sel, i); sel = sel === i ? null : i; draw(); };
-    const done = () => { if (view !== id) return; snd.good(); rec(id, 'merge', { total, unit }); const b = items[0]; tray.querySelector('.mg').classList.add('fin'); tray.querySelector('.mh').innerHTML = `<h2>${medals ? '花园招牌做好了' : `${m.names[2]}做好了`}</h2><p class="sum">${medals ? '六枚纪念章，合成一块招牌' : `${list.join(' + ')} = ${total} ${unit}`}</p><button class="go" data-ok>摆进花园</button>`; board.innerHTML = `<div class="final"><span><img alt="" src="${art(b)}">${medals ? `<b>${T.title}</b>` : ''}</span></div>`; tray.querySelector('[data-ok]').onclick = () => install(id, board.querySelector('.final img'), m.names[2]); tray.querySelector('[data-ok]').focus({ preventScroll: true }); };
-    draw(); show('tray', true); Scene.frameTo(id);
+    const done = () => { if (view !== id) return; snd.good(); if (!q.log.some(e => e.type === 'merge')) rec(id, 'merge', { total, unit }); const b = items[0]; tray.querySelector('.mg').classList.add('fin'); tray.querySelector('.mh').innerHTML = `<h2>${medals ? '花园招牌做好了' : `${m.names[2]}做好了`}</h2><p class="sum">${medals ? '六枚纪念章，合成一块招牌' : `${list.join(' + ')} = ${total} ${unit}`}</p><button class="go" data-ok>摆进花园</button>`; board.innerHTML = `<div class="final"><span><img alt="" src="${art(b)}">${medals ? `<b>${T.title}</b>` : ''}</span></div>`; tray.querySelector('[data-ok]').onclick = () => install(id, board.querySelector('.final img'), m.names[2]); tray.querySelector('[data-ok]').focus({ preventScroll: true }); };
+    draw(); show('tray', true); Scene.frameTo(id); if (items.length === 1) done();
   }
   function burst(el) { const r = el.getBoundingClientRect(), f = $('#float'); for (let i = 0; i < 12; i++) { const d = document.createElement('i'), a = i / 12 * 6.28; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--x:${Math.cos(a) * 74}px;--y:${Math.sin(a) * 74}px;background:${['#ffb515', '#64ffcc', '#ff866b', '#fff'][i % 4]}`; f.append(d); setTimeout(() => d.remove(), 700); } }
 
   // ---------- 摆进花园 ----------
   async function install(id, img, name) {
-    const q = s.spots[id], t = BY[id]; if (busy) return; busy = true; snd.tap(); rec(id, 'place', { part: name, style: t.style, gift: t.deco }); q.deco = [...DECO0[id]]; q.stage = 'test'; save();
+    const q = s.spots[id], t = BY[id]; if (busy) return; busy = true; snd.tap(); rec(id, 'place', { part: name, style: t.style, gift: t.deco }); q.deco = [...DECO0[id]]; q.stage = 'test'; delete q.mix; save();
     const r = img.getBoundingClientRect(), f = img.cloneNode(); f.className = 'fly'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; $('#float').append(f); show('tray', false); Scene.frameTo(id === 'sea' ? null : id); await wait(260);
     const p = id === 'sea' ? Scene.toScreen(SIGN.x, SIGN.y, .8) : Scene.toScreen(Math.min(10, t.pin[0]), t.pin[1]); f.style.transform = `translate(${p[0] - r.left - r.width / 2}px,${p[1] - r.top - r.height / 2}px) scale(.45)`; f.style.opacity = .2; await wait(560); f.remove(); $('#tray').innerHTML = '';
     snd.merge(2); Scene.party(Math.min(11, t.pin[0]), Math.min(7.6, t.pin[1]), 40); if (id === 'sea') Scene.setSign(SIGN); await wait(260); Scene.set(id, { deco: q.deco, decoT: performance.now() / 1000 }); setTimeout(() => snd.merge(0), 560);
