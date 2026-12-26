@@ -43,7 +43,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 
 /* 艾文说话 */
 #say{position:fixed;left:0;top:0;z-index:12;max-width:min(330px,60vw);background:#fff;border-radius:20px;padding:13px 50px 13px 18px;box-shadow:0 6px 18px #2a231440;opacity:0;pointer-events:none;transition:opacity .2s;font-size:18px;font-weight:900;line-height:1.45}
-#say p,.ta p,.oops p{text-wrap:balance}#say.on{opacity:1;pointer-events:auto}#say::after{content:"";position:absolute;left:var(--tail,40px);bottom:-13px;margin-left:-10px;border:11px solid transparent;border-top:14px solid #fff;border-bottom:0}
+#say p,.ta p,.oops p,.quote p,.pick2 button,.hints li,.mh p{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}#say.on{opacity:1;pointer-events:auto}#say::after{content:"";position:absolute;left:var(--tail,40px);bottom:-13px;margin-left:-10px;border:11px solid transparent;border-top:14px solid #fff;border-bottom:0}
 .ear{position:absolute;right:6px;top:50%;margin-top:-22px;width:44px;height:44px;display:grid;place-items:center;color:var(--teal);border-radius:50%}.ear svg{width:22px;height:22px}
 
 /* 施工单 */
@@ -56,6 +56,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .ask{font-size:18px;line-height:1.55;font-weight:900;user-select:text;-webkit-user-select:text}
 .screen{background:var(--navy);border:5px solid #f3ead6;outline:3px solid var(--teal);outline-offset:-1px;border-radius:24px;overflow:hidden;margin:3px}
 .screen svg{width:100%;height:auto;max-height:216px;touch-action:none}
+#plan.tall svg{max-height:256px}
 .quote{display:flex;gap:10px;align-items:center}.quote img{height:62px}.quote p{background:#fff;border-radius:16px;padding:9px 14px;font-weight:900;flex:1}
 .pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pick2 button{min-height:52px;border-radius:16px;background:#fff;box-shadow:0 3px 0 #dccba0;font-weight:900;padding:6px 10px;line-height:1.3}.pick2 button.on{background:var(--teal);color:#fff;box-shadow:0 3px 0 var(--deep)}.pick2 .warn{color:var(--berry)}
 .num{display:flex;align-items:center;gap:10px}.num input{width:100%;height:56px;border-radius:16px;border:3px solid var(--teal);background:#fff;text-align:center;font-size:31px;font-weight:900;caret-color:var(--amber)}.num b{font-size:19px;font-weight:900;white-space:nowrap}
@@ -101,7 +102,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .item em{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:14px;line-height:1;background:#fffdf5;padding:4px 9px;border-radius:11px;white-space:nowrap}
 .item.t1 em{background:#ffe29a}.item.sel{transform:translateY(-6px) scale(1.06)}.item.sel::before,.item.over::before{content:"";position:absolute;inset:-3px;border-radius:18px;border:4px solid var(--amber)}.item.over::before{border-color:var(--mint)}.item.drag{z-index:9;transition:none}.item.pop{animation:mpop .45s cubic-bezier(.2,1.8,.4,1)}@keyframes mpop{from{transform:scale(.4)}}
 .eq{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:10;background:var(--navy);color:var(--mint);padding:5px 13px;border-radius:14px;white-space:nowrap;font-weight:900;animation:rise 1.5s both;pointer-events:none}@keyframes rise{0%{opacity:0;translate:0 16px}15%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -14px}}
-.mg.fin .board{display:block;background:radial-gradient(circle,#fff3c4,#e9bd7c)}.final{height:192px;display:grid;place-items:center}.final span{position:relative;display:block}.final b{position:absolute;left:32%;top:39%;translate:-50% -50%;font-weight:900;font-size:25px;line-height:1;color:#4a2a14;white-space:nowrap}.final img{display:block;max-height:180px;max-width:400px;animation:mpop .6s cubic-bezier(.2,1.8,.4,1);filter:drop-shadow(0 8px 6px #5a3a1855)}.sum{font-size:20px;font-weight:900;color:var(--deep)!important}.mh .go{margin-top:12px}
+.mg.fin .board{display:block;background:radial-gradient(circle,#fff3c4,#e9bd7c)}.final{height:192px;display:grid;place-items:center}.final span{position:relative;display:block}.final b{position:absolute;left:32%;top:46%;translate:-50% -50%;font-weight:900;font-size:25px;line-height:1;color:#4a2a14;white-space:nowrap}.final img{display:block;max-height:180px;max-width:400px;animation:mpop .6s cubic-bezier(.2,1.8,.4,1);filter:drop-shadow(0 8px 6px #5a3a1855)}.sum{font-size:20px;font-weight:900;color:var(--deep)!important}.mh .go{margin-top:12px}
 .fly{position:fixed;z-index:39;object-fit:contain;pointer-events:none;transition:transform .55s cubic-bezier(.45,-.25,.6,1),opacity .55s ease-in;filter:drop-shadow(0 8px 6px #5a3a1855)}
 #float i{position:fixed;z-index:40;width:13px;height:13px;margin:-6px;border-radius:50%;pointer-events:none;animation:fly .65s ease-out both}@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 
@@ -110,7 +111,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .paper{position:relative;background:var(--cream);border-radius:28px;padding:26px 28px;width:min(480px,100%);max-height:100%;overflow:auto;box-shadow:0 6px 0 #d9c596,0 24px 60px #1d2b1f66;display:flex;flex-direction:column;gap:13px}.paper>small{font-size:16px;color:var(--teal);font-weight:900}.paper>.x{position:absolute;right:10px;top:10px}.paper .ask{font-size:21px;padding-right:20px}
 .fb{color:var(--berry);font-weight:900}.fb:empty{display:none}.row{min-height:54px;background:#fff;border-radius:16px;box-shadow:0 3px 0 #dccba0;font-weight:900}.warn{color:var(--berry)}
 .hello{flex-direction:row;align-items:center;gap:22px;width:min(640px,100%)}.hello>img{width:210px;margin:-10px 0}.hello h1{font-size:40px}.hello p{font-size:20px;margin:10px 0 18px}
-.win{text-align:center;align-items:center}.medal{position:relative;width:190px;height:190px;display:grid;place-items:center;animation:mpop .7s cubic-bezier(.2,1.8,.4,1)}.medal img{width:100%;height:100%;object-fit:contain}.medal .em{width:44%!important;height:44%!important;margin:-24px 0 0!important}.win h2{font-size:28px}
+.win{text-align:center;align-items:center}.medal{position:relative;width:190px;height:190px;display:grid;grid-template-rows:100%;place-items:center;animation:mpop .7s cubic-bezier(.2,1.8,.4,1)}.medal img{width:100%;height:100%;object-fit:contain}.medal .em{width:54%!important;height:54%!important;margin:-22px 0 0!important}.win h2{font-size:28px}
 
 /* 小镇地图 */
 #town{position:fixed;inset:0;z-index:18;visibility:hidden;opacity:0;transition:opacity .3s;background:linear-gradient(#cfe9ee,#f4efd2)}#town.on{visibility:visible;opacity:1}
@@ -130,7 +131,8 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 #toast{position:fixed;z-index:50;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--navy);color:#fff;border-radius:22px;padding:11px 22px;font-weight:900;opacity:0;pointer-events:none;transition:.22s;max-width:88vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}.tray #toast{bottom:auto;top:84px}
 #boot{position:fixed;inset:0;z-index:60;background:#dfe9c0;display:grid;place-items:center;text-align:center;font-weight:900;transition:opacity .4s}#boot.off{opacity:0;pointer-events:none}#boot i{display:block;width:54px;height:54px;margin:0 auto 14px;border-radius:50%;border:8px solid #fff;border-top-color:var(--teal);animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
-@media(max-height:800px){.screen svg{max-height:172px}.cb{gap:9px}.pad button{height:42px}.num input{height:50px;font-size:27px}.quote img{height:50px}.cell{height:78px}.final{height:164px}.final img{max-height:150px}}
+@media(max-height:860px){.screen svg{max-height:168px}#plan.tall svg{max-height:215px}.cb{gap:9px}.oops,.yes{padding:8px 14px}.help{min-height:46px}}
+@media(max-height:800px){.cb{gap:9px}.pad button{height:42px}.num input{height:50px;font-size:27px}.quote img{height:50px}.cell{height:78px}.final{height:164px}.final img{max-height:150px}}
 @media(max-width:1100px){.medals{cursor:pointer}.medals i{width:33px;height:33px}.medals img{width:27px;height:27px}.medals{height:46px;align-items:center}.brand{font-size:17px;padding-right:14px}.mg{grid-template-columns:220px 1fr;gap:14px}.chain img{width:42px;height:42px}}
 @media(max-width:759px){.medals{display:none}#card{left:8px;right:8px;top:auto;bottom:8px;max-height:52vh;width:auto;transform:translateY(calc(100% + 30px))}.mg{grid-template-columns:1fr;gap:10px}.chain{display:none}.cell{height:66px}.hello{flex-direction:column;text-align:center}#bar nav button{padding:0 13px}.hello>img{width:130px}}
 @media(prefers-reduced-motion:reduce){.pin span,.screen .pulse{animation:none!important}}
@@ -426,7 +428,7 @@ const Scene = (() => {
   };
   const STEP = { fence: 6, path: 12, lawn: 1, flowerbed: 10, pond: 1, pavilion: 1 };
   const RUIN = [['fence_broken', .2, 8], ['fence_down', 2.2, 8.15], ['fence_broken', 5, 8], ['fence_down', 7.4, 8.1], ['fence_broken', 10, 8], ['fence_down', 12.1, 7], ['fence_broken', 12, 5], ['fence_down', 12.1, 2.4], ['fence_broken', 10.2, 0], ['fence_down', 7.6, -.1], ['fence_broken', 5, 0], ['fence_down', 1.6, -.1], ['fence_broken', -.1, 1.4], ['fence_down', -.3, 6.4]];
-  const STAND = { fence: [-1.3, 7.4], path: [4.9, 7.3], lawn: [.7, 1.7], flowerbed: [11.3, 4.7], pond: [5, 6.7], pavilion: [5.1, 6.6], sea: [5.1, 6.6], home: [-1.2, 6.1] };
+  const STAND = { fence: [1.9, 9.1], path: [4.9, 7.3], lawn: [.7, 1.7], flowerbed: [11.3, 4.7], pond: [5, 6.7], pavilion: [5.1, 6.6], sea: [5.1, 6.6], home: [-1.2, 6.1] };
 
   // ---------- 各处状态 ----------
   const st = Object.fromEntries(TASKS.map(t => [t.id, { n: null, ok: false, style: 0, t0: -1e9, dur: 0, fin: -1e9, deco: null }]));
@@ -518,8 +520,9 @@ const Scene = (() => {
     const inside = p => p[0] > 0 && p[0] < 12 && p[1] > 0 && p[1] < 8, a = [al.x, al.y], wet = (p, q) => { for (let i = 1; i < 20; i++) if (inPoly(POLY.pond, lerp(p[0], q[0], i / 20), lerp(p[1], q[1], i / 20))) return true; return false; };
     const list = [a, ...(inside(a) !== inside(b) ? [[-.1, 4.5]] : []), b], way = []; for (let i = 1; i < list.length; i++) { if (wet(list[i - 1], list[i])) way.push([4.7, 4.6]); way.push(list[i]); } return way;
   }
-  function go(id) { const p = STAND[id] || STAND.home; al.mood = 'idle'; al.way = route(p); return new Promise(ok => { al.done = ok; }); }
-  function place(id) { const p = STAND[id] || STAND.home; al.x = p[0]; al.y = p[1]; al.way = []; }
+  const stand = id => id === 'fence' && sign ? [6.2, 9.1] : STAND[id] || STAND.home; // 招牌立起来以后别挡着它
+  function go(id) { const p = stand(id); al.mood = 'idle'; al.way = route(p); return new Promise(ok => { al.done = ok; }); }
+  function place(id) { const p = stand(id); al.x = p[0]; al.y = p[1]; al.way = []; }
   function mood(m) { al.mood = m; al.hop = now(); }
   function stepAlvin(dt) {
     if (!al.way.length) return; const [tx, ty] = al.way[0], dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy), v = Math.max(4.6, d * 1.2) * dt;
@@ -566,7 +569,7 @@ const Scene = (() => {
     const s7 = st.sea; if (s7.n != null) { const ext = Math.max(0, s7.n - 31), list = SEA.slice(0, Math.round(Math.min(31, s7.n) * 6)).concat(SEAPATH.slice(0, Math.round(Math.min(6, ext) * 6)), ext > 6 ? SEAMORE.slice(0, Math.round((ext - 6) * 3)) : []); ups('sea', list.map(([x, y], i) => ({ n: 'sea' + i % 6, x, y, o: { r: Math.sin(now() * 1.4 + i) * .03 } }))); }
     if (highlight) { const z = 0, a = .55 + .35 * Math.sin(now() * 4); g.save(); g.lineJoin = 'round'; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = Math.max(3, cam.k * .07); g.setLineDash([cam.k * .22, cam.k * .16]); g.lineDashOffset = -now() * 22; g.beginPath(); trace(POLY[highlight], z); g.stroke(); g.restore(); }
     for (const t of TASKS) { const d = st[t.id].deco; if (d) push(d[0], d[1], () => { const q = clamp((now() - (st[t.id].decoT || -9)) / .8, 0, 1); draw('deco' + t.no, d[0], d[1], (1 - bounce(q)) * 2.2, { a: q < 1 ? q * 4 : null }); }); }
-    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, .97); g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
+    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, .89); g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
     push(al.x, al.y, drawAlvin, .05);
     layer.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     if (night > .01) glow();
@@ -625,7 +628,7 @@ const Plan = (() => {
       b += `<g id="parts"></g>` + T(7.5, 8.55, '3 米') + `<path class="dash" d="M11 6V8.8"/>` + dim(6, 9, 11, 9, '5 米', 0, .5) + `<g id="ends" class="${hint === 2 ? 'pulse' : ''}"></g>`;
     } else {
       b = `<polygon class="fill${hint === 1 ? ' pulse' : ''}" points="${pts(P)}"/>`;
-      F.tasks.filter(t => COLORS[t.id]).forEach(t => { const on = (o.ticks || []).includes(t.id), nm = { path: '小路', lawn: '草坪', flowerbed: '花坛', pond: '水池', pavilion: '凉亭' }[t.id], [cx, cy] = t.id === 'path' ? [3, 4.5] : t.pin; b += `<g class="zone${on ? ' on' : ''}" data-zone="${t.id}" ${hint === 3 ? 'tabindex="0" role="button"' : ''}><polygon points="${pts(t.poly)}" fill="${COLORS[t.id]}"/>${T(cx, cy + (hint >= 2 && t.id !== 'path' ? -.05 : .25), t.id === 'path' && hint >= 2 ? nm + ' ' + F.areas.path : nm, 'ink')}${hint >= 2 && t.id !== 'path' ? T(cx, cy + .78, F.areas[t.id], 'ink') : ''}${on ? `<path class="tick" d="M${t.id === 'path' ? cx - 2 : cx - 1.15} ${t.id === 'path' ? cy : cy + .55}l.2 .24 .42 -.52"/>` : ''}</g>`; });
+      F.tasks.filter(t => COLORS[t.id]).forEach(t => { const on = (o.ticks || []).includes(t.id), nm = { path: '小路', lawn: '草坪', flowerbed: '花坛', pond: '水池', pavilion: '凉亭' }[t.id], [cx, cy] = t.id === 'path' ? [3, 4.5] : t.pin; b += `<g class="zone${on ? ' on' : ''}" data-zone="${t.id}" ${hint === 3 ? 'tabindex="0" role="button"' : ''}><polygon points="${pts(t.poly)}" fill="${COLORS[t.id]}"/>${T(cx, cy + (hint >= 2 && t.id !== 'path' ? -.05 : .25), t.id === 'path' && hint >= 2 ? nm + ' ' + F.areas.path : nm, 'ink')}${hint >= 2 && t.id !== 'path' ? T(cx, cy + .78, F.areas[t.id], 'ink') : ''}${on ? `<path class="tick" d="M${t.id === 'path' ? cx - 2 : cx - 1.45} ${t.id === 'path' ? cy : cy + .55}l.2 .24 .42 -.52"/>` : ''}</g>`; });
       b += `<polygon class="line" points="${pts(P)}"/>` + dim(0, -.42, 12, -.42, '12 米', 0, -.3) + dim(12.4, 0, 12.4, 8, '8 米', 1.1, 0);
     }
     node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${after}</svg>`;
@@ -680,7 +683,7 @@ const Plan = (() => {
 const Town = (() => {
   const W0 = 1920, H0 = 1488;
   const ZONES = [
-    { id: 'garden', name: '测量花园', at: [430, 560], r: [330, 235], pin: [430, 500] },
+    { id: 'garden', name: '测量花园', at: [430, 560], r: [330, 235], pin: [430, 440] },
     { id: 'puzzle', name: '拼图工坊', at: [1520, 900], r: [330, 290], pin: [1500, 850], site: [1537, 938, 210, 140] },
     { id: 'tiling', name: '密铺设计室', at: [390, 930], r: [270, 220], pin: [390, 900], site: [400, 978, 210, 130] },
     { id: 'farm', name: '农田测算站', at: [1500, 510], r: [290, 270], pin: [1500, 520], site: [1510, 590, 270, 150] },
@@ -763,14 +766,14 @@ window.Town = Town;
   // ---------- 小组件 ----------
   const face = m => `<img alt="" src="${Scene.src('alvin', m)}">`;
   const pic = n => Scene.src('farm', n);
-  const icon = t => pic(t.no === 7 ? 'sea0' : `ic${t.no}2`);
+  const icon = t => pic({ lawn: 'lawn0', pond: 'pond0', sea: 'sea0' }[t.id] || `ic${t.no}2`);
   let toastT; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
   function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${esc(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
   const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
     const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
     const upd = () => { i.value = fix(i.value); onChange && onChange(i.value); };
-    i.addEventListener('input', upd);
+    i.addEventListener('input', upd); i.addEventListener('focus', () => root.querySelector('.pad').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     root.querySelectorAll('.pad button').forEach(b => b.onclick = () => { snd.tap(); i.value = b.dataset.k === 'del' ? i.value.slice(0, -1) : i.value + b.dataset.k; upd(); });
   }
   const words = t => `<div class="words">${t.words.map(w => `<button type="button" data-w="${w}">${w}</button>`).join('')}</div>`;
@@ -858,7 +861,7 @@ window.Town = Town;
     } else if (q.stage === 'teach') {
       body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
     } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p class="stamp">${stamp(id)}</p><p>${t.solution}</p></div>${timeline(id)}<button class="help" data-r>${passed(id) ? '再做一次小题' : '做小题'}</button>`;
-    e.innerHTML = head(t) + `<div class="cb"><div class="screen" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
+    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
     const lines = !!t.steps[0].draw && ['new', 'try'].includes(q.stage), told = () => { const c = $('#cut'); if (c) c.innerHTML = q.cut ? cutText(q.cut) : lines ? '在图上画线：从边上一个点，拉到另一个点。' : ''; }; told();
     Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
     wire(id, e);
@@ -900,11 +903,11 @@ window.Town = Town;
   // ---------- 合成 ----------
   function merge(id) {
     const t = BY[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); $('#card').innerHTML = ''; say(''); $('#hud').className = '';
-    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? TASKS[i].no + '2' : null })), sel = null;
-    const total = list.reduce((a, b) => a + b, 0), top = medals ? 'sign0' : { lawn: 'lawn0', pond: 'pond0' }[id] || `ic${t.no}2`, art = i => pic(medals ? (i.v === total ? top : 'medal') : i.tier === 2 ? top : `ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
-    tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [['medal', m.names[0]], ['sign0', m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : `ic${t.no}${i}`, n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${pic(a)}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
+    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? icon(TASKS[i]) : null })), sel = null;
+    const total = list.reduce((a, b) => a + b, 0), top = medals ? pic('sign0') : icon(t), art = i => medals ? (i.v === total ? top : pic('medal')) : i.tier === 2 ? top : pic(`ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
+    tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [[pic('medal'), m.names[0]], [top, m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : pic(`ic${t.no}${i}`), n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${a}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
     const board = tray.querySelector('.board'), cellsE = [...board.children];
-    const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${pic('ic' + i.icon)}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
+    const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${i.icon}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
     const join = (a, b) => {
       if (a === b) return; if (!medals && a.tier !== b.tier) { snd.oops(); toast('要两个一样的才能合成'); sel = null; return draw(); }
       items = items.filter(x => x !== a); const eq = `${a.v} + ${b.v} = ${a.v + b.v}`; b.v += a.v; b.tier++; sel = null; snd.merge(b.tier); draw(b); const f = document.createElement('strong'); f.className = 'eq'; f.textContent = eq; cellsE[b.c].append(f); burst(b.el);

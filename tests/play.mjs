@@ -20,7 +20,7 @@ try {
   for (const [i, id] of order.entries()) {
     if (i < FROM || i >= TO) continue;
     const t = T.find(t => t.id === id); step = id; await b.click(`.pin[data-id=${id}]`); await b.until(`document.querySelector('[data-j]')`); await sleep(700); await inView(id + ' 题卡'); if (i < 3 || id === 'sea') await shot(`${t.no}a-${id}-题卡`);
-    const agree = i % 2 === 0; if (agree) await b.click('[data-j=yes]'); else { await b.click('[data-j=no]'); await key(OTHER[id]); } await b.type('#why', `我一开始觉得是这样 ${id}`);
+    const agree = i % 2 === 0; if (agree) await b.click('[data-j=yes]'); else { await b.click('[data-j=no]'); await sleep(450); await key(OTHER[id]); } await b.type('#why', `我一开始觉得是这样 ${id}`);
     if (id === 'pavilion') { await b.click('[data-go]'); await sleep(150); assert.match(await b.js(`document.querySelector('#toast').textContent`), /画一条线/); assert.match(await line([8, 4], [8, 8]), /还不好算/); await shot('6a-画了不好算的线'); assert.match(await line([6, 6], [11, 6]), /两个一样的梯形/); await shot('6a-横切'); }
     await b.click('[data-go]'); await skip(); await b.until(`document.querySelector('.oops')&&document.body.classList.contains('card')`); await sleep(500); await shot(`${t.no}b-${id}-做错`);
     const first = agree ? WRONG[id] : OTHER[id]; let s = await st(); const f0 = s.spots[id].log.find(e => e.type === 'first'); assert.equal(f0.value, first); assert.equal(f0.why, `我一开始觉得是这样 ${id}`);

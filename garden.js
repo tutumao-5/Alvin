@@ -28,14 +28,14 @@
   // ---------- 小组件 ----------
   const face = m => `<img alt="" src="${Scene.src('alvin', m)}">`;
   const pic = n => Scene.src('farm', n);
-  const icon = t => pic(t.no === 7 ? 'sea0' : `ic${t.no}2`);
+  const icon = t => pic({ lawn: 'lawn0', pond: 'pond0', sea: 'sea0' }[t.id] || `ic${t.no}2`);
   let toastT; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
   function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${esc(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
   const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
     const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
     const upd = () => { i.value = fix(i.value); onChange && onChange(i.value); };
-    i.addEventListener('input', upd);
+    i.addEventListener('input', upd); i.addEventListener('focus', () => root.querySelector('.pad').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
     root.querySelectorAll('.pad button').forEach(b => b.onclick = () => { snd.tap(); i.value = b.dataset.k === 'del' ? i.value.slice(0, -1) : i.value + b.dataset.k; upd(); });
   }
   const words = t => `<div class="words">${t.words.map(w => `<button type="button" data-w="${w}">${w}</button>`).join('')}</div>`;
@@ -123,7 +123,7 @@
     } else if (q.stage === 'teach') {
       body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
     } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p class="stamp">${stamp(id)}</p><p>${t.solution}</p></div>${timeline(id)}<button class="help" data-r>${passed(id) ? '再做一次小题' : '做小题'}</button>`;
-    e.innerHTML = head(t) + `<div class="cb"><div class="screen" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
+    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
     const lines = !!t.steps[0].draw && ['new', 'try'].includes(q.stage), told = () => { const c = $('#cut'); if (c) c.innerHTML = q.cut ? cutText(q.cut) : lines ? '在图上画线：从边上一个点，拉到另一个点。' : ''; }; told();
     Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
     wire(id, e);
@@ -165,11 +165,11 @@
   // ---------- 合成 ----------
   function merge(id) {
     const t = BY[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); $('#card').innerHTML = ''; say(''); $('#hud').className = '';
-    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? TASKS[i].no + '2' : null })), sel = null;
-    const total = list.reduce((a, b) => a + b, 0), top = medals ? 'sign0' : { lawn: 'lawn0', pond: 'pond0' }[id] || `ic${t.no}2`, art = i => pic(medals ? (i.v === total ? top : 'medal') : i.tier === 2 ? top : `ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
-    tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [['medal', m.names[0]], ['sign0', m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : `ic${t.no}${i}`, n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${pic(a)}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
+    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? icon(TASKS[i]) : null })), sel = null;
+    const total = list.reduce((a, b) => a + b, 0), top = medals ? pic('sign0') : icon(t), art = i => medals ? (i.v === total ? top : pic('medal')) : i.tier === 2 ? top : pic(`ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
+    tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [[pic('medal'), m.names[0]], [top, m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : pic(`ic${t.no}${i}`), n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${a}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
     const board = tray.querySelector('.board'), cellsE = [...board.children];
-    const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${pic('ic' + i.icon)}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
+    const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${i.icon}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
     const join = (a, b) => {
       if (a === b) return; if (!medals && a.tier !== b.tier) { snd.oops(); toast('要两个一样的才能合成'); sel = null; return draw(); }
       items = items.filter(x => x !== a); const eq = `${a.v} + ${b.v} = ${a.v + b.v}`; b.v += a.v; b.tier++; sel = null; snd.merge(b.tier); draw(b); const f = document.createElement('strong'); f.className = 'eq'; f.textContent = eq; cellsE[b.c].append(f); burst(b.el);

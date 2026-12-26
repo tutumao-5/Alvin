@@ -97,7 +97,7 @@ const Scene = (() => {
   };
   const STEP = { fence: 6, path: 12, lawn: 1, flowerbed: 10, pond: 1, pavilion: 1 };
   const RUIN = [['fence_broken', .2, 8], ['fence_down', 2.2, 8.15], ['fence_broken', 5, 8], ['fence_down', 7.4, 8.1], ['fence_broken', 10, 8], ['fence_down', 12.1, 7], ['fence_broken', 12, 5], ['fence_down', 12.1, 2.4], ['fence_broken', 10.2, 0], ['fence_down', 7.6, -.1], ['fence_broken', 5, 0], ['fence_down', 1.6, -.1], ['fence_broken', -.1, 1.4], ['fence_down', -.3, 6.4]];
-  const STAND = { fence: [-1.3, 7.4], path: [4.9, 7.3], lawn: [.7, 1.7], flowerbed: [11.3, 4.7], pond: [5, 6.7], pavilion: [5.1, 6.6], sea: [5.1, 6.6], home: [-1.2, 6.1] };
+  const STAND = { fence: [1.9, 9.1], path: [4.9, 7.3], lawn: [.7, 1.7], flowerbed: [11.3, 4.7], pond: [5, 6.7], pavilion: [5.1, 6.6], sea: [5.1, 6.6], home: [-1.2, 6.1] };
 
   // ---------- 各处状态 ----------
   const st = Object.fromEntries(TASKS.map(t => [t.id, { n: null, ok: false, style: 0, t0: -1e9, dur: 0, fin: -1e9, deco: null }]));
@@ -189,8 +189,9 @@ const Scene = (() => {
     const inside = p => p[0] > 0 && p[0] < 12 && p[1] > 0 && p[1] < 8, a = [al.x, al.y], wet = (p, q) => { for (let i = 1; i < 20; i++) if (inPoly(POLY.pond, lerp(p[0], q[0], i / 20), lerp(p[1], q[1], i / 20))) return true; return false; };
     const list = [a, ...(inside(a) !== inside(b) ? [[-.1, 4.5]] : []), b], way = []; for (let i = 1; i < list.length; i++) { if (wet(list[i - 1], list[i])) way.push([4.7, 4.6]); way.push(list[i]); } return way;
   }
-  function go(id) { const p = STAND[id] || STAND.home; al.mood = 'idle'; al.way = route(p); return new Promise(ok => { al.done = ok; }); }
-  function place(id) { const p = STAND[id] || STAND.home; al.x = p[0]; al.y = p[1]; al.way = []; }
+  const stand = id => id === 'fence' && sign ? [6.2, 9.1] : STAND[id] || STAND.home; // 招牌立起来以后别挡着它
+  function go(id) { const p = stand(id); al.mood = 'idle'; al.way = route(p); return new Promise(ok => { al.done = ok; }); }
+  function place(id) { const p = stand(id); al.x = p[0]; al.y = p[1]; al.way = []; }
   function mood(m) { al.mood = m; al.hop = now(); }
   function stepAlvin(dt) {
     if (!al.way.length) return; const [tx, ty] = al.way[0], dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy), v = Math.max(4.6, d * 1.2) * dt;
@@ -237,7 +238,7 @@ const Scene = (() => {
     const s7 = st.sea; if (s7.n != null) { const ext = Math.max(0, s7.n - 31), list = SEA.slice(0, Math.round(Math.min(31, s7.n) * 6)).concat(SEAPATH.slice(0, Math.round(Math.min(6, ext) * 6)), ext > 6 ? SEAMORE.slice(0, Math.round((ext - 6) * 3)) : []); ups('sea', list.map(([x, y], i) => ({ n: 'sea' + i % 6, x, y, o: { r: Math.sin(now() * 1.4 + i) * .03 } }))); }
     if (highlight) { const z = 0, a = .55 + .35 * Math.sin(now() * 4); g.save(); g.lineJoin = 'round'; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = Math.max(3, cam.k * .07); g.setLineDash([cam.k * .22, cam.k * .16]); g.lineDashOffset = -now() * 22; g.beginPath(); trace(POLY[highlight], z); g.stroke(); g.restore(); }
     for (const t of TASKS) { const d = st[t.id].deco; if (d) push(d[0], d[1], () => { const q = clamp((now() - (st[t.id].decoT || -9)) / .8, 0, 1); draw('deco' + t.no, d[0], d[1], (1 - bounce(q)) * 2.2, { a: q < 1 ? q * 4 : null }); }); }
-    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, .97); g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
+    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, .89); g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
     push(al.x, al.y, drawAlvin, .05);
     layer.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     if (night > .01) glow();
