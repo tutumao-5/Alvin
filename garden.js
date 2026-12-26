@@ -48,14 +48,14 @@
   // ---------- 顶栏与标记 ----------
   function bar() {
     const n = fixedCount();
-    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? '艾文小镇' : teacher ? '老师查看' : esc(T.title)}</b></div>
+    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? '艾文小镇' : window.Workshop && Workshop.on ? '拼图工坊' : teacher ? '老师查看' : esc(T.title)}</b></div>
       <button class="medals" data-a="orders" aria-label="施工单，已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${icon(t)}">` : NO[t.no - 1]}</i>`).join('')}</button>
       <nav>${window.Town ? Town.buttons(teacher) : ''}
       <button data-a="sound" aria-label="${s.sound ? '关掉声音' : '打开声音'}" class="ib ${s.sound ? '' : 'off'}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>
       <button data-a="teacher" class="${teacher ? 'on' : ''}">${teacher ? '回到花园' : '老师'}</button>
       <button data-a="more" aria-label="更多" class="ib"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></nav>`;
   }
-  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; snd.tap(); ({ orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); } })[b.dataset.a](); });
+  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; snd.tap(); ({ orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Workshop && Workshop.on) { Workshop.hide(); Town.leave(); setTeacher(true); } else if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); } })[b.dataset.a](); });
   function pins() {
     const box = $('#pins'); box.innerHTML = '';
     for (const t of TASKS) {
@@ -239,9 +239,10 @@
   const brief = id => { const f = first(id); if (!f) return '还没开始'; const L = s.spots[id].log, b = builds(id), a = BY[id].steps[0], hn = L.filter(e => e.type === 'hint').length, tr = L.filter(e => e.type === 'transfer'); return [`先写 ${f.value} ${a.unit}`, b.length > 1 ? `改了 ${b.length - 1} 次` : f.value === a.answer ? '一次做对' : '', hn ? `看了 ${hn} 条提示` : '没有求助', tr.length ? (tr[0].ok ? '小题独立做对' : tr.some(e => e.ok) ? `小题第 ${tr.findIndex(e => e.ok) + 1} 次做对` : '小题还没做对') : '小题还没做'].filter(Boolean).map((x, i, l) => `<span class="nb">${x}${i < l.length - 1 ? '，' : ''}</span>`).join(''); };
   function setTeacher(on) { if (on && view) close(); if (!on && view) sync(view); teacher = on; view = null; show('card', on); document.body.classList.toggle('teach', on); if (on) { say(''); overview(); } else { $('#card').innerHTML = ''; syncAll(); Scene.go('home').then(nudge); } Scene.frameTo(null); bar(); pins(); $('#pins').classList.remove('hide'); }
   function overview() {
-    view = null; Scene.setHighlight(null); $('#card').innerHTML = `<header class="ch"><span class="no">师</span><div><h2>学习过程</h2><small>点花园里任意一处，看当时怎么想的</small></div></header><div class="cb"><ul class="sum7">${TASKS.map(t => `<li><button data-v="${t.id}" ${first(t.id) ? '' : 'disabled'}><b>${NO[t.no - 1]} ${t.title}</b><span>${brief(t.id)}</span></button></li>`).join('')}</ul><button class="lnk" data-dl>导出记录</button></div>`;
+    view = null; Scene.setHighlight(null); $('#card').innerHTML = `<header class="ch"><span class="no">师</span><div><h2>学习过程</h2><small>点花园里任意一处，看当时怎么想的</small></div></header><div class="cb"><ul class="sum7">${TASKS.map(t => `<li><button data-v="${t.id}" ${first(t.id) ? '' : 'disabled'}><b>${NO[t.no - 1]} ${t.title}</b><span>${brief(t.id)}</span></button></li>`).join('')}${window.Workshop && s.puzzle ? `<li><button data-w><b>拼图工坊</b><span>${Workshop.brief()}</span></button></li>` : ''}</ul><button class="lnk" data-dl>导出记录</button></div>`;
     $('#card').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { snd.tap(); review(b.dataset.v); });
-    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })) }, null, 2)], { type: 'application/json' })); a.download = '测量花园记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    const ws = $('#card [data-w]'); if (ws) ws.onclick = () => { snd.tap(); $('#card').innerHTML = `<header class="ch"><span class="no">拼</span><div><h2>拼图工坊</h2><small>剪一剪，拼一拼</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb">${Workshop.review()}</div>`; $('#card [data-x]').onclick = () => { snd.tap(); overview(); }; };
+    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })), ...(s.puzzle ? { 拼图工坊: s.puzzle.items } : {}) }, null, 2)], { type: 'application/json' })); a.download = '测量花园记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   }
   function review(id) {
     if (view && view !== id) sync(view); const t = BY[id]; view = id; Scene.frameTo(id); Scene.setHighlight(id); $('#pins').classList.add('hide');
@@ -257,7 +258,7 @@
     m.querySelector('[data-reset]').onclick = () => { m.innerHTML = `<div class="paper"><h2>真的从头开始吗？</h2><p>修好的花园和写过的想法都会清掉，找不回来。</p><div class="pick2"><button data-no>不清</button><button class="warn" data-yes>清掉，从头开始</button></div></div>`; m.querySelector('[data-no]').onclick = off; m.querySelector('[data-yes]').onclick = reset; };
   }
   function reset() {
-    try { [KEY, ...OLD].forEach(k => localStorage.removeItem(k)); } catch { /* 忽略 */ } s = blank(); teacher = false; view = null; busy = false; document.body.classList.remove('teach');
+    try { [KEY, ...OLD].forEach(k => localStorage.removeItem(k)); } catch { /* 忽略 */ } s = blank(); teacher = false; view = null; busy = false; if (window.Workshop) Workshop.hide(); document.body.classList.remove('teach');
     ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#modal').className = ''; $('#pins').classList.remove('hide'); say(''); Scene.setHighlight(null); syncAll(); Scene.place('home'); Scene.frameTo(null); bar(); pins(); window.Town ? Town.fresh() : intro();
   }
   function intro() {

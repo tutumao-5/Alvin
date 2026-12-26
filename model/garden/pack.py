@@ -3,7 +3,7 @@ import json, re, sys
 from pathlib import Path
 from PIL import Image, ImageEnhance
 root = Path(__file__).resolve().parents[2]; out = root / 'assets' / 'garden'
-themes = sys.argv[1:] or ['farm']
+themes = sys.argv[1:] or ['farm', 'shop']
 SKIP = re.compile(r'(fence|path|lawn|pond|pav|sign)[12][xy]?$|plant[12]\d$')  # 第一版每处只有一种样式
 js = root / 'garden-sprites.js'
 data = {}
@@ -18,6 +18,8 @@ for t in themes:
             im = im.convert('RGB').resize((2400, 1600), Image.LANCZOS); k = 2400 / m['w']
             if n == 'bg_ruin': im = ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(.72)).enhance(.95)
             im.save(out / t / f'{n}.webp', quality=80, method=5); x0 = y0 = 0
+        elif n == 'table':
+            im = im.convert('RGB').resize((1920, 1200), Image.LANCZOS); im.save(out / t / f'{n}.webp', quality=80, method=5); x0 = y0 = 0
         elif n.startswith('town_'):
             im = im.convert('RGBA').resize((1600, 1240), Image.LANCZOS); im.save(out / t / f'{n}.webp', quality=82, method=5); x0 = y0 = 0
         else:

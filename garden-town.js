@@ -38,18 +38,18 @@ const Town = (() => {
     root.querySelector('.tp').innerHTML = ZONES.map(z => { const op = open(z), n = G().fixedCount(), sub = z.id === 'garden' ? (n === 7 ? '随时能进' : n ? `修好 ${n} / 7` : '等你来修') : z.id === 'puzzle' && op ? (Workshop.progress() >= 1 ? '随时能进' : '新开放') : '未开放'; return `<button class="tpin ${op ? 'on' : ''}" data-z="${z.id}"><b>${z.name}</b><em>${sub}</em></button>`; }).join('');
     root.querySelectorAll('.tpin').forEach(b => b.onclick = () => { G().snd.tap(); const z = ZONES.find(z => z.id === b.dataset.z); if (!open(z)) return G().toast(z.id === 'puzzle' && window.Workshop ? '花园全部修好，这里就开放' : `${z.name}还没开放`); enter(z); }); place();
   }
-  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').textContent = !n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了，小镇亮起来一角！拼图工坊也开门啦。' : '花园修好了，随时能进去看看。'; }
+  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').textContent = !n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了，小镇亮起来一角！拼图工坊也开门啦。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了，随时能进去看看。'; }
   function enter(z) {
     root.style.setProperty('--zx', ox + z.at[0] * k + 'px'); root.style.setProperty('--zy', oy + z.at[1] * k + 'px'); root.classList.add('zoom');
     setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
   }
   function hide() { on = false; root.className = ''; document.body.classList.remove('intown'); }
-  function show() { if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); requestAnimationFrame(frame); }
+  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); requestAnimationFrame(frame); }
   addEventListener('resize', () => on && size());
   return {
     show, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
     buttons: tea => on || tea ? '' : '<button data-a="town">小镇</button>',
-    boot() { if (st().place === 'garden') return false; show(); return true; },
+    boot() { if (st().place === 'garden') return false; if (st().place === 'puzzle' && window.Workshop) Workshop.open(); else show(); return true; },
     fresh() { show(); }
   };
 })();
