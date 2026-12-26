@@ -25,7 +25,7 @@ window.GARDEN_TASKS = {
       repair: { before: '断篱笆', after: '篱笆一段段立起来，大门装好。', material: '篱笆', verb: '围了', amount: 38, unit: '米' },
       merge: { names: ['木条', '栅栏段', '整面围栏'], pieces: [12, 8, 12, 6], unit: '米' },
       style: '木栅栏',
-      deco: '信箱', thanks: '原来要沿着边走一圈，还得把门口空出来！',
+      deco: '信箱', learn: '原来要算一圈有多长，不是地有多大，门口还得空出来！',
       transfer: { ask: '长方形宠物围栏长 9 米、宽 5 米，一条长边靠墙不用围，另外留 1 米的门洞。围栏要多长？', answer: 18, unit: '米' },
       ref: '长方形周长，一处不围'
     },
@@ -48,7 +48,7 @@ window.GARDEN_TASKS = {
       repair: { before: '泥坑', after: '石板一排排铺到凉亭门口。', material: '方砖', verb: '铺了', amount: 150, unit: '块' },
       merge: { names: ['碎石', '方砖', '石板路'], pieces: [50, 25, 50, 25], unit: '块' },
       style: '青石板',
-      deco: '路灯', thanks: '一排不够，还得看路有多宽，一排一排铺过去！',
+      deco: '路灯', learn: '原来一排不够，要算一排几块、铺几排，再乘起来！',
       transfer: { ask: '走廊长 4.8 米、宽 2.4 米，用边长 60 厘米的方砖铺满，要多少块？', answer: 32, unit: '块' },
       ref: '方砖铺地，先统一单位'
     },
@@ -72,7 +72,7 @@ window.GARDEN_TASKS = {
       repair: { before: '枯草', after: '草地从一头慢慢变绿。', material: '草皮', verb: '铺了', amount: 24, unit: '平方米' },
       merge: { names: ['草籽', '草皮', '整片草坪'], pieces: [6, 6, 6, 6], unit: '平方米' },
       style: '短草坪',
-      deco: '小兔子', thanks: '剪一剪、拼一拼，就变成长方形了，那条 5 米的边用不上！',
+      deco: '小兔子', learn: '原来要用高，不是旁边那条边！',
       transfer: { ask: '一个平行四边形停车位，面积 15 平方米，底 2.5 米。这条底上的高是多少米？', answer: 6, unit: '米' },
       ref: '平行四边形面积，含多余条件'
     },
@@ -95,7 +95,7 @@ window.GARDEN_TASKS = {
       repair: { before: '杂草', after: '花一丛丛开满花坛。', material: '花苗', verb: '种了', amount: 90, unit: '株' },
       merge: { names: ['花籽', '花苗', '花丛'], pieces: [27, 18, 27, 18], unit: '株' },
       style: '向日葵',
-      deco: '小鸟屋', thanks: '两个三角形才拼成一个平行四边形，所以要除以 2！',
+      deco: '小鸟屋', learn: '原来两个一样的三角形才拼成平行四边形，所以要除以 2！',
       transfer: { ask: '一面三角形小旗，面积 9 平方分米，底 6 分米。这条底上的高是多少分米？', answer: 3, unit: '分米' },
       ref: '三角形面积与每份数'
     },
@@ -119,7 +119,7 @@ window.GARDEN_TASKS = {
       repair: { before: '干裂的池底', after: '瓷砖铺好，清水慢慢涨上来，小鱼出现。', material: '瓷砖', verb: '铺了', amount: 9, unit: '平方米' },
       merge: { names: ['碎瓷片', '瓷砖', '池底'], pieces: [2, 1, 4, 2], unit: '平方米' },
       style: '锦鲤池',
-      deco: '小青蛙', thanks: '上底短、下底长，不能当长方形算！',
+      deco: '小青蛙', learn: '原来上底和下底要加起来，乘高，再除以 2！',
       transfer: { ask: '一块梯形菜地，上底 3.5 米、下底 4.5 米、高 3 米，面积是多少平方米？', answer: 12, unit: '平方米' },
       ref: '梯形面积，倍拼与分割'
     },
@@ -143,7 +143,7 @@ window.GARDEN_TASKS = {
       repair: { before: '塌掉的凉亭', after: '地板铺满，柱子和屋顶升起来。', material: '地板', verb: '铺了', amount: 16, unit: '平方米' },
       merge: { names: ['木板', '地板', '凉亭'], pieces: [4, 4, 4, 4], unit: '平方米' },
       style: '尖顶亭',
-      deco: '长椅', thanks: '先分成两块，再合起来，一块都不能漏！',
+      deco: '长椅', learn: '原来能分成学过的图形，一块块算，再加起来！',
       transfer: { ask: '一面墙，下面是长 6 米、高 3 米的长方形，上面是底 6 米、高 1.5 米的三角形，面积一共是多少平方米？', answer: 22.5, unit: '平方米' },
       ref: '组合图形，分割后相加'
     },
@@ -167,7 +167,7 @@ window.GARDEN_TASKS = {
       repair: { before: '空地', after: '花海铺开，灯亮起来，全园焕然一新。', material: '花', verb: '种了', amount: 31, unit: '平方米' },
       merge: { names: ['纪念章', '纪念章', '花园招牌'], medals: true, pieces: [], unit: '' },
       style: '木头招牌',
-      deco: '小风车', thanks: '一共有多少，减去用掉的，一处都不能漏！',
+      deco: '小风车', learn: '原来不用一块块量，整个花园减去修好的几处就行！',
       transfer: { ask: '一面墙长 5 米、高 3 米，有一扇 2 平方米的门和两扇各 1.2 平方米的窗。要刷漆的面积是多少平方米？', answer: 10.6, unit: '平方米' },
       ref: '剩余面积，逐项扣除'
     }

@@ -115,7 +115,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 
 /* 小镇地图 */
 #town{position:fixed;inset:0;z-index:18;visibility:hidden;opacity:0;transition:opacity .3s;background:linear-gradient(#cfe9ee,#f4efd2)}#town.on{visibility:visible;opacity:1}
-#town canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--zx) var(--zy)}#town.zoom canvas{transform:scale(2.3);transition:transform .45s ease-in}#town.zoom .tp,#town.zoom .ta{opacity:0}#town.zoom{opacity:0;transition:opacity .2s .28s}
+#town .tour{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.45,.05,.25,1)}#town canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--zx) var(--zy)}#town.zoom canvas{transform:scale(2.3);transition:transform .45s ease-in}#town.zoom .tp,#town.zoom .ta{opacity:0}#town.zoom{opacity:0;transition:opacity .2s .28s}
 .tpin{position:absolute;left:0;top:0;white-space:nowrap;border-radius:18px;padding:8px 15px 9px;background:#fffdf5b0;color:var(--soft);margin:0;text-align:center;line-height:1.25;translate:-50% -50%}.tpin b{display:block;font-weight:900;font-size:16px}.tpin em{font-style:normal;font-size:14px}
 .tpin.on{background:var(--amber);color:#4b2a00;box-shadow:0 5px 0 var(--amberd),0 12px 22px #3a2a1055;padding:11px 20px 12px;translate:-50% -50%;z-index:2}.tpin.on b{font-size:21px}.tpin.on em{font-weight:900}
 .ta{position:absolute;left:0;top:0;pointer-events:none}.ta{translate:-50% -100%}.ta img{height:var(--h);display:block;filter:drop-shadow(0 8px 5px #3a2a1040)}.ta p{position:absolute;left:calc(100% + 12px);top:16%;width:max-content;max-width:300px;background:#fff;border-radius:18px;padding:11px 16px;font-weight:900;font-size:17px;line-height:1.45;box-shadow:0 6px 18px #2a231440}.ta p::after{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right:14px solid #fff;border-left:0}
@@ -137,6 +137,8 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 @media(max-width:759px){.medals{display:none}#card{left:8px;right:8px;top:auto;bottom:8px;max-height:52vh;width:auto;transform:translateY(calc(100% + 30px))}.mg{grid-template-columns:1fr;gap:10px}.chain{display:none}.cell{height:66px}.hello{flex-direction:column;text-align:center}#bar nav button{padding:0 13px}.hello>img{width:130px}}
 @media(prefers-reduced-motion:reduce){.pin span,.screen .pulse{animation:none!important}}
 .lite *{filter:none!important}
+.screen .ruler{display:none;pointer-events:none}.gridon .screen .ruler{display:block}.gridon .screen .grid path{stroke:#fff;stroke-opacity:.72;stroke-width:calc(var(--u)*.42)}.screen .ruler .one{fill:none;stroke:#ffb515;stroke-width:calc(var(--u)*.9)}
+#bar nav .rule{display:flex;align-items:center;gap:7px;padding:0 16px 0 13px}#bar nav .rule svg{width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -178,7 +180,7 @@ window.GARDEN_TASKS = {
       repair: { before: '断篱笆', after: '篱笆一段段立起来，大门装好。', material: '篱笆', verb: '围了', amount: 38, unit: '米' },
       merge: { names: ['木条', '栅栏段', '整面围栏'], pieces: [12, 8, 12, 6], unit: '米' },
       style: '木栅栏',
-      deco: '信箱', thanks: '原来要沿着边走一圈，还得把门口空出来！',
+      deco: '信箱', learn: '原来要算一圈有多长，不是地有多大，门口还得空出来！',
       transfer: { ask: '长方形宠物围栏长 9 米、宽 5 米，一条长边靠墙不用围，另外留 1 米的门洞。围栏要多长？', answer: 18, unit: '米' },
       ref: '长方形周长，一处不围'
     },
@@ -201,7 +203,7 @@ window.GARDEN_TASKS = {
       repair: { before: '泥坑', after: '石板一排排铺到凉亭门口。', material: '方砖', verb: '铺了', amount: 150, unit: '块' },
       merge: { names: ['碎石', '方砖', '石板路'], pieces: [50, 25, 50, 25], unit: '块' },
       style: '青石板',
-      deco: '路灯', thanks: '一排不够，还得看路有多宽，一排一排铺过去！',
+      deco: '路灯', learn: '原来一排不够，要算一排几块、铺几排，再乘起来！',
       transfer: { ask: '走廊长 4.8 米、宽 2.4 米，用边长 60 厘米的方砖铺满，要多少块？', answer: 32, unit: '块' },
       ref: '方砖铺地，先统一单位'
     },
@@ -225,7 +227,7 @@ window.GARDEN_TASKS = {
       repair: { before: '枯草', after: '草地从一头慢慢变绿。', material: '草皮', verb: '铺了', amount: 24, unit: '平方米' },
       merge: { names: ['草籽', '草皮', '整片草坪'], pieces: [6, 6, 6, 6], unit: '平方米' },
       style: '短草坪',
-      deco: '小兔子', thanks: '剪一剪、拼一拼，就变成长方形了，那条 5 米的边用不上！',
+      deco: '小兔子', learn: '原来要用高，不是旁边那条边！',
       transfer: { ask: '一个平行四边形停车位，面积 15 平方米，底 2.5 米。这条底上的高是多少米？', answer: 6, unit: '米' },
       ref: '平行四边形面积，含多余条件'
     },
@@ -248,7 +250,7 @@ window.GARDEN_TASKS = {
       repair: { before: '杂草', after: '花一丛丛开满花坛。', material: '花苗', verb: '种了', amount: 90, unit: '株' },
       merge: { names: ['花籽', '花苗', '花丛'], pieces: [27, 18, 27, 18], unit: '株' },
       style: '向日葵',
-      deco: '小鸟屋', thanks: '两个三角形才拼成一个平行四边形，所以要除以 2！',
+      deco: '小鸟屋', learn: '原来两个一样的三角形才拼成平行四边形，所以要除以 2！',
       transfer: { ask: '一面三角形小旗，面积 9 平方分米，底 6 分米。这条底上的高是多少分米？', answer: 3, unit: '分米' },
       ref: '三角形面积与每份数'
     },
@@ -272,7 +274,7 @@ window.GARDEN_TASKS = {
       repair: { before: '干裂的池底', after: '瓷砖铺好，清水慢慢涨上来，小鱼出现。', material: '瓷砖', verb: '铺了', amount: 9, unit: '平方米' },
       merge: { names: ['碎瓷片', '瓷砖', '池底'], pieces: [2, 1, 4, 2], unit: '平方米' },
       style: '锦鲤池',
-      deco: '小青蛙', thanks: '上底短、下底长，不能当长方形算！',
+      deco: '小青蛙', learn: '原来上底和下底要加起来，乘高，再除以 2！',
       transfer: { ask: '一块梯形菜地，上底 3.5 米、下底 4.5 米、高 3 米，面积是多少平方米？', answer: 12, unit: '平方米' },
       ref: '梯形面积，倍拼与分割'
     },
@@ -296,7 +298,7 @@ window.GARDEN_TASKS = {
       repair: { before: '塌掉的凉亭', after: '地板铺满，柱子和屋顶升起来。', material: '地板', verb: '铺了', amount: 16, unit: '平方米' },
       merge: { names: ['木板', '地板', '凉亭'], pieces: [4, 4, 4, 4], unit: '平方米' },
       style: '尖顶亭',
-      deco: '长椅', thanks: '先分成两块，再合起来，一块都不能漏！',
+      deco: '长椅', learn: '原来能分成学过的图形，一块块算，再加起来！',
       transfer: { ask: '一面墙，下面是长 6 米、高 3 米的长方形，上面是底 6 米、高 1.5 米的三角形，面积一共是多少平方米？', answer: 22.5, unit: '平方米' },
       ref: '组合图形，分割后相加'
     },
@@ -320,7 +322,7 @@ window.GARDEN_TASKS = {
       repair: { before: '空地', after: '花海铺开，灯亮起来，全园焕然一新。', material: '花', verb: '种了', amount: 31, unit: '平方米' },
       merge: { names: ['纪念章', '纪念章', '花园招牌'], medals: true, pieces: [], unit: '' },
       style: '木头招牌',
-      deco: '小风车', thanks: '一共有多少，减去用掉的，一处都不能漏！',
+      deco: '小风车', learn: '原来不用一块块量，整个花园减去修好的几处就行！',
       transfer: { ask: '一面墙长 5 米、高 3 米，有一扇 2 平方米的门和两扇各 1.2 平方米的窗。要刷漆的面积是多少平方米？', answer: 10.6, unit: '平方米' },
       ref: '剩余面积，逐项扣除'
     }
@@ -612,7 +614,20 @@ const Scene = (() => {
     for (const e of list) if (!R || R.some(r => e.x0 * D < r[2] && e.x1 * D > r[0] && e.y0 * D < r[3] && e.y1 * D > r[1])) paint(e);
     g.restore();
   }
-  let grid = false; function ruler() {}
+  let grid = false;
+  function ruler() { // 方格尺：一格一米，和平面图同一个原点
+    if (!grid) return; const k = cam.k; g.save();
+    g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); for (let x = 0; x < 12; x++) for (let y = x % 2; y < 8; y += 2) trace([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], 0); g.fill();
+    g.beginPath(); for (let x = 0; x <= 12; x++) { g.moveTo(...toScreen(x, 0)); g.lineTo(...toScreen(x, 8)); } for (let y = 0; y <= 8; y++) { g.moveTo(...toScreen(0, y)); g.lineTo(...toScreen(12, y)); }
+    g.lineCap = 'round'; g.lineWidth = Math.max(3, k * .05); g.strokeStyle = 'rgba(18,63,71,.3)'; g.stroke(); g.lineWidth = Math.max(1.4, k * .022); g.strokeStyle = 'rgba(255,255,255,.88)'; g.stroke();
+    g.restore();
+  }
+  function putMetre() { // 一格有多长：小标牌，画在最上面，不被倒木挡住
+    const all = !focus || focus === 'fence' || focus === 'sea', low = all ? 8 : Math.max(...POLY[focus].map(p => p[1])), left = all ? 0 : Math.min(...POLY[focus].filter(p => p[1] === low).map(p => p[0])), k = cam.k, m = toScreen(left + .5, low + .4);
+    own('metre', 2, 99, m[0] - k, m[1] - k * .6, m[0] + k, m[1] + k * .8 + 14, 0, () => { g.save(); g.lineCap = 'round';
+      const a = toScreen(left, low + .22), b = toScreen(left + 1, low + .22), c = toScreen(left + .5, low + .5), f = Math.max(14, k * .2); g.lineWidth = Math.max(3, k * .045); g.strokeStyle = '#ffb515'; g.beginPath(); g.moveTo(...a); g.lineTo(...b); for (const x of [left, left + 1]) { g.moveTo(...toScreen(x, low + .1)); g.lineTo(...toScreen(x, low + .34)); } g.stroke();
+      g.font = `900 ${f}px "Alvin Round","PingFang SC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText('1 米').width + f * .9; g.fillStyle = '#fffdf5'; g.beginPath(); g.roundRect ? g.roundRect(c[0] - w / 2, c[1] - f * .2, w, f * 1.5, f * .75) : g.rect(c[0] - w / 2, c[1] - f * .2, w, f * 1.5); g.fill(); g.fillStyle = '#123f47'; g.fillText('1 米', c[0], c[1] + f * .58); g.restore(); });
+  }
   function step(ts) { // 返回 2 有动作 / 1 小动静 / 0 停下
     const dt = Math.min(.05, (ts - last) / 1000 || .016), T = now(); last = ts;
     let move = Math.hypot(aim.x - cam.x, aim.y - cam.y) * cam.k + Math.abs(aim.k - cam.k) * 8 > .5;
@@ -621,11 +636,11 @@ const Scene = (() => {
     wind = clamp(wind + (level < 1 && T - poke < 3.5 ? dt : -dt) / 1.2, 0, 1); air = clamp(air + (T - touch < 12 ? dt : -dt) / 1.5, 0, 1); life += dt * air;
     stepAlvin(dt); for (const k in st) if (st[k].done && now() - st[k].t0 >= st[k].dur) st[k].done();
     list = []; for (const id of ORDER) upright[id](st[id]);
-    if (highlight) putHighlight();
+    if (highlight) putHighlight(); if (grid) putMetre();
     for (const t of TASKS) { const d = st[t.id].deco, q = d ? clamp((now() - (st[t.id].decoT || -9)) / .8, 0, 1) : 0; if (d) put('deco' + t.no, 'deco' + t.no, d[0], d[1], (1 - bounce(q)) * 2.2, { a: q < 1 ? q * 4 : null }); }
     if (sign) { const { x, y, name, style } = sign, q = toScreen(x, y, .89), r = cam.k; put('sign', 'sign' + style, x, y, 0, { s: .95 }); own('name', 1, depth(x, y) + 1e-4, q[0] - r * 1.1, q[1] - r * .4, q[0] + r * 1.1, q[1] + r * .4, name, () => { g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / ([...name].length || 1))}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(name, q[0], q[1]); }); }
     putAlvin(); if (night > .01) putGlow(); if (renew > .25 && air > 0) for (let i = 0; i < Math.round(renew * 7); i++) putButterfly(i, now()); putParts(dt);
-    const was = sig, cs = [W, H, cam.x, cam.y, cam.k].join(); sig = [theme, D, cs, Math.round(renew * 100), night, grid, ...ORDER.map(id => { const s = st[id]; return `${s.n},${s.ok},${s.style},${live(id)}`; })].join();
+    const was = sig, cs = [W, H, cam.x, cam.y, cam.k].join(); sig = [theme, D, cs, Math.round(renew * 100), night, grid && focus, grid, ...ORDER.map(id => { const s = st[id]; return `${s.n},${s.ok},${s.style},${live(id)}`; })].join();
     const R = sig !== was || wind > 0 ? null : changed(); if (!R || R.length) render(R, !move); old = new Map(list.map(e => [e.key, e]));
     Scene.onFrame && Scene.onFrame(cs !== camSig); camSig = cs;
     const act = move || renew !== renewAim || parts.length || al.way.length || (al.mood === 'happy' && now() - al.hop < 2.5) || TASKS.some(t => { const s = st[t.id]; return s.done || prog(s) < 1 || (s.n != null && now() - s.fin < 2) || (s.deco && now() - (s.decoT || -9) < 1); });
@@ -651,13 +666,13 @@ const Scene = (() => {
   return {
     TASKS, load, warm, setTheme: t => load(t).then(() => { theme = t; }), get theme() { return theme; }, start() { resize(); if (!running) { running = true; wake(); } }, stop() { running = false; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; }, wake, ratio, get quiet() { return now() - touch > 12; }, get level() { return level; },
     set(id, o) { Object.assign(st[id], o); wake(); }, st, build(...a) { wake(); return build(...a); }, skip() { skip(); wake(); }, count, prog, frameTo(...a) { frameTo(...a); wake(); }, setInset(o) { inset = { ...inset, ...o }; frameTo(focus); wake(); }, toScreen, toGround, go(id) { const p = go(id); wake(); return p; }, place(id) { place(id); wake(); }, mood(m) { mood(m); wake(); }, al, party(...a) { party(...a); wake(); }, src, spr, V, POLY, inPoly, resize,
-    setRenew(v, snap) { renewAim = v; if (snap) renew = v; wake(); }, setNight(v) { night = v; wake(); }, setSign(s) { sign = s; wake(); }, setHighlight(id) { highlight = id; wake(); }, cam
+    setRenew(v, snap) { renewAim = v; if (snap) renew = v; wake(); }, setNight(v) { night = v; wake(); }, setSign(s) { sign = s; wake(); }, setHighlight(id) { highlight = id; wake(); }, setRuler(v) { grid = v; wake(); }, cam
   };
 })();
 </script>
 <script>// 艾文屏幕上的图纸：按真实比例画，求助后可以动手拆拼。
 const Plan = (() => {
-  const VB = { fence: [-1.6, -2.0, 16.4, 11.0], path: [-.5, 2.95, 7.8, 3.7], lawn: [-1.3, -1.35, 12.3, 7.2], flowerbed: [4.2, -.7, 10.8, 6.5], pond: [-1.2, 3.9, 8.8, 5.5], pavilion: [4.4, 3.05, 8.2, 6.85], sea: [-.7, -1.5, 15, 10.2] };
+  const VB = { fence: [-1.6, -2.0, 16.4, 11.6], path: [-.5, 2.95, 7.8, 3.7], lawn: [-1.3, -1.35, 12.3, 7.2], flowerbed: [4.2, -.7, 10.8, 6.5], pond: [-1.2, 3.9, 8.8, 5.5], pavilion: [4.4, 3.05, 8.2, 6.85], sea: [-.7, -1.5, 15, 10.9] };
   const pts = p => p.map(q => q.join(',')).join(' ');
   const F = window.GARDEN_TASKS;
   const COLORS = { path: '#c9ced1', lawn: '#7fbf6a', flowerbed: '#ee9bb0', pond: '#74bfe0', pavilion: '#e0a566' };
@@ -667,6 +682,7 @@ const Plan = (() => {
     const dim = (x1, y1, x2, y2, s, dx = 0, dy = 0, c = '') => { const a = Math.atan2(y2 - y1, x2 - x1), k = u * 1.6, n = [-Math.sin(a) * k, Math.cos(a) * k]; return `<g class="dim ${c}"><path d="M${x1} ${y1}L${x2} ${y2}M${x1 - n[0]} ${y1 - n[1]}L${x1 + n[0]} ${y1 + n[1]}M${x2 - n[0]} ${y2 - n[1]}L${x2 + n[0]} ${y2 + n[1]}"/>${T((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy + fs * .35, s)}</g>`; };
     const right = (x, y, a, b) => `<path class="sq" d="M${x + a} ${y}V${y + b}H${x}"/>`;
     let grid = ''; for (let x = Math.ceil(vx); x < vx + vw; x++) grid += `<path d="M${x} ${vy}V${vy + vh}"/>`; for (let y = Math.ceil(vy); y < vy + vh; y++) grid += `<path d="M${vx} ${y}H${vx + vw}"/>`;
+    const gx = Math.ceil(vx + .1), gy = vy + vh - fs * .62, ruler = `<g class="ruler"><path class="one" d="M${gx} ${gy}H${gx + 1}M${gx} ${gy - u * 1.6}V${gy + u * 1.6}M${gx + 1} ${gy - u * 1.6}V${gy + u * 1.6}"/>${T(gx + 1 + fs * .3, gy + fs * .35, '1 米', 'hot', 'start')}</g>`;
     const P = task.poly; let b = '', after = '';
     if (id === 'fence') {
       b = (hint === 1 ? `<polygon class="fill soft" points="${pts(P)}"/>` : `<polygon class="fill" points="${pts(P)}"/>`) + `<path class="line${hint === 1 ? ' pulse' : ''}" d="M0 3.5V0H12V8H0V5.5"/>` + dim(0, -.75, 12, -.75, '12 米', 0, -.62) + dim(12.7, 0, 12.7, 8, '8 米', .82, 0) + `<g class="${hint === 3 ? 'pulse' : ''}"><path class="gate" d="M0 3.5V5.5"/>${T(.35, 4.5 + fs * .35, '门 2 米', 'hot', 'start')}</g>`;
@@ -700,7 +716,7 @@ const Plan = (() => {
       F.tasks.filter(t => COLORS[t.id]).forEach(t => { const on = (o.ticks || []).includes(t.id), nm = { path: '小路', lawn: '草坪', flowerbed: '花坛', pond: '水池', pavilion: '凉亭' }[t.id], [cx, cy] = t.id === 'path' ? [3, 4.5] : t.pin; b += `<g class="zone${on ? ' on' : ''}" data-zone="${t.id}" ${hint === 3 ? 'tabindex="0" role="button"' : ''}><polygon points="${pts(t.poly)}" fill="${COLORS[t.id]}"/>${T(cx, cy + (hint >= 2 && t.id !== 'path' ? -.05 : .25), t.id === 'path' && hint >= 2 ? nm + ' ' + F.areas.path : nm, 'ink')}${hint >= 2 && t.id !== 'path' ? T(cx, cy + .78, F.areas[t.id], 'ink') : ''}${on ? `<path class="tick" d="M${t.id === 'path' ? cx - 2 : cx - 1.45} ${t.id === 'path' ? cy : cy + .55}l.2 .24 .42 -.52"/>` : ''}</g>`; });
       b += `<polygon class="line" points="${pts(P)}"/>` + dim(0, -.42, 12, -.42, '12 米', 0, -.3) + dim(12.4, 0, 12.4, 8, '8 米', 1.1, 0);
     }
-    node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${after}</svg>`;
+    node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${ruler}${after}</svg>`;
     const svg = node.firstChild;
     const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut);
     if (id === 'pavilion') liner(svg, P, u, hint, o);
@@ -759,14 +775,15 @@ const Town = (() => {
     { id: 'sky', name: '探索天文台', at: [960, 290], r: [260, 250], pin: [960, 300], site: [960, 345, 190, 108] },
     { id: 'bay', name: '沙滩海湾', at: [960, 1200], r: [390, 230], pin: [960, 1180], site: [964, 1221, 250, 130] }
   ];
+  const LAMP = [1372, 1012]; // 拼图工坊门口的灯
   const HOME = { at: [960, 700], r: [430, 330] };
-  const root = document.createElement('section'); root.id = 'town'; root.innerHTML = '<canvas aria-label="小镇地图"></canvas><div class="tp"></div><div class="ta"><p></p><img alt="艾文"></div>'; document.body.insertBefore(root, document.getElementById('bar'));
+  const root = document.createElement('section'); root.id = 'town'; root.innerHTML = '<div class="tour"><canvas aria-label="小镇地图"></canvas><div class="tp"></div><div class="ta"><p></p><img alt="艾文"></div></div>'; document.body.insertBefore(root, document.getElementById('bar'));
   const cv = root.querySelector('canvas'), g = cv.getContext('2d'), off = document.createElement('canvas'), o = off.getContext('2d');
   let on = false, D = 1, k = 1, ox = 0, oy = 0, amt = {}, last = 0;
   const G = () => window.Garden, st = () => G().state;
   const ready = { garden: () => true, puzzle: () => !!window.Workshop && G().fixedCount() === 7 };
   const open = z => ready[z.id] ? ready[z.id]() : false;
-  const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) ? .55 + .45 * Workshop.progress() : 0) : 0;
+  const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) && Workshop.progress() >= 1 ? 1 : 0) : 0;
   function size() { D = Scene.ratio(); cv.width = base.width = Math.round(innerWidth * D); cv.height = base.height = Math.round(innerHeight * D); stale = true; k = Math.min(innerWidth / 1790, (innerHeight - 58) / 1330); ox = innerWidth / 2 - 960 * k; oy = 58 + (innerHeight - 58) / 2 - 775 * k; off.width = 960; off.height = 744; place(); touch = performance.now(); kick(); }
   function place() { root.querySelectorAll('.tpin').forEach(b => { const z = ZONES.find(z => z.id === b.dataset.z); b.style.transform = `translate(${ox + z.pin[0] * k}px,${oy + z.pin[1] * k}px)`; }); const a = root.querySelector('.ta'); a.style.transform = `translate(${ox + 700 * k}px,${oy + 1000 * k}px)`; a.style.setProperty('--h', Math.max(96, 190 * k) + 'px'); }
   function mask() { // 已经修好的地方才露出新样子
@@ -777,20 +794,29 @@ const Town = (() => {
     o.globalCompositeOperation = 'source-in'; const { im } = Scene.spr('town_new'); if (im && im.naturalWidth) o.drawImage(im, 0, 0, 960, 744); return true;
   }
   const base = document.createElement('canvas'), b = base.getContext('2d'), puff = document.createElement('canvas'); puff.width = puff.height = 128; { const p = puff.getContext('2d'), c = p.createRadialGradient(64, 64, 0, 64, 64, 64); c.addColorStop(0, 'rgba(236,240,234,1)'); c.addColorStop(1, 'rgba(236,240,234,0)'); p.fillStyle = c; p.fillRect(0, 0, 128, 128); }
+  const warm = document.createElement('canvas'); warm.width = warm.height = 128; { const p = warm.getContext('2d'), c = p.createRadialGradient(64, 64, 0, 64, 64, 64); c.addColorStop(0, 'rgba(255,196,92,.95)'); c.addColorStop(.35, 'rgba(255,176,70,.42)'); c.addColorStop(1, 'rgba(255,160,60,0)'); p.fillStyle = c; p.fillRect(0, 0, 128, 128); }
+  let lampOn = false, tourT = [];
+  function tour() { // 花园全修好：镜头带到下一处，灯亮起来
+    const cam = root.querySelector('.tour'), z = 1.7, x = ox + 1480 * k, y = oy + 900 * k, tx = Math.min(0, Math.max(innerWidth * (1 - z), innerWidth / 2 - x * z)), ty = Math.min(0, Math.max(innerHeight * (1 - z), innerHeight * .52 - y * z));
+    tourT = [setTimeout(() => { cam.style.transform = `translate(${tx}px,${ty}px) scale(${z})`; }, 1500), setTimeout(() => { lampOn = true; touch = performance.now(); G().snd.big(); kick(); }, 2900), setTimeout(calm, 5600)];
+  }
+  function calm() { tourT.forEach(clearTimeout); tourT = []; lampOn = G().fixedCount() === 7; root.querySelector('.tour').style.transform = ''; touch = performance.now(); kick(); }
   let raf = 0, timer = 0, touch = 0, air = 1, drift = 0, stale = true;
   function compose() { // 底图：旧样子加上修好的地方
     stale = false; b.setTransform(D, 0, 0, D, 0, 0); b.clearRect(0, 0, innerWidth, innerHeight); b.imageSmoothingQuality = 'medium'; b.fillStyle = 'rgba(30,50,45,.16)'; b.beginPath(); b.ellipse(ox + 960 * k, oy + 1330 * k, 760 * k, 120 * k, 0, 0, 7); b.fill();
     const { im } = Scene.spr('town_ruin'); if (im && im.naturalWidth) b.drawImage(im, ox, oy, W0 * k, H0 * k); if (mask()) b.drawImage(off, ox, oy, W0 * k, H0 * k);
+    const { im: post, m } = Scene.spr('deco2'), q = 150 * k / m[1]; if (post && post.naturalWidth) { b.filter = `brightness(${.62 + .38 * (amt.lamp || 0)}) saturate(${.35 + .65 * (amt.lamp || 0)})`; b.drawImage(post, ox + LAMP[0] * k - m[2] * q, oy + LAMP[1] * k - m[3] * q, m[0] * q, m[1] * q); b.filter = 'none'; }
   }
   function frame(ts) { // 变样时每帧走；平时云雾慢慢飘；没人碰就停
     raf = 0; if (!on) return; const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; let grow = false;
     const to = (id, v, sp) => { const a = amt[id] || 0; if (a === v) return; amt[id] = Math.abs(v - a) < .004 ? v : a + (v - a) * (1 - Math.exp(-dt * sp)); grow = stale = true; };
-    for (const z of ZONES) to(z.id, done(z), 1.5); if (G().fixedCount() === 7 && amt.garden > .8) to('home', 1, .9);
+    for (const z of ZONES) to(z.id, done(z), 1.5); if (G().fixedCount() === 7 && amt.garden > .8) to('home', 1, .9); if (lampOn) to('lamp', 1, 3.2);
     const was = air; air = Math.max(0, Math.min(1, air + (performance.now() - touch < 8000 ? dt : -dt) / 1.5)); drift += dt * air;
     if (stale || air > 0 || was > 0) {
       if (stale) compose(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(D, 0, 0, D, 0, 0); const t = drift;
       const z0 = ZONES[0]; if (amt.garden < .98) { const p = .5 + .5 * Math.sin(t * 2.4), c = g.createRadialGradient(ox + z0.at[0] * k, oy + z0.at[1] * k, 40 * k, ox + z0.at[0] * k, oy + z0.at[1] * k, 330 * k); c.addColorStop(0, `rgba(255,226,130,${.3 + p * .18})`); c.addColorStop(1, 'rgba(255,226,130,0)'); g.fillStyle = c; g.fillRect(ox + (z0.at[0] - 340) * k, oy + (z0.at[1] - 340) * k, 680 * k, 680 * k); }
       g.globalAlpha = .34; for (const z of ZONES) if (!open(z)) for (let i = 0; i < 7; i++) { const x = ox + (z.at[0] + Math.sin(t * .22 + i * 2.1) * z.r[0] * .42 + (i - 3) * z.r[0] * .24) * k, y = oy + (z.at[1] + 30 + Math.cos(t * .3 + i * 1.7) * z.r[1] * .28) * k, r = z.r[0] * (.42 + .07 * (i % 3)) * k; g.drawImage(puff, x - r, y - r, r * 2, r * 2); } g.globalAlpha = 1;
+      if (amt.lamp > .01) { const x = ox + LAMP[0] * k, y = oy + LAMP[1] * k, a = amt.lamp * (.94 + .06 * Math.sin(t * 3)); g.globalCompositeOperation = 'lighter'; for (const [dy, rx, ry, w] of [[-4, 230, 150, .5], [-112, 120, 120, .75], [-112, 44, 44, .9]]) { g.globalAlpha = a * w; g.drawImage(warm, x - rx * k, y + (dy - ry) * k, rx * 2 * k, ry * 2 * k); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     }
     if (grow) raf = requestAnimationFrame(frame); else if (air > 0) timer = setTimeout(kick, 55);
   }
@@ -800,13 +826,13 @@ const Town = (() => {
     root.querySelector('.tp').innerHTML = ZONES.map(z => { const op = open(z), n = G().fixedCount(), sub = z.id === 'garden' ? (n === 7 ? '随时能进' : n ? `修好 ${n} / 7` : '等你来修') : z.id === 'puzzle' && op ? (Workshop.progress() >= 1 ? '随时能进' : '新开放') : '未开放'; return `<button class="tpin ${op ? 'on' : ''}" data-z="${z.id}"><b>${z.name}</b><em>${sub}</em></button>`; }).join('');
     root.querySelectorAll('.tpin').forEach(b => b.onclick = () => { G().snd.tap(); const z = ZONES.find(z => z.id === b.dataset.z); if (!open(z)) return G().toast(z.id === 'puzzle' && window.Workshop ? '花园全部修好，这里就开放' : `${z.name}还没开放`); enter(z); }); place();
   }
-  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').innerHTML = G().talk(!n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了，小镇亮起来一角！拼图工坊也开门啦。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了，随时能进去看看。'); }
+  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').innerHTML = G().talk(!n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了！拼图工坊的灯也亮了，去瞧瞧吧。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了！下一处的灯也亮了，等它开门我们再去。'); }
   function enter(z) {
     root.style.setProperty('--zx', ox + z.at[0] * k + 'px'); root.style.setProperty('--zy', oy + z.at[1] * k + 'px'); root.classList.add('zoom');
     setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
   }
-  function hide() { on = false; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; root.className = ''; document.body.classList.remove('intown'); }
-  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; }
+  function hide() { on = false; tourT.forEach(clearTimeout); tourT = []; root.querySelector('.tour').style.transform = ''; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; root.className = ''; document.body.classList.remove('intown'); }
+  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0, lamp: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; lampOn = amt.lamp === 1; if (G().fixedCount() === 7 && !lampOn) tour(); }
   addEventListener('resize', () => on && size());
   return {
     show, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
@@ -936,11 +962,12 @@ window.Workshop = Workshop;
   const NO = '①②③④⑤⑥⑦', $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const nb = s => esc(s).replace(/[\d.]+ (平方米|平方分米|分米|米|块|株|枚)[，。！？；：、]*/g, m => `<span class="nb">${m}</span>`); // 数和单位不拆行
   const talk = t => String(t ?? '').split(/(?<=[，。！？；：])(?![”」])/).map(c => c.length < 15 ? `<span class="nb">${esc(c)}</span>` : nb(c)).join(''); // 说话按半句换行
+  const RULED = '打开方格尺看图形';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const DECO0 = { fence: [-.55, 3], path: [5.6, 5.45], lawn: [1.9, .55], flowerbed: [10.4, .5], pond: [.35, 5.6], pavilion: [10.8, 7.3], sea: [3.9, 9.2] };
 
   // ---------- 记录：只追加，不改写 ----------
-  const blank = () => ({ v: 2, place: 'town', met: false, open: null, sound: true, spots: Object.fromEntries(TASKS.map(t => [t.id, { stage: 'new', log: [], hints: 0, deco: null, cut: null, draft: {} }])) });
+  const blank = () => ({ v: 2, place: 'town', met: false, open: null, sound: true, ruler: { on: false, uses: [] }, spots: Object.fromEntries(TASKS.map(t => [t.id, { stage: 'new', log: [], hints: 0, deco: null, cut: null, draft: {} }])) });
   let s = blank(), storeOK = true;
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 2) { s = { ...s, ...o, spots: { ...s.spots, ...o.spots } }; } } catch { /* 记录读不出来时从头开始 */ }
   let soonT = 0; const save = () => { clearTimeout(soonT); soonT = 0; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { if (storeOK) toast('这台设备存不下记录，先别关掉页面'); storeOK = false; } };
@@ -984,12 +1011,15 @@ window.Workshop = Workshop;
     const n = fixedCount();
     $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? '艾文小镇' : window.Workshop && Workshop.on ? '拼图工坊' : teacher ? '老师查看' : esc(T.title)}</b></div>
       <button class="medals" data-a="orders" aria-label="施工单，已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${icon(t)}">` : NO[t.no - 1]}</i>`).join('')}</button>
-      <nav>${window.Town ? Town.buttons(teacher) : ''}
+      <nav>${window.Town ? Town.buttons(teacher) : ''}${teacher || (window.Town && Town.on) || (window.Workshop && Workshop.on) ? '' : `<button data-a="ruler" class="rule ${s.ruler.on ? 'on' : ''}" aria-pressed="${s.ruler.on}"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>方格尺</button>`}
       <button data-a="sound" aria-label="${s.sound ? '关掉声音' : '打开声音'}" class="ib ${s.sound ? '' : 'off'}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>
       <button data-a="teacher" class="${teacher ? 'on' : ''}">${teacher ? '回到花园' : '老师'}</button>
       <button data-a="more" aria-label="更多" class="ib"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></nav>`;
   }
-  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; snd.tap(); ({ orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Workshop && Workshop.on) { Workshop.hide(); Town.leave(); setTeacher(true); } else if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); } })[b.dataset.a](); });
+  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || (busy && b.dataset.a !== 'ruler')) return; snd.tap(); ({ ruler() { s.ruler.on = !s.ruler.on; if (s.ruler.on) s.ruler.uses.push({ at: Date.now(), spot: view }); save(); ruler(); bar(); }, orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Workshop && Workshop.on) { Workshop.hide(); Town.leave(); setTeacher(true); } else if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); } })[b.dataset.a](); });
+  function ruler() { // 方格尺开着，花园地面和图纸上都有一米见方的格子
+    const on = s.ruler.on && !teacher; Scene.setRuler(on); document.body.classList.toggle('gridon', on); if (on && view && ['new', 'try'].includes(s.spots[view].stage) && !s.spots[view].log.some(e => e.what === RULED)) rec(view, 'tool', { what: RULED });
+  }
   function pins() {
     const box = $('#pins'); box.innerHTML = '';
     for (const t of TASKS) {
@@ -1029,13 +1059,13 @@ window.Workshop = Workshop;
 
   // ---------- 打开一处 ----------
   async function open(id, instant) {
-    view = id; s.open = id; save(); const q = s.spots[id], t = BY[id]; $('#pins').classList.add('hide'); say('');
+    view = id; s.open = id; save(); ruler(); const q = s.spots[id], t = BY[id]; $('#pins').classList.add('hide'); say('');
     if (q.stage === 'merge') { show('card', false); Scene.frameTo(id); instant ? Scene.place(id) : Scene.go(id); return merge(id); }
     show('card', true); Scene.frameTo(id); Scene.setHighlight(q.stage === 'new' ? id : null); card(id);
     if (q.stage === 'test') quiz(id);
     if (instant) Scene.place(id); else await Scene.go(id);
     if (view !== id) return;
-    if (q.stage === 'new') say(t.alvin.say, 'puzzle'); else if (q.stage === 'try') { const l = builds(id).at(-1); say(result(t, l.value), 'puzzle'); } else if (q.stage === 'teach') say('修好啦！可我还没弄明白，你是怎么算的？', 'happy'); else if (q.stage === 'done') say(t.thanks, 'happy');
+    if (q.stage === 'new') say(t.alvin.say, 'puzzle'); else if (q.stage === 'try') { const l = builds(id).at(-1); say(result(t, l.value), 'puzzle'); } else if (q.stage === 'teach') say('修好啦！可我还没弄明白，你是怎么算的？', 'happy'); else if (q.stage === 'done') say(t.learn, 'happy');
   }
   function close() {
     view = null; s.open = null; save(); ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#hud').className = ''; say(''); Scene.setHighlight(null);
@@ -1078,7 +1108,7 @@ window.Workshop = Workshop;
     const need = (el, m) => { toast(m); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); };
     go.onclick = () => {
       const why = (box ? box.value : '').trim();
-      if (q.stage === 'teach') { if (why.length < 4) return need(box, '多说一点，艾文才听得懂'); rec(id, 'teach', { why }); q.stage = 'merge'; q.draft = {}; save(); snd.good(); show('card', false); say(t.thanks, 'happy'); setTimeout(() => view === id && merge(id), 1500); return; }
+      if (q.stage === 'teach') { if (why.length < 4) return need(box, '多说一点，艾文才听得懂'); rec(id, 'teach', { why }); q.stage = 'merge'; q.draft = {}; save(); snd.good(); show('card', false); say(t.learn, 'happy'); setTimeout(() => view === id && merge(id), 2600); return; }
       const n = q.stage === 'new' && d.j === 'yes' ? t.alvin.value : val(d.n || '');
       if (n == null || n <= 0) return need(e.querySelector('.num'), '先填一个数'); if (q.stage === 'try' && n === builds(id).at(-1).value) return need(e.querySelector('.num'), '这个数刚才试过了，换一个想想');
       if (t.steps[0].draw && !q.cut && !(q.stage === 'new' && d.j === 'yes')) { e.querySelector('.cb').scrollTop = 0; return need($('#plan'), '先在图上画一条线，分一分'); }
@@ -1096,7 +1126,7 @@ window.Workshop = Workshop;
     Scene.setHighlight(null); show('card', false); say(''); snd.tap(); const h = $('#hud'); h.innerHTML = `<i>艾文施工中</i>${t.repair.verb} <b>0</b> ${t.steps[0].unit}`; h.className = 'on'; h.onclick = Scene.skip;
     await wait(420); await Scene.build(id, n, ok); h.querySelector('b').textContent = n; await wait(ok ? 350 : 900); busy = false;
     const [cx, cy] = t.pin;
-    if (ok) { snd.good(); Scene.party(Math.min(11, cx), Math.min(7.6, cy)); say(t.repair.after, 'happy'); await wait(id === 'pond' || id === 'pavilion' ? 2400 : 1900); h.className = ''; if (view !== id) return; if (isFirst) { show('card', true); card(id); say('修好啦！可我还没弄明白，你是怎么算的？', 'happy'); } else { say(t.thanks, 'happy'); await wait(1300); if (view === id) merge(id); } }
+    if (ok) { snd.good(); Scene.party(Math.min(11, cx), Math.min(7.6, cy)); say(t.repair.after, 'happy'); await wait(id === 'pond' || id === 'pavilion' ? 2400 : 1900); h.className = ''; if (view !== id) return; if (isFirst) { show('card', true); card(id); say('修好啦！可我还没弄明白，你是怎么算的？', 'happy'); } else { say(t.learn, 'happy'); await wait(2600); if (view === id) merge(id); } }
     else { snd.oops(); say(result(t, n), 'puzzle'); await wait(1900); h.className = ''; if (view !== id) return; show('card', true); card(id); }
   }
 
@@ -1156,7 +1186,7 @@ window.Workshop = Workshop;
     m.querySelector('[data-go]').onclick = async () => {
       const v = val(m.querySelector('#n').value); if (v == null) return toast('先填一个数'); const ok = v === tr.answer; rec(id, 'transfer', { value: v, ok, why: m.querySelector('#tw').value.trim(), nth: q.log.filter(e => e.type === 'transfer').length + 1 });
       if (!ok) { snd.oops(); m.querySelector('.fb').textContent = `${v} ${tr.unit}还不对。再读一读题，画个图想想。`; m.querySelector('.paper').classList.remove('miss'); void m.offsetWidth; m.querySelector('.paper').classList.add('miss'); return; }
-      q.stage = 'done'; q.draft = {}; save(); snd.big(); m.innerHTML = `<div class="paper win"><div class="medal"><img alt="" src="${pic('medal')}"><img alt="" class="em" src="${icon(t)}"></div><h2>${tr.answer} ${tr.unit}，对了！</h2><p>${NO[t.no - 1]} ${t.title}纪念章归你啦</p><button class="go" data-ok>${id === 'sea' && window.Town ? '回小镇看看' : fixedCount() === 7 ? '看看花园' : '去修下一处'}</button></div>`;
+      q.stage = 'done'; q.draft = {}; save(); snd.big(); m.innerHTML = `<div class="paper win"><div class="medal"><img alt="" src="${pic('medal')}"><img alt="" class="em" src="${icon(t)}"></div><h2>${tr.answer} ${tr.unit}，对了！</h2><p>${NO[t.no - 1]} ${t.title}纪念章归你啦</p><div class="quote">${face('happy')}<p>${talk(t.learn)}</p></div><button class="go" data-ok>${id === 'sea' && window.Town ? '回小镇看看' : fixedCount() === 7 ? '看看花园' : '去修下一处'}</button></div>`;
       m.querySelector('[data-ok]').onclick = () => { snd.tap(); m.className = ''; close(); if (id === 'sea' && window.Town) Town.show(); };
     };
   }
@@ -1174,12 +1204,12 @@ window.Workshop = Workshop;
     return `<ol class="line">${L.map((e, i) => e.type === 'first' ? row('a', '最初的判断', `${e.agree ? '同意艾文，' : '没有照艾文说的，'}写了 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'build' ? row(e.ok ? 'ok' : 'bad', '施工', `${t.repair.verb} ${e.value} ${u}。${e.scene}${tea ? ` <button class="lnk" data-play="${i}">看当时的样子</button>` : ''}${tea && !e.ok && mistake(t, e.value) ? `<i>可能是${mistake(t, e.value).why}</i>` : ''}`, '', e.at) : e.type === 'hint' ? row('h', `求助 ${e.n}`, e.text, '', e.at) : e.type === 'tool' ? row('h', '动手', e.cut ? `${cutText({ ...e.cut, ok: true })}${Plan.mini(t, e.cut.line)}` : e.what, '', e.at) : e.type === 'revise' ? row('r', '修改', `${e.from} 改成 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'teach' ? row('r', '讲给艾文听', '', e.why, e.at) : e.type === 'transfer' ? row(e.ok ? 'ok' : 'bad', '小题', `第 ${e.nth} 次写 <strong>${e.value} ${t.transfer.unit}</strong>，${e.ok ? '做对了' : '不对'}`, e.why, e.at) : '').join('')}</ol>`;
   }
   const brief = id => { const f = first(id); if (!f) return '还没开始'; const L = s.spots[id].log, b = builds(id), a = BY[id].steps[0], hn = L.filter(e => e.type === 'hint').length, tr = L.filter(e => e.type === 'transfer'); return [`先写 ${f.value} ${a.unit}`, b.length > 1 ? `改了 ${b.length - 1} 次` : f.value === a.answer ? '一次做对' : '', hn ? `看了 ${hn} 条提示` : '没有求助', tr.length ? (tr[0].ok ? '小题独立做对' : tr.some(e => e.ok) ? `小题第 ${tr.findIndex(e => e.ok) + 1} 次做对` : '小题还没做对') : '小题还没做'].filter(Boolean).map((x, i, l) => `<span class="nb">${x}${i < l.length - 1 ? '，' : ''}</span>`).join(''); };
-  function setTeacher(on) { if (on && view) close(); if (!on && view) sync(view); teacher = on; view = null; show('card', on); document.body.classList.toggle('teach', on); if (on) { say(''); overview(); } else { $('#card').innerHTML = ''; syncAll(); Scene.go('home').then(nudge); } Scene.frameTo(null); bar(); pins(); $('#pins').classList.remove('hide'); }
+  function setTeacher(on) { if (on && view) close(); if (!on && view) sync(view); teacher = on; view = null; ruler(); show('card', on); document.body.classList.toggle('teach', on); if (on) { say(''); overview(); } else { $('#card').innerHTML = ''; syncAll(); Scene.go('home').then(nudge); } Scene.frameTo(null); bar(); pins(); $('#pins').classList.remove('hide'); }
   function overview() {
-    view = null; Scene.setHighlight(null); $('#card').innerHTML = `<header class="ch"><span class="no">师</span><div><h2>学习过程</h2><small>点花园里任意一处，看当时怎么想的</small></div></header><div class="cb"><ul class="sum7">${TASKS.map(t => `<li><button data-v="${t.id}" ${first(t.id) ? '' : 'disabled'}><b>${NO[t.no - 1]} ${t.title}</b><span>${brief(t.id)}</span></button></li>`).join('')}${window.Workshop && s.puzzle ? `<li><button data-w><b>拼图工坊</b><span>${Workshop.brief()}</span></button></li>` : ''}</ul><button class="lnk" data-dl>导出记录</button></div>`;
+    view = null; Scene.setHighlight(null); $('#card').innerHTML = `<header class="ch"><span class="no">师</span><div><h2>学习过程</h2><small>点花园里任意一处，看当时怎么想的</small></div></header><div class="cb"><ul class="sum7">${TASKS.map(t => `<li><button data-v="${t.id}" ${first(t.id) ? '' : 'disabled'}><b>${NO[t.no - 1]} ${t.title}</b><span>${brief(t.id)}</span></button></li>`).join('')}${window.Workshop && s.puzzle ? `<li><button data-w><b>拼图工坊</b><span>${Workshop.brief()}</span></button></li>` : ''}</ul><p class="none">${s.ruler.uses.length ? `方格尺打开过 ${s.ruler.uses.length} 次` : '没有打开过方格尺'}</p><button class="lnk" data-dl>导出记录</button></div>`;
     $('#card').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { snd.tap(); review(b.dataset.v); });
     const ws = $('#card [data-w]'); if (ws) ws.onclick = () => { snd.tap(); $('#card').innerHTML = `<header class="ch"><span class="no">拼</span><div><h2>拼图工坊</h2><small>剪一剪，拼一拼</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb">${Workshop.review()}</div>`; $('#card [data-x]').onclick = () => { snd.tap(); overview(); }; };
-    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })), ...(s.puzzle ? { 拼图工坊: s.puzzle.items } : {}) }, null, 2)], { type: 'application/json' })); a.download = '测量花园记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })), 方格尺: s.ruler.uses, ...(s.puzzle ? { 拼图工坊: s.puzzle.items } : {}) }, null, 2)], { type: 'application/json' })); a.download = '测量花园记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   }
   function review(id) {
     if (view && view !== id) sync(view); const t = BY[id]; view = id; Scene.frameTo(id); Scene.setHighlight(id); $('#pins').classList.add('hide');
@@ -1196,7 +1226,7 @@ window.Workshop = Workshop;
   }
   function reset() {
     try { [KEY, ...OLD].forEach(k => localStorage.removeItem(k)); } catch { /* 忽略 */ } s = blank(); teacher = false; view = null; busy = false; if (window.Workshop) Workshop.hide(); document.body.classList.remove('teach');
-    ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#modal').className = ''; $('#pins').classList.remove('hide'); say(''); Scene.setHighlight(null); syncAll(); Scene.place('home'); Scene.frameTo(null); bar(); pins(); window.Town ? Town.fresh() : intro();
+    ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#modal').className = ''; $('#pins').classList.remove('hide'); say(''); Scene.setHighlight(null); syncAll(); Scene.place('home'); Scene.frameTo(null); ruler(); bar(); pins(); window.Town ? Town.fresh() : intro();
   }
   function intro() {
     const m = $('#modal'); m.innerHTML = `<div class="paper hello">${face('happy')}<div><h1>${T.title}</h1><p>“${T.intro}”</p><button class="go" data-ok>我来教你</button></div></div>`; m.className = 'on'; m.querySelector('[data-ok]').onclick = () => { snd.good(); m.className = ''; s.met = true; save(); nudge(); };
@@ -1205,7 +1235,7 @@ window.Workshop = Workshop;
   window.Garden = { get state() { return s; }, save, talk, bar, pins, syncAll, intro, nudge, open, close, toast, snd, setTeacher, fixedCount, pic, face, layout, get view() { return view; }, get busy() { return busy; } };
   (async () => {
     await Promise.all([Scene.load('alvin'), Scene.setTheme('farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
-    bar(); pins(); syncAll(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60);
+    bar(); pins(); syncAll(); ruler(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60);
     if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
   })();
 })();

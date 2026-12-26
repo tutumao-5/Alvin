@@ -280,7 +280,20 @@ const Scene = (() => {
     for (const e of list) if (!R || R.some(r => e.x0 * D < r[2] && e.x1 * D > r[0] && e.y0 * D < r[3] && e.y1 * D > r[1])) paint(e);
     g.restore();
   }
-  let grid = false; function ruler() {}
+  let grid = false;
+  function ruler() { // 方格尺：一格一米，和平面图同一个原点
+    if (!grid) return; const k = cam.k; g.save();
+    g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); for (let x = 0; x < 12; x++) for (let y = x % 2; y < 8; y += 2) trace([[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], 0); g.fill();
+    g.beginPath(); for (let x = 0; x <= 12; x++) { g.moveTo(...toScreen(x, 0)); g.lineTo(...toScreen(x, 8)); } for (let y = 0; y <= 8; y++) { g.moveTo(...toScreen(0, y)); g.lineTo(...toScreen(12, y)); }
+    g.lineCap = 'round'; g.lineWidth = Math.max(3, k * .05); g.strokeStyle = 'rgba(18,63,71,.3)'; g.stroke(); g.lineWidth = Math.max(1.4, k * .022); g.strokeStyle = 'rgba(255,255,255,.88)'; g.stroke();
+    g.restore();
+  }
+  function putMetre() { // 一格有多长：小标牌，画在最上面，不被倒木挡住
+    const all = !focus || focus === 'fence' || focus === 'sea', low = all ? 8 : Math.max(...POLY[focus].map(p => p[1])), left = all ? 0 : Math.min(...POLY[focus].filter(p => p[1] === low).map(p => p[0])), k = cam.k, m = toScreen(left + .5, low + .4);
+    own('metre', 2, 99, m[0] - k, m[1] - k * .6, m[0] + k, m[1] + k * .8 + 14, 0, () => { g.save(); g.lineCap = 'round';
+      const a = toScreen(left, low + .22), b = toScreen(left + 1, low + .22), c = toScreen(left + .5, low + .5), f = Math.max(14, k * .2); g.lineWidth = Math.max(3, k * .045); g.strokeStyle = '#ffb515'; g.beginPath(); g.moveTo(...a); g.lineTo(...b); for (const x of [left, left + 1]) { g.moveTo(...toScreen(x, low + .1)); g.lineTo(...toScreen(x, low + .34)); } g.stroke();
+      g.font = `900 ${f}px "Alvin Round","PingFang SC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText('1 米').width + f * .9; g.fillStyle = '#fffdf5'; g.beginPath(); g.roundRect ? g.roundRect(c[0] - w / 2, c[1] - f * .2, w, f * 1.5, f * .75) : g.rect(c[0] - w / 2, c[1] - f * .2, w, f * 1.5); g.fill(); g.fillStyle = '#123f47'; g.fillText('1 米', c[0], c[1] + f * .58); g.restore(); });
+  }
   function step(ts) { // 返回 2 有动作 / 1 小动静 / 0 停下
     const dt = Math.min(.05, (ts - last) / 1000 || .016), T = now(); last = ts;
     let move = Math.hypot(aim.x - cam.x, aim.y - cam.y) * cam.k + Math.abs(aim.k - cam.k) * 8 > .5;
@@ -289,11 +302,11 @@ const Scene = (() => {
     wind = clamp(wind + (level < 1 && T - poke < 3.5 ? dt : -dt) / 1.2, 0, 1); air = clamp(air + (T - touch < 12 ? dt : -dt) / 1.5, 0, 1); life += dt * air;
     stepAlvin(dt); for (const k in st) if (st[k].done && now() - st[k].t0 >= st[k].dur) st[k].done();
     list = []; for (const id of ORDER) upright[id](st[id]);
-    if (highlight) putHighlight();
+    if (highlight) putHighlight(); if (grid) putMetre();
     for (const t of TASKS) { const d = st[t.id].deco, q = d ? clamp((now() - (st[t.id].decoT || -9)) / .8, 0, 1) : 0; if (d) put('deco' + t.no, 'deco' + t.no, d[0], d[1], (1 - bounce(q)) * 2.2, { a: q < 1 ? q * 4 : null }); }
     if (sign) { const { x, y, name, style } = sign, q = toScreen(x, y, .89), r = cam.k; put('sign', 'sign' + style, x, y, 0, { s: .95 }); own('name', 1, depth(x, y) + 1e-4, q[0] - r * 1.1, q[1] - r * .4, q[0] + r * 1.1, q[1] + r * .4, name, () => { g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / ([...name].length || 1))}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(name, q[0], q[1]); }); }
     putAlvin(); if (night > .01) putGlow(); if (renew > .25 && air > 0) for (let i = 0; i < Math.round(renew * 7); i++) putButterfly(i, now()); putParts(dt);
-    const was = sig, cs = [W, H, cam.x, cam.y, cam.k].join(); sig = [theme, D, cs, Math.round(renew * 100), night, grid, ...ORDER.map(id => { const s = st[id]; return `${s.n},${s.ok},${s.style},${live(id)}`; })].join();
+    const was = sig, cs = [W, H, cam.x, cam.y, cam.k].join(); sig = [theme, D, cs, Math.round(renew * 100), night, grid && focus, grid, ...ORDER.map(id => { const s = st[id]; return `${s.n},${s.ok},${s.style},${live(id)}`; })].join();
     const R = sig !== was || wind > 0 ? null : changed(); if (!R || R.length) render(R, !move); old = new Map(list.map(e => [e.key, e]));
     Scene.onFrame && Scene.onFrame(cs !== camSig); camSig = cs;
     const act = move || renew !== renewAim || parts.length || al.way.length || (al.mood === 'happy' && now() - al.hop < 2.5) || TASKS.some(t => { const s = st[t.id]; return s.done || prog(s) < 1 || (s.n != null && now() - s.fin < 2) || (s.deco && now() - (s.decoT || -9) < 1); });
@@ -319,6 +332,6 @@ const Scene = (() => {
   return {
     TASKS, load, warm, setTheme: t => load(t).then(() => { theme = t; }), get theme() { return theme; }, start() { resize(); if (!running) { running = true; wake(); } }, stop() { running = false; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; }, wake, ratio, get quiet() { return now() - touch > 12; }, get level() { return level; },
     set(id, o) { Object.assign(st[id], o); wake(); }, st, build(...a) { wake(); return build(...a); }, skip() { skip(); wake(); }, count, prog, frameTo(...a) { frameTo(...a); wake(); }, setInset(o) { inset = { ...inset, ...o }; frameTo(focus); wake(); }, toScreen, toGround, go(id) { const p = go(id); wake(); return p; }, place(id) { place(id); wake(); }, mood(m) { mood(m); wake(); }, al, party(...a) { party(...a); wake(); }, src, spr, V, POLY, inPoly, resize,
-    setRenew(v, snap) { renewAim = v; if (snap) renew = v; wake(); }, setNight(v) { night = v; wake(); }, setSign(s) { sign = s; wake(); }, setHighlight(id) { highlight = id; wake(); }, cam
+    setRenew(v, snap) { renewAim = v; if (snap) renew = v; wake(); }, setNight(v) { night = v; wake(); }, setSign(s) { sign = s; wake(); }, setHighlight(id) { highlight = id; wake(); }, setRuler(v) { grid = v; wake(); }, cam
   };
 })();

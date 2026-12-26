@@ -1,6 +1,6 @@
 // 艾文屏幕上的图纸：按真实比例画，求助后可以动手拆拼。
 const Plan = (() => {
-  const VB = { fence: [-1.6, -2.0, 16.4, 11.0], path: [-.5, 2.95, 7.8, 3.7], lawn: [-1.3, -1.35, 12.3, 7.2], flowerbed: [4.2, -.7, 10.8, 6.5], pond: [-1.2, 3.9, 8.8, 5.5], pavilion: [4.4, 3.05, 8.2, 6.85], sea: [-.7, -1.5, 15, 10.2] };
+  const VB = { fence: [-1.6, -2.0, 16.4, 11.6], path: [-.5, 2.95, 7.8, 3.7], lawn: [-1.3, -1.35, 12.3, 7.2], flowerbed: [4.2, -.7, 10.8, 6.5], pond: [-1.2, 3.9, 8.8, 5.5], pavilion: [4.4, 3.05, 8.2, 6.85], sea: [-.7, -1.5, 15, 10.9] };
   const pts = p => p.map(q => q.join(',')).join(' ');
   const F = window.GARDEN_TASKS;
   const COLORS = { path: '#c9ced1', lawn: '#7fbf6a', flowerbed: '#ee9bb0', pond: '#74bfe0', pavilion: '#e0a566' };
@@ -10,6 +10,7 @@ const Plan = (() => {
     const dim = (x1, y1, x2, y2, s, dx = 0, dy = 0, c = '') => { const a = Math.atan2(y2 - y1, x2 - x1), k = u * 1.6, n = [-Math.sin(a) * k, Math.cos(a) * k]; return `<g class="dim ${c}"><path d="M${x1} ${y1}L${x2} ${y2}M${x1 - n[0]} ${y1 - n[1]}L${x1 + n[0]} ${y1 + n[1]}M${x2 - n[0]} ${y2 - n[1]}L${x2 + n[0]} ${y2 + n[1]}"/>${T((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy + fs * .35, s)}</g>`; };
     const right = (x, y, a, b) => `<path class="sq" d="M${x + a} ${y}V${y + b}H${x}"/>`;
     let grid = ''; for (let x = Math.ceil(vx); x < vx + vw; x++) grid += `<path d="M${x} ${vy}V${vy + vh}"/>`; for (let y = Math.ceil(vy); y < vy + vh; y++) grid += `<path d="M${vx} ${y}H${vx + vw}"/>`;
+    const gx = Math.ceil(vx + .1), gy = vy + vh - fs * .62, ruler = `<g class="ruler"><path class="one" d="M${gx} ${gy}H${gx + 1}M${gx} ${gy - u * 1.6}V${gy + u * 1.6}M${gx + 1} ${gy - u * 1.6}V${gy + u * 1.6}"/>${T(gx + 1 + fs * .3, gy + fs * .35, '1 米', 'hot', 'start')}</g>`;
     const P = task.poly; let b = '', after = '';
     if (id === 'fence') {
       b = (hint === 1 ? `<polygon class="fill soft" points="${pts(P)}"/>` : `<polygon class="fill" points="${pts(P)}"/>`) + `<path class="line${hint === 1 ? ' pulse' : ''}" d="M0 3.5V0H12V8H0V5.5"/>` + dim(0, -.75, 12, -.75, '12 米', 0, -.62) + dim(12.7, 0, 12.7, 8, '8 米', .82, 0) + `<g class="${hint === 3 ? 'pulse' : ''}"><path class="gate" d="M0 3.5V5.5"/>${T(.35, 4.5 + fs * .35, '门 2 米', 'hot', 'start')}</g>`;
@@ -43,7 +44,7 @@ const Plan = (() => {
       F.tasks.filter(t => COLORS[t.id]).forEach(t => { const on = (o.ticks || []).includes(t.id), nm = { path: '小路', lawn: '草坪', flowerbed: '花坛', pond: '水池', pavilion: '凉亭' }[t.id], [cx, cy] = t.id === 'path' ? [3, 4.5] : t.pin; b += `<g class="zone${on ? ' on' : ''}" data-zone="${t.id}" ${hint === 3 ? 'tabindex="0" role="button"' : ''}><polygon points="${pts(t.poly)}" fill="${COLORS[t.id]}"/>${T(cx, cy + (hint >= 2 && t.id !== 'path' ? -.05 : .25), t.id === 'path' && hint >= 2 ? nm + ' ' + F.areas.path : nm, 'ink')}${hint >= 2 && t.id !== 'path' ? T(cx, cy + .78, F.areas[t.id], 'ink') : ''}${on ? `<path class="tick" d="M${t.id === 'path' ? cx - 2 : cx - 1.45} ${t.id === 'path' ? cy : cy + .55}l.2 .24 .42 -.52"/>` : ''}</g>`; });
       b += `<polygon class="line" points="${pts(P)}"/>` + dim(0, -.42, 12, -.42, '12 米', 0, -.3) + dim(12.4, 0, 12.4, 8, '8 米', 1.1, 0);
     }
-    node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${after}</svg>`;
+    node.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${task.title}图纸" style="--u:${u}"><g class="grid">${grid}</g>${b}${ruler}${after}</svg>`;
     const svg = node.firstChild;
     const co = svg.querySelector('#corner'); if (co) cutter(svg, co, o.onCut);
     if (id === 'pavilion') liner(svg, P, u, hint, o);
