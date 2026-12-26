@@ -354,7 +354,9 @@ const Scene = (() => {
     })));
   }
   async function warm() { // 先在后台把图解开，第一次画到时不会顿一下
-    if (!window.createImageBitmap) return; for (const set of ['farm', 'alvin']) for (const n in imgs[set] || {}) { const im = imgs[set][n]; if (!im.naturalWidth || /^(ic|medal|deco)/.test(n)) continue; try { const b = await createImageBitmap(im); b.naturalWidth = b.width; imgs[set][n] = b; } catch { /* 解不开就用原图 */ } }
+    if (!window.createImageBitmap) return; for (const set of ['farm', 'alvin']) for (const n in imgs[set] || {}) { const im = imgs[set][n]; if (!im.naturalWidth || /^(ic|medal|deco)/.test(n)) continue; try {
+      const d = im.src.startsWith('data:') && atob(im.src.slice(im.src.indexOf(',') + 1)), b = await createImageBitmap(d ? new Blob([Uint8Array.from(d, c => c.charCodeAt(0))], { type: 'image/webp' }) : im); b.naturalWidth = b.width; imgs[set][n] = b; await new Promise(r => setTimeout(r)); // 从数据块解图不占主线程
+    } catch { /* 解不开就用原图 */ } }
   }
   const spr = n => { const set = META[theme][n] ? theme : META.alvin[n] ? 'alvin' : 'farm'; return { im: imgs[set] && imgs[set][n], m: META[set][n] }; };
 
