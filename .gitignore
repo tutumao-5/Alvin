@@ -1,5 +1,6 @@
 # 本机学习记录、密钥与开发环境
 /Alvin.json
+/class-data/
 /Alvin (*).json
 /Alvin-记录*.json
 /.env
@@ -7,6 +8,8 @@
 *.key
 *.pem
 node_modules/
+/asr/*.onnx
+/asr/tokens.txt
 __pycache__/
 *.pyc
 .vscode/
