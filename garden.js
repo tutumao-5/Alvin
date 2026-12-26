@@ -2,7 +2,8 @@
 (() => {
   const T = window.GARDEN_TASKS, TASKS = T.tasks, BY = Object.fromEntries(TASKS.map(t => [t.id, t])), KEY = 'alvin-garden-v2', OLD = ['alvin-garden-v1'];
   const NO = '①②③④⑤⑥⑦', $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const nb = s => esc(s).replace(/[\d.]+ (平方米|平方分米|分米|米|块|株|枚)/g, m => `<span class="nb">${m}</span>`); // 数和单位不拆行
+  const nb = s => esc(s).replace(/[\d.]+ (平方米|平方分米|分米|米|块|株|枚)[，。！？；：、]*/g, m => `<span class="nb">${m}</span>`); // 数和单位不拆行
+  const talk = t => String(t ?? '').split(/(?<=[，。！？；：])(?![”」])/).map(c => c.length < 15 ? `<span class="nb">${esc(c)}</span>` : nb(c)).join(''); // 说话按半句换行
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const DECO0 = { fence: [-.55, 3], path: [5.6, 5.45], lawn: [1.9, .55], flowerbed: [10.4, .5], pond: [.35, 5.6], pavilion: [10.8, 7.3], sea: [3.9, 9.2] };
 
@@ -10,7 +11,8 @@
   const blank = () => ({ v: 2, place: 'town', met: false, open: null, sound: true, spots: Object.fromEntries(TASKS.map(t => [t.id, { stage: 'new', log: [], hints: 0, deco: null, cut: null, draft: {} }])) });
   let s = blank(), storeOK = true;
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 2) { s = { ...s, ...o, spots: { ...s.spots, ...o.spots } }; } } catch { /* 记录读不出来时从头开始 */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { if (storeOK) toast('这台设备存不下记录，先别关掉页面'); storeOK = false; } };
+  let soonT = 0; const save = () => { clearTimeout(soonT); soonT = 0; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { if (storeOK) toast('这台设备存不下记录，先别关掉页面'); storeOK = false; } };
+  const soon = () => { clearTimeout(soonT); soonT = setTimeout(save, 400); }, flush = () => { if (soonT) save(); }; addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => document.hidden && flush()); // 打字时等手停下再存，离开页面时补存
   const rec = (id, type, data) => { s.spots[id].log.push({ type, at: Date.now(), ...data }); save(); };
   const first = id => s.spots[id].log.find(e => e.type === 'first');
   const builds = id => s.spots[id].log.filter(e => e.type === 'build');
@@ -31,7 +33,7 @@
   const pic = n => Scene.src('farm', n);
   const icon = t => pic({ lawn: 'lawn0', pond: 'pond0', sea: 'sea0' }[t.id] || `ic${t.no}2`);
   let toastT; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
-  function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${nb(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
+  function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${talk(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; sayBox = null; spot = ''; Scene.wake(); if (mood) Scene.mood(mood); }
   const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
     const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
@@ -67,19 +69,22 @@
       b.onclick = () => { if (busy) return; snd.tap(); if (teacher) return review(t.id); if (lk.length) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return toast(`先把${lk.map(r => NO[BY[r].no - 1] + BY[r].title).join('、')}修好，这里才能动工`); } open(t.id); };
       box.append(b);
     }
+    pinsNew = true; Scene.wake();
   }
-  Scene.onFrame = () => {
-    document.querySelectorAll('.pin').forEach(b => { const t = BY[b.dataset.id], p = Scene.toScreen(t.pin[0], t.pin[1], b.classList.contains('done') ? .1 : .45); b.style.transform = `translate(${p[0]}px,${p[1]}px)`; });
-    const e = $('#say'); if (e.className) { const p = Scene.toScreen(Scene.al.x, Scene.al.y, 3.5), w = e.offsetWidth, right = innerWidth - (document.body.classList.contains('card') ? cardW() + 24 : 12), x = Math.max(12, Math.min(right - w, p[0] - w * .32)), y = Math.max(78, p[1] - e.offsetHeight - 6); e.style.transform = `translate(${x}px,${y}px)`; e.style.setProperty('--tail', Math.max(22, Math.min(w - 30, p[0] - x)) + 'px'); }
+  let pinsNew = true, sayBox = null, spot = '';
+  Scene.onFrame = moved => { // 镜头没动就不碰页面上的标记
+    if (moved || pinsNew) { pinsNew = false; document.querySelectorAll('.pin').forEach(b => { const t = BY[b.dataset.id], p = Scene.toScreen(t.pin[0], t.pin[1], b.classList.contains('done') ? .1 : .45); b.style.transform = `translate(${p[0]}px,${p[1]}px)`; }); }
+    const e = $('#say'); if (e.className) { const p = Scene.toScreen(Scene.al.x, Scene.al.y, 3.5), [w, h] = sayBox = sayBox || [e.offsetWidth, e.offsetHeight], right = innerWidth - (document.body.classList.contains('card') ? cardW() + 24 : 12), x = Math.max(12, Math.min(right - w, p[0] - w * .32)), y = Math.max(78, p[1] - h - 6), at = `translate(${x}px,${y}px)`; if (at !== spot) { spot = at; e.style.transform = at; e.style.setProperty('--tail', Math.max(22, Math.min(w - 30, p[0] - x)) + 'px'); } }
     const h = $('#hud'); if (h.className && view) { const c = Scene.count(view); if (h.dataset.c != c) { h.dataset.c = c; h.querySelector('b').textContent = c; } }
   };
   const cardW = () => innerWidth < 760 ? 0 : Math.min(400, Math.max(340, innerWidth * .33));
-  function layout() {
+  function layout() { sayBox = null; spot = '';
     const c = document.body.classList.contains('card'), y = document.body.classList.contains('tray');
     document.documentElement.style.setProperty('--card', (cardW() || innerWidth - 16) + 'px');
     Scene.setInset({ r: c ? cardW() + 16 : 0, b: y ? Math.min(268, innerHeight * .36) : c && !cardW() ? innerHeight * .5 : 0, t: 64 });
   }
   addEventListener('resize', layout);
+  let beat = 0; setInterval(() => { if (document.hidden || Scene.quiet && beat++ % 4) return; document.querySelectorAll('.pin.todo span,.pin.going span,.tpin.on').forEach(e => { if (e.closest('.hide')) return; const up = y => ({ translate: e.matches('.tpin') ? `-50% calc(-50% - ${y}px)` : `0 -${y}px` }); e.animate([up(0), { ...up(10), offset: .3 }, { ...up(0), offset: .6 }, { ...up(4), offset: .78 }, up(0)], { duration: 850, easing: 'ease-in-out' }); }); }, 3200); // 能点的地方隔一会儿跳一下
   const show = (k, on) => { document.body.classList.toggle(k, on); layout(); };
 
   // ---------- 场景与记录同步 ----------
@@ -132,7 +137,7 @@
   function wire(id, e) {
     const t = BY[id], q = s.spots[id], d = q.draft, box = e.querySelector('#why'), go = e.querySelector('[data-go]');
     e.querySelector('[data-x]').onclick = () => { snd.tap(); close(); };
-    wirePad(e, v => { d.n = v; save(); }); if (box) { box.oninput = () => { d.why = box.value; save(); }; wireWords(e, box); }
+    wirePad(e, v => { d.n = v; soon(); }); if (box) { box.oninput = () => { d.why = box.value; soon(); }; wireWords(e, box); }
     e.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { snd.tap(); d.j = b.dataset.j; if (d.j === 'yes') d.n = ''; save(); card(id); const c = e.querySelector('.cb'); c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); });
     const sh = e.querySelector('[data-sheet]'); if (sh) sh.onclick = () => { snd.tap(); d.sheet = !d.sheet; if (d.sheet && !q.log.some(x => x.type === 'tool' && x.what === '翻看了前面的施工单')) rec(id, 'tool', { what: '翻看了前面的施工单' }); save(); card(id); };
     const h = e.querySelector('[data-help]'); if (h) h.onclick = () => { snd.tap(); q.hints++; rec(id, 'hint', { n: q.hints, text: t.hints[q.hints - 1] }); card(id); e.querySelector('.cb').scrollTop = 0; say(t.hints[q.hints - 1]); };
@@ -214,7 +219,7 @@
   function quiz(id) {
     const t = BY[id], q = s.spots[id], m = $('#modal'), tr = t.transfer, tries = q.log.filter(e => e.type === 'transfer'); say('');
     m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="先放一放">×</button><small>换个地方，自己试一试</small><p class="ask">${nb(tr.ask)}</p>${numPad(tr.unit, q.draft.tn || '')}<label class="note"><span>我的算法</span><textarea id="tw" rows="2" maxlength="160" placeholder="可以列算式">${esc(q.draft.tw || '')}</textarea></label><p class="fb"></p><button class="go" data-go>写好了</button></div>`; m.className = 'on';
-    wirePad(m, v => { q.draft.tn = v; save(); }); m.querySelector('#tw').oninput = e => { q.draft.tw = e.target.value; save(); };
+    wirePad(m, v => { q.draft.tn = v; soon(); }); m.querySelector('#tw').oninput = e => { q.draft.tw = e.target.value; soon(); };
     m.querySelector('[data-x]').onclick = () => { snd.tap(); if (q.stage === 'test') { q.stage = 'done'; rec(id, 'later', {}); } m.className = ''; close(); };
     m.querySelector('[data-go]').onclick = async () => {
       const v = val(m.querySelector('#n').value); if (v == null) return toast('先填一个数'); const ok = v === tr.answer; rec(id, 'transfer', { value: v, ok, why: m.querySelector('#tw').value.trim(), nth: q.log.filter(e => e.type === 'transfer').length + 1 });
@@ -265,10 +270,10 @@
     const m = $('#modal'); m.innerHTML = `<div class="paper hello">${face('happy')}<div><h1>${T.title}</h1><p>“${T.intro}”</p><button class="go" data-ok>我来教你</button></div></div>`; m.className = 'on'; m.querySelector('[data-ok]').onclick = () => { snd.good(); m.className = ''; s.met = true; save(); nudge(); };
   }
 
-  window.Garden = { get state() { return s; }, save, bar, pins, syncAll, intro, nudge, open, close, toast, snd, setTeacher, fixedCount, pic, face, layout, get view() { return view; }, get busy() { return busy; } };
+  window.Garden = { get state() { return s; }, save, talk, bar, pins, syncAll, intro, nudge, open, close, toast, snd, setTeacher, fixedCount, pic, face, layout, get view() { return view; }, get busy() { return busy; } };
   (async () => {
     await Promise.all([Scene.load('alvin'), Scene.setTheme('farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
-    bar(); pins(); syncAll(); layout(); Scene.start(); $('#boot').className = 'off';
+    bar(); pins(); syncAll(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60);
     if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
   })();
 })();

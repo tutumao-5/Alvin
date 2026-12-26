@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env.TOUCH } = {}) {
+export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env.TOUCH, headed = false, args = [] } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'alvin-garden-'));
-  const p = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--disable-background-networking', '--disable-component-update', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
+  const p = spawn(CHROME, [...(headed ? ['--window-position=0,0', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--no-default-browser-check'] : ['--headless=new']), ...args, '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--disable-background-networking', '--disable-component-update', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
   let port; for (let i = 0; i < 100 && !port; i++) { try { port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { await sleep(80); } }
   const tab = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page');
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener('open', r, { once: true }));
@@ -21,7 +21,12 @@ export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env
   });
   const send = (method, params = {}) => new Promise((a, b) => { wait.set(++n, [a, b]); ws.send(JSON.stringify({ id: n, method, params })); });
   await Promise.all(['Page', 'Runtime', 'Network', 'Log'].map(d => send(d + '.enable')));
-  const size = (w, h, d = dpr) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: touch }); await size(w, h);
+  const size = (w, h, d = dpr) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: touch }); if (!headed) await size(w, h);
+  // 各进程累计用掉的处理器时间（秒）
+  const top = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r, { once: true })); let tn = 0; const tw = new Map(); top.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id) { tw.get(m.id)(m.result); tw.delete(m.id); } });
+  const ask = (method, params = {}) => new Promise(r => { tw.set(++tn, r); top.send(JSON.stringify({ id: tn, method, params })); });
+  const traced = async fn => { const got = []; let end; const fin = new Promise(r => { end = r; }), on = e => { const m = JSON.parse(e.data); if (m.method === 'Tracing.dataCollected') got.push(...m.params.value); if (m.method === 'Tracing.tracingComplete') end(); }; top.addEventListener('message', on); await ask('Tracing.start', { transferMode: 'ReportEvents', categories: 'devtools.timeline,disabled-by-default-devtools.timeline,cc,gpu,viz,blink,toplevel' }); await fn(); await ask('Tracing.end'); await fin; top.removeEventListener('message', on); return got; };
+  const cpu = async () => { const r = await new Promise(a => { tw.set(++tn, a); top.send(JSON.stringify({ id: tn, method: 'SystemInfo.getProcessInfo' })); }); const o = { page: 0, gpu: 0, all: 0 }; for (const p of r.processInfo) { o.all += p.cpuTime; if (p.type === 'GPU') o.gpu += p.cpuTime; if (p.type === 'renderer') o.page += p.cpuTime; } return o; };
   const js = async x => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   const until = async (x, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await js(`!!(${x})`).catch(() => 0)) return; await sleep(60); } throw new Error('等不到 ' + x); };
   if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
@@ -35,6 +40,6 @@ export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env
   const shot = async f => { const r = await send('Page.captureScreenshot', { format: 'png' }); await writeFile(f, Buffer.from(r.data, 'base64')); return f; };
   const open = async url => { await send('Page.navigate', { url }); await until(`document.readyState==='complete'&&document.querySelector('#boot.off')`, 30000); };
   const reload = async () => { await send('Page.reload'); await sleep(150); await until(`document.readyState==='complete'&&document.querySelector('#boot.off')`, 30000); };
-  const close = async () => { try { await send('Browser.close'); } catch { /* 已关 */ } ws.close(); await sleep(300); p.kill('SIGKILL'); await rm(dir, { recursive: true, force: true }).catch(() => 0); };
-  return { js, until, click, dragTo, type, shot, open, reload, close, size, send, spot, errors, net };
+  const close = async () => { try { await send('Browser.close'); } catch { /* 已关 */ } ws.close(); top.close(); await sleep(300); p.kill('SIGKILL'); await rm(dir, { recursive: true, force: true }).catch(() => 0); };
+  return { js, until, click, dragTo, type, shot, open, reload, close, size, send, spot, errors, net, cpu, traced, mouse };
 }

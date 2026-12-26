@@ -13,7 +13,7 @@ const Plan = (() => {
     const P = task.poly; let b = '', after = '';
     if (id === 'fence') {
       b = (hint === 1 ? `<polygon class="fill soft" points="${pts(P)}"/>` : `<polygon class="fill" points="${pts(P)}"/>`) + `<path class="line${hint === 1 ? ' pulse' : ''}" d="M0 3.5V0H12V8H0V5.5"/>` + dim(0, -.75, 12, -.75, '12 米', 0, -.62) + dim(12.7, 0, 12.7, 8, '8 米', .82, 0) + `<g class="${hint === 3 ? 'pulse' : ''}"><path class="gate" d="M0 3.5V5.5"/>${T(.35, 4.5 + fs * .35, '门 2 米', 'hot', 'start')}</g>`;
-      if (hint === 2) after = `<path id="walk" d="M0 5.5V8H12V0H0V3.5" class="trail"/><circle r="${u * 2.6}" class="dot"><animateMotion dur="5s" repeatCount="indefinite" path="M0 5.5V8H12V0H0V3.5"/></circle>`;
+      if (hint === 2) after = `<path id="walk" d="M0 5.5V8H12V0H0V3.5" class="trail"/><circle r="${u * 2.6}" class="dot"><animateMotion dur="5s" repeatCount="4" path="M0 5.5V8H12V0H0V3.5"/></circle>`;
     } else if (id === 'path') {
       b = `<polygon class="fill" points="${pts(P)}"/><polygon class="line" points="${pts(P)}"/>` + dim(0, 3.72, 6, 3.72, '6 米', 0, -.32) + dim(6.25, 4, 6.25, 5, '1 米', .5, 0, hint === 1 ? 'pulse' : '');
       b += `<rect x="1.1" y="5.42" width=".6" height=".6" class="brick"/>` + T(1.95, 5.72 + fs * .35, '方砖边长 20 厘米', '', 'start');

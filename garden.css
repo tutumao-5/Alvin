@@ -29,11 +29,11 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .pin span{position:absolute;left:-27px;top:-62px;width:54px;height:54px;border-radius:50% 50% 50% 10px;display:grid;place-items:center;font-size:27px;font-weight:900;color:#fff;background:var(--amber);border:4px solid #fff;box-shadow:0 5px 10px #3a2a1055;transform:rotate(-45deg);transform-origin:50% 100%}
 .pin span{transform:rotate(0);border-radius:50%}.pin span::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 .pin em{position:absolute;left:0;top:7px;transform:translateX(-50%);font-style:normal;font-weight:900;font-size:15px;line-height:1;white-space:nowrap;padding:7px 12px;border-radius:15px;background:#fffdf5f2;box-shadow:0 3px 8px #3a2a1040}
-.pin.todo span,.pin.going span{animation:hop 1.7s ease-in-out infinite}.pin.going span{background:var(--berry)}
+.pin.going span{background:var(--berry)}
 .pin.lock span{background:#9b9078;width:44px;height:44px;left:-22px;top:-52px;border-width:3px}.pin.lock em{background:#fffdf5b8;font-weight:500;font-size:14px}
 .pin.done span{background:#6fb53c;width:38px;height:38px;font-size:20px;left:-19px;top:-46px;border-width:3px;opacity:.92}.pin.tea span{background:var(--teal);width:48px;height:48px;left:-24px;top:-56px}.pin.dim{opacity:.6}
 .pin.no span{animation:shake .4s}
-@keyframes hop{0%,100%{translate:0 0}45%{translate:0 -9px}}@keyframes shake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
+@keyframes shake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
 
 /* 艾文说话 */
 #say{position:fixed;left:0;top:0;z-index:12;max-width:min(330px,60vw);background:#fff;border-radius:20px;padding:13px 50px 13px 18px;box-shadow:0 6px 18px #2a231440;opacity:0;pointer-events:none;transition:opacity .2s;font-size:18px;font-weight:900;line-height:1.45}
@@ -71,10 +71,10 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .screen .gate{stroke:#ffb515;stroke-width:calc(var(--u)*1.4);stroke-dasharray:calc(var(--u)*2) calc(var(--u)*2)}.screen .t{fill:#eafff7;font-weight:900}.screen .t.hot{fill:#ffd15c}.screen .t.ink{fill:#152038}
 .screen .dim path{stroke:#eafff7aa;stroke-width:calc(var(--u)*.6);fill:none}.screen .dash,.screen .sq{fill:none;stroke:#eafff7cc;stroke-width:calc(var(--u)*.7);stroke-dasharray:calc(var(--u)*1.8) calc(var(--u)*1.6)}.screen .sq{stroke-dasharray:none}
 .screen .brick{fill:#9fc4cf;stroke:#eafff7;stroke-width:calc(var(--u)*.3)}.screen .hotfill{fill:#ffb515aa}.screen .hotline{fill:none;stroke:#ffb515;stroke-width:calc(var(--u)*1.1);stroke-dasharray:calc(var(--u)*2.4) calc(var(--u)*1.6)}
-.screen .trail{fill:none;stroke:#ffb515;stroke-width:calc(var(--u)*1.7);stroke-linejoin:round;stroke-dasharray:40;animation:trail 5s linear infinite}.screen .dot,.screen .dotf{fill:#ffd15c}@keyframes trail{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
-.screen .ghost{fill:#ffb51514;stroke:#ffb515;stroke-width:calc(var(--u)*.6);stroke-dasharray:calc(var(--u)*1.5) calc(var(--u)*1.5)}.screen .grab{cursor:grab}.screen .grab polygon{fill:#ffb515;stroke:#fff3cf;stroke-width:calc(var(--u)*.8);stroke-linejoin:round}.screen .grab:not(.set) polygon{animation:pulse 1.2s infinite}.screen .joined .ghost{opacity:0}
+.screen .trail{fill:none;stroke:#ffb515;stroke-width:calc(var(--u)*1.7);stroke-linejoin:round;stroke-dasharray:40;animation:trail 5s linear 4}.screen .dot,.screen .dotf{fill:#ffd15c}@keyframes trail{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+.screen .ghost{fill:#ffb51514;stroke:#ffb515;stroke-width:calc(var(--u)*.6);stroke-dasharray:calc(var(--u)*1.5) calc(var(--u)*1.5)}.screen .grab{cursor:grab}.screen .grab polygon{fill:#ffb515;stroke:#fff3cf;stroke-width:calc(var(--u)*.8);stroke-linejoin:round}.screen .grab:not(.set) polygon{animation:pulse 1.2s 12}.screen .joined .ghost{opacity:0}
 .screen .twin polygon{fill:#ffb51577;stroke:#ffb515;stroke-width:calc(var(--u)*.8);stroke-linejoin:round}.screen .twin{transform:rotate(180deg)}.screen .twin.play{animation:twin 2.2s ease-in-out both}@keyframes twin{0%,15%{transform:rotate(0)}100%{transform:rotate(180deg)}}
-.screen .part.a{fill:#54c4ea88}.screen .part.b{fill:#ffb51588}.screen .pulse{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.45}}.screen .pop{animation:pop .4s both}@keyframes pop{from{opacity:0;translate:0 -.3px}}
+.screen .part.a{fill:#54c4ea88}.screen .part.b{fill:#ffb51588}.screen .pulse{animation:pulse 1.2s 12}@keyframes pulse{50%{opacity:.45}}.screen .pop{animation:pop .4s both}@keyframes pop{from{opacity:0;translate:0 -.3px}}
 .screen .zone polygon{opacity:.55;stroke:#eafff7;stroke-width:calc(var(--u)*.4)}.screen .zone[role]{cursor:pointer}.screen .zone.on polygon{opacity:1}.screen .tick{fill:none;stroke:#0d5b5b;stroke-width:calc(var(--u)*2.2);stroke-linecap:round;stroke-linejoin:round}
 .screen .part{stroke:none}.screen .cutline{fill:none;stroke:#ffd15c;stroke-width:calc(var(--u)*1.3);stroke-linecap:round}.screen .end{fill:#eafff7;opacity:.8}.screen .end.on{fill:#ffb515;opacity:1}.screen .draws{cursor:crosshair}
 .cut{font-size:15px;font-weight:900;color:var(--soft);line-height:1.4}.cut b,.line .ca,.line .cb2{font-weight:900;border-radius:8px;padding:1px 8px;background:#bfe3f1;color:var(--ink);margin:0 2px}.cut .cb2,.line .cb2{background:#ffdf9b}.cut:empty{display:none}
@@ -111,7 +111,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 #town{position:fixed;inset:0;z-index:18;visibility:hidden;opacity:0;transition:opacity .3s;background:linear-gradient(#cfe9ee,#f4efd2)}#town.on{visibility:visible;opacity:1}
 #town canvas{position:absolute;inset:0;width:100%;height:100%;transform-origin:var(--zx) var(--zy)}#town.zoom canvas{transform:scale(2.3);transition:transform .45s ease-in}#town.zoom .tp,#town.zoom .ta{opacity:0}#town.zoom{opacity:0;transition:opacity .2s .28s}
 .tpin{position:absolute;left:0;top:0;white-space:nowrap;border-radius:18px;padding:8px 15px 9px;background:#fffdf5b0;color:var(--soft);margin:0;text-align:center;line-height:1.25;translate:-50% -50%}.tpin b{display:block;font-weight:900;font-size:16px}.tpin em{font-style:normal;font-size:14px}
-.tpin.on{background:var(--amber);color:#4b2a00;box-shadow:0 5px 0 var(--amberd),0 12px 22px #3a2a1055;padding:11px 20px 12px;animation:hop 1.8s ease-in-out infinite;translate:-50% -50%;z-index:2}.tpin.on b{font-size:21px}.tpin.on em{font-weight:900}@keyframes hop2{45%{margin-top:-9px}}.tpin.on{animation-name:hop2}
+.tpin.on{background:var(--amber);color:#4b2a00;box-shadow:0 5px 0 var(--amberd),0 12px 22px #3a2a1055;padding:11px 20px 12px;translate:-50% -50%;z-index:2}.tpin.on b{font-size:21px}.tpin.on em{font-weight:900}
 .ta{position:absolute;left:0;top:0;pointer-events:none}.ta{translate:-50% -100%}.ta img{height:var(--h);display:block;filter:drop-shadow(0 8px 5px #3a2a1040)}.ta p{position:absolute;left:calc(100% + 12px);top:16%;width:max-content;max-width:300px;background:#fff;border-radius:18px;padding:11px 16px;font-weight:900;font-size:17px;line-height:1.45;box-shadow:0 6px 18px #2a231440}.ta p::after{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right:14px solid #fff;border-left:0}
 .intown .medals{display:none}.intown #pins,.intown #say,.intown #hud{display:none}
 
@@ -130,3 +130,4 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 @media(max-width:1100px){.medals{cursor:pointer}.medals i{width:33px;height:33px}.medals img{width:27px;height:27px}.medals{height:46px;align-items:center}.brand{font-size:17px;padding-right:14px}.mg{grid-template-columns:220px 1fr;gap:14px}.chain img{width:42px;height:42px}}
 @media(max-width:759px){.medals{display:none}#card{left:8px;right:8px;top:auto;bottom:8px;max-height:52vh;width:auto;transform:translateY(calc(100% + 30px))}.mg{grid-template-columns:1fr;gap:10px}.chain{display:none}.cell{height:66px}.hello{flex-direction:column;text-align:center}#bar nav button{padding:0 13px}.hello>img{width:130px}}
 @media(prefers-reduced-motion:reduce){.pin span,.screen .pulse{animation:none!important}}
+.lite *{filter:none!important}

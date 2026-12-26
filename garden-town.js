@@ -12,12 +12,12 @@ const Town = (() => {
   const HOME = { at: [960, 700], r: [430, 330] };
   const root = document.createElement('section'); root.id = 'town'; root.innerHTML = '<canvas aria-label="小镇地图"></canvas><div class="tp"></div><div class="ta"><p></p><img alt="艾文"></div>'; document.body.insertBefore(root, document.getElementById('bar'));
   const cv = root.querySelector('canvas'), g = cv.getContext('2d'), off = document.createElement('canvas'), o = off.getContext('2d');
-  let on = false, k = 1, ox = 0, oy = 0, amt = {}, last = 0;
+  let on = false, D = 1, k = 1, ox = 0, oy = 0, amt = {}, last = 0;
   const G = () => window.Garden, st = () => G().state;
   const ready = { garden: () => true, puzzle: () => !!window.Workshop && G().fixedCount() === 7 };
   const open = z => ready[z.id] ? ready[z.id]() : false;
   const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) ? .55 + .45 * Workshop.progress() : 0) : 0;
-  function size() { const D = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * D; cv.height = innerHeight * D; g.setTransform(D, 0, 0, D, 0, 0); k = Math.min(innerWidth / 1790, (innerHeight - 58) / 1330); ox = innerWidth / 2 - 960 * k; oy = 58 + (innerHeight - 58) / 2 - 775 * k; off.width = 960; off.height = 744; place(); }
+  function size() { D = Scene.ratio(); cv.width = base.width = Math.round(innerWidth * D); cv.height = base.height = Math.round(innerHeight * D); stale = true; k = Math.min(innerWidth / 1790, (innerHeight - 58) / 1330); ox = innerWidth / 2 - 960 * k; oy = 58 + (innerHeight - 58) / 2 - 775 * k; off.width = 960; off.height = 744; place(); touch = performance.now(); kick(); }
   function place() { root.querySelectorAll('.tpin').forEach(b => { const z = ZONES.find(z => z.id === b.dataset.z); b.style.transform = `translate(${ox + z.pin[0] * k}px,${oy + z.pin[1] * k}px)`; }); const a = root.querySelector('.ta'); a.style.transform = `translate(${ox + 700 * k}px,${oy + 1000 * k}px)`; a.style.setProperty('--h', Math.max(96, 190 * k) + 'px'); }
   function mask() { // 已经修好的地方才露出新样子
     o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 960, 744); let any = 0;
@@ -26,25 +26,37 @@ const Town = (() => {
     o.globalCompositeOperation = 'destination-out'; ZONES.forEach(z => { const a = 1 - (amt[z.id] || 0); if (!z.site || a < .01) return; o.save(); o.translate(z.site[0] / 2, z.site[1] / 2); o.scale(z.site[2] / 2, z.site[3] / 2); const c = o.createRadialGradient(0, 0, .82, 0, 0, 1.08); c.addColorStop(0, `rgba(0,0,0,${a})`); c.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = c; o.beginPath(); o.arc(0, 0, 1.1, 0, 7); o.fill(); o.restore(); }); // 没开放的地方保持原样
     o.globalCompositeOperation = 'source-in'; const { im } = Scene.spr('town_new'); if (im && im.naturalWidth) o.drawImage(im, 0, 0, 960, 744); return true;
   }
-  function frame(ts) {
-    if (!on) return; requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000 || .016), t = ts / 1000; last = ts;
-    for (const z of ZONES) { const a = amt[z.id] || 0, b = done(z); amt[z.id] = a + (b - a) * (1 - Math.exp(-dt * 1.5)); } amt.home = (amt.home || 0) + ((G().fixedCount() === 7 && amt.garden > .8 ? 1 : amt.home || 0) - (amt.home || 0)) * (1 - Math.exp(-dt * .9));
-    g.clearRect(0, 0, innerWidth, innerHeight); g.imageSmoothingQuality = 'high'; const { im } = Scene.spr('town_ruin'); g.fillStyle = 'rgba(30,50,45,.16)'; g.beginPath(); g.ellipse(ox + 960 * k, oy + 1330 * k, 760 * k, 120 * k, 0, 0, 7); g.fill();
-    if (im && im.naturalWidth) g.drawImage(im, ox, oy, W0 * k, H0 * k); if (mask()) g.drawImage(off, ox, oy, W0 * k, H0 * k);
-    const z0 = ZONES[0]; if (amt.garden < .98) { const p = .5 + .5 * Math.sin(t * 2.4), c = g.createRadialGradient(ox + z0.at[0] * k, oy + z0.at[1] * k, 40 * k, ox + z0.at[0] * k, oy + z0.at[1] * k, 330 * k); c.addColorStop(0, `rgba(255,226,130,${.3 + p * .18})`); c.addColorStop(1, 'rgba(255,226,130,0)'); g.fillStyle = c; g.fillRect(ox + (z0.at[0] - 340) * k, oy + (z0.at[1] - 340) * k, 680 * k, 680 * k); }
-    for (const z of ZONES) if (!open(z)) for (let i = 0; i < 7; i++) { const x = ox + (z.at[0] + Math.sin(t * .22 + i * 2.1) * z.r[0] * .42 + (i - 3) * z.r[0] * .24) * k, y = oy + (z.at[1] + 30 + Math.cos(t * .3 + i * 1.7) * z.r[1] * .28) * k, r = z.r[0] * (.42 + .07 * (i % 3)) * k, c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, 'rgba(236,240,234,.34)'); c.addColorStop(1, 'rgba(236,240,234,0)'); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  const base = document.createElement('canvas'), b = base.getContext('2d'), puff = document.createElement('canvas'); puff.width = puff.height = 128; { const p = puff.getContext('2d'), c = p.createRadialGradient(64, 64, 0, 64, 64, 64); c.addColorStop(0, 'rgba(236,240,234,1)'); c.addColorStop(1, 'rgba(236,240,234,0)'); p.fillStyle = c; p.fillRect(0, 0, 128, 128); }
+  let raf = 0, timer = 0, touch = 0, air = 1, drift = 0, stale = true;
+  function compose() { // 底图：旧样子加上修好的地方
+    stale = false; b.setTransform(D, 0, 0, D, 0, 0); b.clearRect(0, 0, innerWidth, innerHeight); b.imageSmoothingQuality = 'medium'; b.fillStyle = 'rgba(30,50,45,.16)'; b.beginPath(); b.ellipse(ox + 960 * k, oy + 1330 * k, 760 * k, 120 * k, 0, 0, 7); b.fill();
+    const { im } = Scene.spr('town_ruin'); if (im && im.naturalWidth) b.drawImage(im, ox, oy, W0 * k, H0 * k); if (mask()) b.drawImage(off, ox, oy, W0 * k, H0 * k);
   }
+  function frame(ts) { // 变样时每帧走；平时云雾慢慢飘；没人碰就停
+    raf = 0; if (!on) return; const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; let grow = false;
+    const to = (id, v, sp) => { const a = amt[id] || 0; if (a === v) return; amt[id] = Math.abs(v - a) < .004 ? v : a + (v - a) * (1 - Math.exp(-dt * sp)); grow = stale = true; };
+    for (const z of ZONES) to(z.id, done(z), 1.5); if (G().fixedCount() === 7 && amt.garden > .8) to('home', 1, .9);
+    const was = air; air = Math.max(0, Math.min(1, air + (performance.now() - touch < 8000 ? dt : -dt) / 1.5)); drift += dt * air;
+    if (stale || air > 0 || was > 0) {
+      if (stale) compose(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(D, 0, 0, D, 0, 0); const t = drift;
+      const z0 = ZONES[0]; if (amt.garden < .98) { const p = .5 + .5 * Math.sin(t * 2.4), c = g.createRadialGradient(ox + z0.at[0] * k, oy + z0.at[1] * k, 40 * k, ox + z0.at[0] * k, oy + z0.at[1] * k, 330 * k); c.addColorStop(0, `rgba(255,226,130,${.3 + p * .18})`); c.addColorStop(1, 'rgba(255,226,130,0)'); g.fillStyle = c; g.fillRect(ox + (z0.at[0] - 340) * k, oy + (z0.at[1] - 340) * k, 680 * k, 680 * k); }
+      g.globalAlpha = .34; for (const z of ZONES) if (!open(z)) for (let i = 0; i < 7; i++) { const x = ox + (z.at[0] + Math.sin(t * .22 + i * 2.1) * z.r[0] * .42 + (i - 3) * z.r[0] * .24) * k, y = oy + (z.at[1] + 30 + Math.cos(t * .3 + i * 1.7) * z.r[1] * .28) * k, r = z.r[0] * (.42 + .07 * (i % 3)) * k; g.drawImage(puff, x - r, y - r, r * 2, r * 2); } g.globalAlpha = 1;
+    }
+    if (grow) raf = requestAnimationFrame(frame); else if (air > 0) timer = setTimeout(kick, 55);
+  }
+  function kick() { clearTimeout(timer); timer = 0; if (on && !raf) raf = requestAnimationFrame(frame); }
+  const wake = () => { touch = performance.now(); if (on && air < 1) kick(); }; for (const e of ['pointermove', 'pointerdown', 'keydown']) addEventListener(e, wake, { capture: true, passive: true }); document.addEventListener('visibilitychange', () => document.hidden || wake());
   function pins() {
     root.querySelector('.tp').innerHTML = ZONES.map(z => { const op = open(z), n = G().fixedCount(), sub = z.id === 'garden' ? (n === 7 ? '随时能进' : n ? `修好 ${n} / 7` : '等你来修') : z.id === 'puzzle' && op ? (Workshop.progress() >= 1 ? '随时能进' : '新开放') : '未开放'; return `<button class="tpin ${op ? 'on' : ''}" data-z="${z.id}"><b>${z.name}</b><em>${sub}</em></button>`; }).join('');
     root.querySelectorAll('.tpin').forEach(b => b.onclick = () => { G().snd.tap(); const z = ZONES.find(z => z.id === b.dataset.z); if (!open(z)) return G().toast(z.id === 'puzzle' && window.Workshop ? '花园全部修好，这里就开放' : `${z.name}还没开放`); enter(z); }); place();
   }
-  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').textContent = !n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了，小镇亮起来一角！拼图工坊也开门啦。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了，随时能进去看看。'; }
+  function speech() { const n = G().fixedCount(), a = root.querySelector('.ta'); a.querySelector('img').src = Scene.src('alvin', n ? 'happy' : 'alvin'); a.querySelector('p').innerHTML = G().talk(!n ? window.GARDEN_TASKS.intro : n < 7 ? `花园还差 ${7 - n} 处，我们接着修吧！` : window.Workshop && Workshop.progress() < 1 ? '花园修好了，小镇亮起来一角！拼图工坊也开门啦。' : window.Workshop ? '花园和工坊都修好啦，随时能进去看看。' : '花园修好了，随时能进去看看。'); }
   function enter(z) {
     root.style.setProperty('--zx', ox + z.at[0] * k + 'px'); root.style.setProperty('--zy', oy + z.at[1] * k + 'px'); root.classList.add('zoom');
     setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
   }
-  function hide() { on = false; root.className = ''; document.body.classList.remove('intown'); }
-  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); requestAnimationFrame(frame); }
+  function hide() { on = false; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; root.className = ''; document.body.classList.remove('intown'); }
+  function show() { if (window.Workshop) Workshop.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; }
   addEventListener('resize', () => on && size());
   return {
     show, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
