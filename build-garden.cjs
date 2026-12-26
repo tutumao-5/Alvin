@@ -11,5 +11,5 @@ const save = (f, h) => { fs.mkdirSync(path.dirname(path.join(__dirname, f)), { r
 if (!process.argv.includes('--demo')) save('Alvin-Town.html', html);
 else { // 路演版：花园和工坊已经修好，直接进四处。存档名字不同，和正常版互不影响
   const demo = require('./garden-demo.cjs');
-  save('playtest/艾文小镇-路演版.html', html.replace('<script>', () => `<script>window.GARDEN_DEMO=${JSON.stringify(demo)};</script>\n<script>`));
+  save(process.argv[process.argv.indexOf('--demo') + 1] || 'playtest/艾文小镇-路演版.html', html.replace('<script>', () => `<script>window.GARDEN_DEMO=${JSON.stringify(demo)};</script>\n<script>`));
 }

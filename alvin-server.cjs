@@ -130,8 +130,9 @@ async function fiveResponse(secret,input,request,signal){
  return fiveRatings(secret,fivePrompt,context,cited,request,signal)
 }
 async function townResponse(secret,input,request,signal){
- const {system,context,cited}=townRequest(input,{clean,fail})
- return fiveRatings(secret,system,context,cited,request,signal)
+ const {system,context,cited,settle}=townRequest(input,{clean,fail})
+ const reply=await fiveRatings(secret,system,context,cited,request,signal)
+ return {...reply,ratings:settle(reply.ratings)}
 }
 async function fiveRatings(secret,system,context,cited,request,signal){
  const result=await completion(secret,system,context,request,signal,true)

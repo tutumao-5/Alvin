@@ -12,10 +12,11 @@ const townSaved=()=>{try{return JSON.parse(localStorage.getItem(townReviewKey))|
 const townKey=x=>x.place+'.'+x.task
 function townHome(){
  if(rehearsal||connectedStudent)return ''
- if(document.querySelector('meta[name="alvin-teacher"]'))return '/town'
+ if(document.querySelector('meta[name="alvin-teacher"]'))return townBase()
  return location.protocol==='file:'?townData()?.from||'Alvin-Town.html':''
 }
-const townBase=()=>location.protocol==='file:'?townData()?.from||'Alvin-Town.html':new URL(townData()?.from||'/town',location.origin).pathname
+// 回到孩子刚才用的那一版：正常版或路演版
+const townBase=()=>location.protocol==='file:'?townData()?.from||'Alvin-Town.html':/\/town-demo$/.test(townData()?.from||'')?'/town-demo':'/town'
 const townLook=e=>esc(townBase()+'#look='+[e.place,e.task,e.at,e.type].join('.'))
 const townValue=e=>e.value==null?'':esc(e.value)+(e.unit?' '+esc(e.unit):'')
 const townTime=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai'})
@@ -190,7 +191,8 @@ function openTown(hash){
  classView='town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
  history.replaceState(null,'',location.pathname+location.search)
  draw()
- if(townPick)$('.town-list [aria-pressed=true]')?.scrollIntoView({block:'center'})
+ const now=$('.town-list [aria-pressed=true]'),list=$('.town-list')
+ if(now)list.scrollTop=now.offsetTop-list.offsetTop-list.clientHeight/2
  return true
 }
 window.addEventListener('storage',e=>{if(e.key===townBoardKey||e.key===null)renderTown()})
