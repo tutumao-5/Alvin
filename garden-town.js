@@ -4,10 +4,10 @@ const Town = (() => {
   const ZONES = [
     { id: 'garden', name: '测量花园', at: [430, 560], r: [330, 235], pin: [430, 440] },
     { id: 'puzzle', name: '拼图工坊', at: [1520, 900], r: [330, 290], pin: [1500, 770], site: [1537, 938, 210, 140] },
-    { id: 'tiling', name: '密铺设计室', at: [390, 930], r: [270, 220], pin: [390, 900], site: [400, 978, 210, 130] },
-    { id: 'farm', name: '农田测算站', at: [1500, 510], r: [290, 270], pin: [1500, 520], site: [1510, 590, 270, 150] },
-    { id: 'sky', name: '探索天文台', at: [960, 290], r: [260, 250], pin: [960, 300], site: [960, 345, 190, 108] },
-    { id: 'bay', name: '沙滩海湾', at: [960, 1200], r: [390, 230], pin: [960, 1180], site: [964, 1221, 250, 130] }
+    { id: 'tiling', name: '密铺设计室', at: [390, 930], r: [270, 220], pin: [390, 900], low: [400, 1046], site: [400, 978, 210, 130] },
+    { id: 'farm', name: '农田测算站', at: [1500, 510], r: [290, 270], pin: [1500, 520], low: [1690, 560], site: [1510, 590, 270, 150] },
+    { id: 'sky', name: '探索天文台', at: [960, 290], r: [260, 250], pin: [960, 300], low: [960, 436], site: [960, 345, 190, 108] },
+    { id: 'bay', name: '沙滩海湾', at: [960, 1200], r: [390, 230], pin: [960, 1180], low: [960, 1326], site: [964, 1221, 250, 130] }
   ];
   const LAMP = [1372, 1012]; // 拼图工坊门口的灯
   const HOME = { at: [960, 700], r: [430, 330] };
@@ -20,7 +20,7 @@ const Town = (() => {
   const open = z => ready[z.id] ? ready[z.id]() : lite(z.id) && after();
   const done = z => z.id === 'garden' ? G().fixedCount() / 7 : z.id === 'puzzle' ? (window.Workshop && open(z) && Workshop.progress() >= 1 ? 1 : 0) : open(z) ? Lite.progress(z.id) : 0;
   function size() { D = Scene.ratio(); cv.width = base.width = Math.round(innerWidth * D); cv.height = base.height = Math.round(innerHeight * D); stale = true; k = Math.min(innerWidth / 1790, (innerHeight - 58) / 1330); ox = innerWidth / 2 - 960 * k; oy = 58 + (innerHeight - 58) / 2 - 775 * k; off.width = 960; off.height = 744; place(); touch = performance.now(); kick(); }
-  function place() { root.querySelectorAll('.tpin').forEach(b => { const z = ZONES.find(z => z.id === b.dataset.z); b.style.transform = `translate(${ox + z.pin[0] * k}px,${oy + z.pin[1] * k}px)`; }); const a = root.querySelector('.ta'); a.style.transform = `translate(${ox + 700 * k}px,${oy + 1000 * k}px)`; a.style.setProperty('--h', Math.max(96, 190 * k) + 'px'); }
+  function place() { root.querySelectorAll('.tpin').forEach(b => { const z = ZONES.find(z => z.id === b.dataset.z), p = z.low && done(z) >= 1 ? z.low : z.pin; b.style.transform = `translate(${ox + p[0] * k}px,${oy + p[1] * k}px)`; }); const a = root.querySelector('.ta'); a.style.transform = `translate(${ox + 700 * k}px,${oy + 1000 * k}px)`; a.style.setProperty('--h', Math.max(96, 190 * k) + 'px'); }
   function mask() { // 已经修好的地方才露出新样子
     o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 960, 744); let any = 0;
     const spot = (z, a) => { if (a <= .01) return; any = 1; o.save(); o.translate(z.at[0] / 2, z.at[1] / 2); o.scale(z.r[0] / 2, z.r[1] / 2); const c = o.createRadialGradient(0, 0, .55, 0, 0, 1.12); c.addColorStop(0, `rgba(0,0,0,${a})`); c.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = c; o.beginPath(); o.arc(0, 0, 1.15, 0, 7); o.fill(); o.restore(); };

@@ -1,4 +1,4 @@
-// 量流畅度：用有画面的真实 Chrome。node tests/perf.mjs <网页> [结果.json] [窗口宽 高] ；SLOW=4 表示处理器放慢四倍，ONLY=名字 只量一处，IDLE=1 量静止时的处理器占用，ARGS=--disable-gpu 模拟没有显卡加速
+// 量流畅度：用有画面的真实 Chrome。node tests/perf.mjs <网页> [结果.json] [窗口宽 高] ；SLOW=4 表示处理器放慢四倍，ONLY=名字 只量一处，LITE=1 只量另外四处，IDLE=1 量静止时的处理器占用，ARGS=--disable-gpu 模拟没有显卡加速
 import { writeFile } from 'node:fs/promises'; import { resolve } from 'node:path'; import { pathToFileURL } from 'node:url'; import { execFile } from 'node:child_process'; import { launch, sleep } from './drive.mjs';
 const [, , page, out, W = 1800, H = 1130] = process.argv, SLOW = +process.env.SLOW || 1, ONLY = process.env.ONLY || '', b = await launch({ headed: true, w: +W, h: +H, args: (process.env.ARGS || '').split(' ').filter(Boolean) }), url = pathToFileURL(resolve(page)).href, KEY = 'alvin-garden-v2', R = [];
 // 整台电脑的显卡占用（只有苹果电脑读得到）
@@ -18,8 +18,13 @@ async function idle(name, n, place) {
   await b.close(); return o;
 }
 if (process.env.IDLE) { await b.close(); const r = await Promise.all([idle('小镇', 0, 'town'), idle('荒废的花园', 0, 'garden'), idle('修好的花园', 7, 'garden')]); console.table(r); if (out) await writeFile(out, JSON.stringify(r, null, 1)); process.exit(); }
+async function lite() { // 另外四处：进场、施工、变好
+  await seed(7, 'town'); await b.js(`(()=>{const s=JSON.parse(localStorage.getItem('${KEY}'));s.seen={garden:1,puzzle:1,home:1,lamp:1};s.puzzle={at:0,items:[0,1,2].map(()=>({stage:'done',x:0,y:0,r:0,edge:1,tries:0,turns:0,draft:'',log:[]}))};localStorage.setItem('${KEY}',JSON.stringify(s))})()`); await b.reload(); await sleep(1500);
+  const say = async () => { await b.type('#lite #why', '我是这样想的'); await sleep(300); };
+  for (const [id, name] of [['farm', '农田'], ['tiling', '密铺']]) { await act('进' + name, () => b.click(`.tpin[data-z=${id}]`), 3200); await b.click('#lite [data-j=no]'); await sleep(500); await (id === 'farm' ? b.click('#lite [data-k="2"]') : b.click('#lite [data-p="正五边形"]')); await say(); await act(name + '第一题 施工到变好', () => b.click('#lite [data-go]'), 7600); await b.until(`document.querySelector('#lite [data-next]')`); await b.click('#lite [data-next]'); await sleep(2600); await b.click('#lite [data-j=yes]'); await sleep(500); await say(); await act(name + '第二题 照错的数施工', () => b.click('#lite [data-go]'), 4800); await b.until(`document.querySelector('#lite .oops')`); await sleep(500); await act(name + ' 打开提示', () => b.click('#lite [data-help]'), 1200); await b.click('[data-a=town]'); await sleep(1500); }
+}
 try {
-  await b.open(url); const env = await b.js('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,vis:document.visibilityState})'); console.log('窗口', JSON.stringify(env), SLOW > 1 ? `处理器放慢 ${SLOW} 倍` : '');
+  await b.open(url); const env = await b.js('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,vis:document.visibilityState})'); console.log('窗口', JSON.stringify(env), SLOW > 1 ? `处理器放慢 ${SLOW} 倍` : ''); if (process.env.LITE) { await lite(); throw Error('只量了四处'); }
   if (want('首屏')) { await b.js('localStorage.clear()'); const c0 = await b.cpu(); await b.send('Page.reload'); await sleep(100); await b.until(`document.querySelector('#boot.off')`, 30000); const t = await b.js('performance.now()'); await sleep(1200); const c1 = await b.cpu(), l = await b.js('__lt.map(x=>x[1])'); R.push({ 场景: '首屏加载', 毫秒: Math.round(t), 长任务: l.length, 最长: Math.round(Math.max(0, ...l)), 处理器秒: +(c1.all - c0.all).toFixed(2) }); }
   await go(0, 'town'); await act('小镇动画', async () => 0, 2000); await act('进花园', () => b.click('.tpin[data-z=garden]'), 1800);
   await go(0, 'garden'); await act('打开题卡', () => b.click('.pin[data-id=fence]'), 1500);
@@ -29,5 +34,6 @@ try {
   await go(6, 'garden'); await b.click('.pin[data-id=sea]'); await sleep(1200); await b.click('[data-j=yes]'); await sleep(300); await b.type('#why', '我是这样想的'); await sleep(300); await act('施工 花海', () => b.click('[data-go]'), 3800);
   if (await b.js(`!!Scene.setRuler`)) { await go(5, 'garden'); await b.click('[data-a=ruler]'); await sleep(400); await b.click('.pin[data-id=pavilion]'); await sleep(1200); await b.click('[data-j=yes]'); await sleep(300); await b.type('#why', '我是这样想的'); await sleep(300); await act('开着方格尺施工', () => b.click('[data-go]'), 3200); await go(7, 'town'); await act('回小镇亮灯', async () => 0, 5200); }
   await go(7, 'garden'); await act('修好的花园动画', async () => 0, 2000); await act('重温 镜头推近', () => b.click('.pin[data-id=lawn]'), 1500);
-} catch (e) { console.log('✗', e.message); process.exitCode = 1; }
+  if (await b.js(`!!window.Lite`)) await lite();
+} catch (e) { if (e.message !== '只量了四处') { console.log('✗', e.message); process.exitCode = 1; } }
 await b.close(); console.table(R); if (out) await writeFile(out, JSON.stringify(R, null, 1));

@@ -11,7 +11,8 @@
 3. 错了可以改，也可以求助，一次给一条提示。改的时候要写理由。
 4. 修好后把材料拖到一起合成，摆进花园，再做一道没有提示的小题。七处都修好，花园和小镇一起变样，之后随时能回来看。花园修好后拼图工坊门口亮灯开放，有三块剪拼。
    顶栏的「方格尺」随时能开关，打开后地面和图纸上都有一米见方的格子。
-5. 右上角「老师」进入老师查看，点任意一处，按顺序看最初的判断、求助、修改理由和小题。
+5. 工坊完成后，农田测算站、探索天文台、沙滩海湾、密铺设计室一起开放，先去哪处都行，每处两道题。照孩子写的数施工，错在哪里图上会标成红色。修好一题，那半边就恢复颜色。
+6. 右上角「老师」进入老师查看，点任意一处，按顺序看最初的判断、求助、修改理由和小题。
 
 记录只存在当前浏览器里。「更多」里可以从头开始。演示请用虚构内容。
 
@@ -24,12 +25,17 @@
 | `garden-plan.js` | 按比例的图纸、剪拼和画线分割 |
 | `garden.js`、`garden-town.js` | 修复流程、过程记录、老师查看、小镇地图 |
 | `garden-puzzle.js` | 拼图工坊的三块剪拼。不要时在 `garden.html` 删掉引用它的那一行再打包，小镇上就只亮灯、写未开放 |
+| `garden-lite-data.js` | 另外四处的题目和文字。某一处的 `on` 改成 `false` 再打包，就单独关掉那一处 |
+| `garden-lite-art.js`、`garden-lite.js` | 另外四处共用的施工图和流程 |
+| `garden-records.js` | 给教师端读的记录 `AlvinRecords.all()`，格式见 [docs/记录格式.md](docs/记录格式.md) |
 | `model/garden/` | Blender 部件渲染、压缩和字体取字脚本 |
 | `tests/` | 题库核对和全流程点击测试 |
 
 ```sh
 node build-garden.cjs            # 打包成 Alvin-Town.html
-node tests/data.mjs <台本.html>   # 核对七处答案、小题和文字
+node build-garden.cjs --demo     # 另存 playtest/艾文小镇-路演版.html：花园和工坊已修好，存档单独放
+node tests/data.mjs <台本.html>   # 核对花园和另外四处的答案、文字
+node tests/lite.mjs <截图目录>    # 另外四处全流程、重置、记录、路演版存档
 node tests/play.mjs <截图目录> 1440 900   # 用全新的 Chrome 从零点到尾
 node tests/extras.mjs             # 方格尺、一句总结、亮灯和几处中途打断
 node tests/perf.mjs Alvin-Town.html   # 用有画面的 Chrome 量帧率，IDLE=1 量静止时的占用

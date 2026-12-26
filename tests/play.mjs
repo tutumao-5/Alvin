@@ -13,7 +13,7 @@ const skip = async () => { await b.until(`document.querySelector('#hud.on')`); a
 const WRONG = { fence: 96, path: 30, lawn: 30, flowerbed: 180, pond: 12, pavilion: 12, sea: 37 }, OTHER = { fence: 40, path: 100, lawn: 20, flowerbed: 45, pond: 18, pavilion: 20, sea: 25 };
 try {
   step = '开场'; await b.open(url); if (FROM) { await b.js(`localStorage.setItem('${KEY}',${JSON.stringify(await readFile(snap(FROM), 'utf8'))})`); await b.reload(); await sleep(500); } else { await b.until(`document.querySelector('.tpin')`); await sleep(900); await shot('01-小镇开局'); await inView('小镇');
-  await b.click('.tpin[data-z=sky]'); await sleep(200); assert.match(await b.js(`document.querySelector('#toast').textContent`), /还没开放/); await b.click('.tpin[data-z=garden]'); await b.until(`!document.body.classList.contains('intown')`); await sleep(900); await shot('02-荒废花园'); say('开局只有花园能进');
+  await b.click('.tpin[data-z=sky]'); await sleep(200); assert.match(await b.js(`document.querySelector('#toast').textContent`), /还没开放|这里就开放/); await b.click('.tpin[data-z=garden]'); await b.until(`!document.body.classList.contains('intown')`); await sleep(900); await shot('02-荒废花园'); say('开局只有花园能进');
   await b.click('.pin[data-id=pond]'); await sleep(150); assert.match(await b.js(`document.querySelector('#toast').textContent`), /草坪/); say('没解锁的地方点了会说明先修哪里'); }
   const T = await b.js(`GARDEN_TASKS.tasks.map(t=>({id:t.id,a:t.steps[0].answer,tr:t.transfer.answer,no:t.no}))`);
   const order = ['lawn', 'fence', 'pond', 'path', 'flowerbed', 'pavilion', 'sea'];
