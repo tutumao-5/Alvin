@@ -10,6 +10,7 @@ const Town = (() => {
     { id: 'bay', name: '沙滩海湾', at: [960, 1200], r: [390, 230], pin: [960, 1180], low: [960, 1326], site: [964, 1221, 250, 130] }
   ];
   const LAMP = [1372, 1012]; // 拼图工坊门口的灯
+  const whole = () => ZONES.every(z => done(z) >= 1) ? 1 : 0; // 六处全好，整座小镇一起变绿
   const HOME = { at: [960, 700], r: [430, 330] };
   const root = document.createElement('section'); root.id = 'town'; root.innerHTML = '<div class="tour"><canvas aria-label="小镇地图"></canvas><div class="tp"></div><div class="ta"><p></p><img alt="艾文"></div></div>'; document.body.insertBefore(root, document.getElementById('bar'));
   const cv = root.querySelector('canvas'), g = cv.getContext('2d'), off = document.createElement('canvas'), o = off.getContext('2d');
@@ -24,7 +25,7 @@ const Town = (() => {
   function mask() { // 已经修好的地方才露出新样子
     o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, 960, 744); let any = 0;
     const spot = (z, a) => { if (a <= .01) return; any = 1; o.save(); o.translate(z.at[0] / 2, z.at[1] / 2); o.scale(z.r[0] / 2, z.r[1] / 2); const c = o.createRadialGradient(0, 0, .55, 0, 0, 1.12); c.addColorStop(0, `rgba(0,0,0,${a})`); c.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = c; o.beginPath(); o.arc(0, 0, 1.15, 0, 7); o.fill(); o.restore(); };
-    ZONES.forEach(z => spot(z, amt[z.id] || 0)); spot(HOME, amt.home || 0); if (!any) return false;
+    ZONES.forEach(z => spot(z, amt[z.id] || 0)); spot(HOME, amt.home || 0); if (amt.all > .01) { any = 1; o.fillStyle = `rgba(0,0,0,${amt.all})`; o.fillRect(0, 0, 960, 744); } if (!any) return false;
     o.globalCompositeOperation = 'destination-out'; ZONES.forEach(z => { const a = 1 - (amt[z.id] || 0); if (!z.site || a < .01) return; o.save(); o.translate(z.site[0] / 2, z.site[1] / 2); o.scale(z.site[2] / 2, z.site[3] / 2); const c = o.createRadialGradient(0, 0, .82, 0, 0, 1.08); c.addColorStop(0, `rgba(0,0,0,${a})`); c.addColorStop(1, 'rgba(0,0,0,0)'); o.fillStyle = c; o.beginPath(); o.arc(0, 0, 1.1, 0, 7); o.fill(); o.restore(); }); // 没开放的地方保持原样
     o.globalCompositeOperation = 'source-in'; const { im } = Scene.spr('town_new'); if (im && im.naturalWidth) o.drawImage(im, 0, 0, 960, 744); return true;
   }
@@ -45,7 +46,7 @@ const Town = (() => {
   function frame(ts) { // 变样时每帧走；平时云雾慢慢飘；没人碰就停
     raf = 0; if (!on) return; const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; let grow = false;
     const to = (id, v, sp) => { const a = amt[id] || 0; if (a === v) return; amt[id] = Math.abs(v - a) < .004 ? v : a + (v - a) * (1 - Math.exp(-dt * sp)); grow = stale = true; };
-    for (const z of ZONES) to(z.id, done(z), 1.5); if (G().fixedCount() === 7 && amt.garden > .8) to('home', 1, .9); if (lampOn) to('lamp', 1, 3.2);
+    for (const z of ZONES) to(z.id, done(z), 1.5); if (G().fixedCount() === 7 && amt.garden > .8) to('home', 1, .9); if (whole() && ZONES.every(z => amt[z.id] > .8)) to('all', 1, .9); if (lampOn) to('lamp', 1, 3.2);
     const was = air; air = Math.max(0, Math.min(1, air + (performance.now() - touch < 8000 ? dt : -dt) / 1.5)); drift += dt * air;
     if (stale || air > 0 || was > 0) {
       if (stale) compose(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(base, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(D, 0, 0, D, 0, 0); const t = drift;
@@ -68,7 +69,7 @@ const Town = (() => {
     setTimeout(() => { hide(); if (z.id === 'puzzle') return Workshop.open(); if (lite(z.id)) return Lite.open(z.id); const s = st(); s.place = 'garden'; s.met = true; G().save(); Scene.start(); G().bar(); G().pins(); s.open ? G().open(s.open, true) : G().nudge(); }, 420);
   }
   function hide() { on = false; tourT.forEach(clearTimeout); tourT = []; root.querySelector('.tour').style.transform = ''; cancelAnimationFrame(raf); clearTimeout(timer); raf = timer = 0; root.className = ''; document.body.classList.remove('intown'); }
-  function show() { if (window.Workshop) Workshop.hide(); if (window.Lite) Lite.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0, lamp: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; lampOn = amt.lamp === 1; if (G().fixedCount() === 7 && !lampOn) tour(); }
+  function show() { if (window.Workshop) Workshop.hide(); if (window.Lite) Lite.hide(); if (G().view) G().close(); const s = st(); s.place = 'town'; G().save(); on = true; Scene.stop(); document.body.classList.add('intown'); root.className = 'on'; amt = { ...s.seen }; s.seen = { ...Object.fromEntries(ZONES.map(z => [z.id, done(z)])), home: G().fixedCount() === 7 ? 1 : 0, all: whole(), lamp: G().fixedCount() === 7 ? 1 : 0 }; G().save(); size(); pins(); speech(); G().bar(); air = 1; lampOn = amt.lamp === 1; if (G().fixedCount() === 7 && !lampOn) tour(); }
   addEventListener('resize', () => on && size());
   return {
     show, zone: id => ZONES.find(z => z.id === id), go(id) { hide(); Lite.open(id); }, leave() { hide(); st().place = 'garden'; G().save(); Scene.start(); }, get on() { return on; },
