@@ -44,6 +44,7 @@ function go(p,view='home'){
  if(p==='教师'&&page!=='教师'){
   previewId=s.day||1
   teacherStep=s.assignedAt||s.complete||s.dialogue?.turn||s.clues?.length||s.proof?.length?1:0
+  townArrive()
  }
  endVoice()
  cancelModel()
@@ -54,7 +55,7 @@ function draw(){
 if(screen==='invite'){invitation();return}
 document.body.classList.remove('welcoming')
 save()
-$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="assets/alvin.png" alt=""></span> Alvin <span>艾文</span></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
+$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="assets/alvin.png" alt=""></span> Alvin <span>艾文</span></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}${townHome()?`<a href="${esc(townHome())}">小镇</a>`:''}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
 main.className=page==='学生'&&screen==='home'?'home':'desk'
 if(connectedStudent)$('header').innerHTML='<div class="logo" onclick="go(\'学生\')">Alvin</div><button class="seat-status" onclick="pupilStatus()"><b>'+esc(group.name)+'</b> <span id="syncStatus">'+esc(group.status)+'</span></button><div class="tools"><button onclick="diary()" aria-label="成长日记">'+icon('book')+'</button></div>'
 if(page==='教师')unitTeacher();else if(screen==='home')home();else work()
@@ -217,14 +218,17 @@ function publish(){
 }
 if(!connectedStudent)draw()
 if(typeof startGroup==='function')startGroup()
+if(!connectedStudent&&/^#town(=|$)/.test(location.hash))openTown(location.hash)
+else if(!connectedStudent&&location.hash==='#lessons'){history.replaceState(null,'',location.pathname);go('学生')}
 if(liveModel.enabled&&location.hash==='#connected'){
  history.replaceState(null,'',location.pathname)
+ if(deskBefore()==='town')openTown('#town')
  msg('DeepSeek 已通过测试，艾文和专家可以对话了。')
 }
 
 function invitation(){
  document.body.classList.add('welcoming')
- $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
+ $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="teacher-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
  main.className='welcome'
  const clouds=`<svg class="cloud-bank" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
  <path fill="#eefbfd" d="M0 15Q90-7 154 79Q253 26 336 143Q430 61 505 135Q613-11 780 116Q872 51 974 149Q1134 57 1215 127Q1326 9 1442 104Q1480 18 1600 20V260H0Z"/>

@@ -74,10 +74,26 @@ function assessEvidence(r){
  const move=transfer.at(-1)
  const sum=/((上底.{0,8}下底|两条底|两底|上下底|底边|底).{0,5}(和|加起来|相加).{0,8}(不变|没.{0,2}变|相同|一样|还是14|仍.{0,2}14)|一.{0,3}加.{0,7}一.{0,3}减)/
  const sameHeight=/高.{0,6}(不变|没.{0,2}变|还是3|仍.{0,2}3|相同|一样)/
+ // 变式里最后一句对面积的判断。“我不同意面积不变”“面积会变大”都算会变，假设句不算
+ const areaChanges=text=>{
+  let last='',supposed=false
+  for(const part of String(text).split(/[，。！？；,.!?;\s]+/)){
+   const at=part.indexOf('面积'),condition=/如果|要是|假如|除非/.test(part),skip=condition||supposed
+   supposed=condition
+   if(at<0||skip)continue
+   const tail=part.slice(at),differs=/不一样|不相等|不相同/.test(tail)
+   const same=!differs&&/不变|没有?变|不会变|一样|相等|相同/.test(tail)
+   if(!same&&!differs&&!/变[大小了]|增加|减少/.test(tail))continue
+   const denied=/不同意|不赞成|不认为|不觉得|不相信|不可能|不是说/.test(part.slice(0,at))
+   last=same!==denied?'same':'change'
+  }
+  return last==='change'
+ }
  const misconception=x=>{
   if(!x||!engaged(x))return false
   const t=normalLine(x.text)
   if(c.id===8){
+   if(change(x)&&areaChanges(x.text))return true
    if(/(不能说|并不是|不是只要|不能只看|不一定相等)/.test(t))return false
    if(sum.test(t)&&sameHeight.test(t)&&/面积.{0,4}(不变|没变|一样|相等)/.test(t)&&!/(任何|所有)梯形/.test(t))return false
    return /(只要|仅凭|只看|只需|光看).{0,4}高.{0,16}(一样|相等|相同|不变)|高.{0,5}(相等|一样|不变|相同).{0,6}(所有|任何|就一定|就都)|面积(会|就|要)?变[大小]|两底.{0,5}和变了/.test(t)

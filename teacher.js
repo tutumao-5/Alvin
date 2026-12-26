@@ -315,7 +315,7 @@ function retryReviews(){
 }
 function scheduleReviews(){
  if(page!=='教师'||teacherStep!==1||rehearsal||!teacherService||group.pupil)return
- const panel=dlg.open&&$('#reviewDetails')
+ const panel=dlg.open?$('#reviewDetails'):null
  if(panel?.dataset.seat){
   const id=panel.dataset.seat
   const row=id==='local'?{record:s,assessment:localReview()}:currentClass()?.rows[id]

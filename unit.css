@@ -153,3 +153,37 @@
  .seat-status{max-width:58vw;padding:6px 9px;font-size:14px;gap:3px 8px}.seat-status span{font-size:12px}
  .join-room{padding:22px}
 }
+
+/* 完成情况：小镇修复过程 */
+nav a{border-radius:26px;padding:9px 25px;color:#607777;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}nav a:hover{color:#117f70}
+a.teacher-link{text-decoration:none;display:inline-flex;align-items:center}.welcome-controls{align-items:stretch}
+.class-views{display:inline-flex;gap:4px;padding:5px;margin-bottom:22px;background:#eff5f2;border-radius:16px}
+.class-views button{background:none;color:#57756f;font-size:16px;font-weight:700;padding:9px 20px;border-radius:12px}
+.class-views [aria-pressed=true]{background:#fff;color:#076959;box-shadow:0 2px 8px #1f5a4a22}
+.town-board{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;align-items:start}
+nav.town-list{display:grid;gap:6px;padding:0 6px 0 0;background:none;border-radius:0;position:sticky;top:12px;max-height:calc(100dvh - 40px);overflow:auto}
+.town-list h3{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-size:16px;color:#183f3b}.town-list h3:first-child{margin-top:0}
+.town-list h3 small,.town-none small{font-size:13px;font-weight:500;color:#5c7772}
+nav.town-list button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:12px;background:#f5faf7;color:#234b45;line-height:1.5}
+.town-list button b{display:block;font-size:15px}.town-list button small{display:block;font-size:13px;color:#587169}
+.town-list button:hover:not(:disabled){background:#e9f4ee;translate:none}
+nav.town-list button[aria-pressed=true]{background:#0b7c68;color:#fff}.town-list button[aria-pressed=true] small{color:#d8f1e8}
+.town-list button:disabled{padding:6px 14px;background:none;opacity:.62}
+.town-none{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:9px 0;border-top:1px solid #e3eee8;font-size:15px;color:#4d6963}
+.town-task header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.town-task header small{font-size:14px;font-weight:700;color:#187465}.town-task h2{margin:2px 0 0;font-size:25px;line-height:1.35}
+.town-ask{margin:14px 0 10px;padding:16px 20px;background:#f3faf7;border-radius:14px;font-size:17px;font-weight:600;line-height:1.8}
+.town-key{margin:0 0 18px;padding:0 4px;font-size:15px}.town-key summary{cursor:pointer;color:#296c60;font-weight:650}.town-key p{margin:6px 0 0}
+.town-line{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.town-line a{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;gap:14px;align-items:start;padding:13px 16px;border-radius:14px;border:1px solid #dfebe5;background:#fff;color:inherit;text-decoration:none}
+.town-line a:hover,.town-line a:focus-visible{border-color:#0e8b72;background:#f6fbf9}
+.town-line b{font-size:15px;line-height:1.7;color:#345d55}.town-line b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#9db7ad;margin-right:8px;vertical-align:1px}
+.town-line .first b::before{background:#3f8fc9}.town-line .hint b::before{background:#e3a72e}.town-line .revise b::before,.town-line .reason b::before{background:#8a6fc4}.town-line .ok b::before{background:#1b9b6c}.town-line .bad b::before{background:#d9634a}
+.town-line p{margin:0;line-height:1.7;font-size:15px}.town-line strong{font-size:18px;margin-right:10px}.town-line small{font-size:14px;color:#5a736c;line-height:1.7}.town-line em{font-style:normal;font-weight:700;font-size:15px}
+.town-line .ok em{color:#116752}.town-line .bad em,.town-line .bad strong{color:#a8432c}.town-line .ok strong{color:#0d6a50}
+.town-line q{display:block;quotes:none;margin-top:6px;padding:9px 14px;border-radius:10px;background:#fff6dd;color:#3d3517;font-size:17px;line-height:1.65;overflow-wrap:anywhere}
+.town-line time{font-size:14px;color:#5a736c;line-height:1.8;font-variant-numeric:tabular-nums}.town-line .go{font-size:14px;font-weight:700;color:#0b7763;line-height:1.8;white-space:nowrap}
+.town-rubric{margin-top:22px}.town-rubric .ai-tag{color:#6a4a10;background:#fff1d3;border-radius:8px;padding:5px 10px;display:inline-block}
+.town-ai{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px}.town-ai button{background:#0b7c68;color:#fff;font-weight:700;padding:11px 20px;border-radius:14px}.town-ai small{color:#5a736c;font-size:14px}
+.town-local summary{cursor:pointer;color:#296c60;font-weight:650;font-size:15px}
+@media(max-width:860px){.town-board{grid-template-columns:1fr}nav.town-list{position:static;max-height:none}.town-line a{grid-template-columns:1fr auto;gap:4px 12px}.town-line a>div{grid-column:1/-1;grid-row:2}.town-line .go{grid-column:1/-1}}

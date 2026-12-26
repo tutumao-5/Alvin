@@ -1,18 +1,6 @@
 // 拼图工坊：三块剪拼，图形和尺寸都来自花园。单独成块，去掉本文件和 garden.html 里的引用就回到未开放。
 const Workshop = (() => {
-  const add = (p, x, y) => p.map(q => [q[0] + x, q[1] + y]);
-  // 坐标单位：米。base 不动，move 是要拼的那一块；turn 表示能旋转；labels 里是 [边的起点序号, 文字]
-  const SETS = [
-    { id: 'lawn', no: 3, name: '草坪', title: '剪下的角拼到另一边', ask: '平行四边形剪下了一个角。把它拼到另一边，拼成一个长方形。', made: '长方形', color: 'turf',
-      base: add([[3, 0], [9, 0], [6, 4], [3, 4]], 2, 3.2), move: add([[3, 0], [3, 4], [0, 4]], 1.3, 3.2), turn: false, fits: [[6.7, 0]],
-      baseLabels: [[0, '6 米'], [1, '5 米']], moveLabels: [[2, '5 米']], height: [[5, 3.2], [5, 7.2], '4 米'], say: '拼成的长方形，和原来的平行四边形有什么关系？', words: ['长', '宽', '底', '高', '一样长', '面积', '没有变'], reply: '剪一剪、拼一拼，就变成长方形了，那条 5 米的边用不上！', sum: '6 × 4 = 24' },
-    { id: 'flowerbed', no: 4, name: '花坛', title: '两个一样的三角形', ask: '两个一样的三角形，转一转、拼一拼，拼成一个平行四边形。', made: '平行四边形', color: 'brick',
-      base: add([[0, 4], [3, 0], [5, 4]], 4, 1.6), move: add([[0, 4], [3, 0], [5, 4]], 10.2, 1.6), turn: true,
-      baseLabels: [[2, '5 米']], moveLabels: [[2, '5 米']], height: [[7, 1.6], [7, 5.6], '4 米'], say: '拼成的平行四边形，和一个三角形有什么关系？', words: ['两个三角形', '底', '高', '一样', '一半', '面积', '除以 2'], reply: '两个三角形才拼成一个平行四边形，所以要除以 2！', sum: '5 × 4 ÷ 2 = 10' },
-    { id: 'pond', no: 5, name: '水池', title: '两个一样的梯形', ask: '两个一样的梯形，转一转、拼一拼，拼成一个平行四边形。', made: '平行四边形', color: 'tile',
-      base: add([[0, 3], [1, 0], [3, 0], [4, 3]], 4.6, 3.6), move: add([[0, 3], [1, 0], [3, 0], [4, 3]], 10.4, 3.6), turn: true,
-      baseLabels: [[1, '2 米'], [3, '4 米']], moveLabels: [[1, '2 米'], [3, '4 米']], height: [[5.6, 3.6], [5.6, 6.6], '3 米'], say: '拼成的平行四边形，和一个梯形有什么关系？', words: ['两个梯形', '上底', '下底', '合起来', '高', '一半', '面积'], reply: '两个一样的梯形，拼成了一个平行四边形！', sum: '(2 + 4) × 3 ÷ 2 = 9' }
-  ];
+  const SETS = window.WORKSHOP_SETS;
   const VW = 16, VH = 10.8, G = () => window.Garden, $ = s => root.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const mid = p => { const x = p.map(q => q[0]), y = p.map(q => q[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
   const flip = (p, a, b) => p.map(q => [a[0] + b[0] - q[0], a[1] + b[1] - q[1]]);
@@ -108,7 +96,12 @@ const Workshop = (() => {
 
   // ---------- 老师查看 ----------
   const brief = () => { const p = G().state.puzzle; if (!p) return '还没开始'; const n = p.items.filter(q => q.stage === 'done').length; return n === 3 ? (p.items.some(q => q.log.length) ? '三块都拼好了，也讲了发现' : '已经修好，没有过程记录') : `拼好 ${p.items.filter(q => q.edge != null).length} 块，讲了 ${n} 块`; };
-  function review() { const p = G().state.puzzle; return SETS.map((K, i) => { const q = p.items[i], j = q.log.find(e => e.type === 'join'); return `<h3>${i + 1} ${K.title}</h3><ol class="line">${j ? `<li class="ok"><b>拼成了</b><div>${K.made}${K.turn ? `，转了 ${j.turns} 次` : ''}，${j.tries ? `试了 ${j.tries + 1} 次才对上` : '一次就对上'}<br>${mini(i)}</div></li>` : `<li><b>${q.stage === 'done' ? '已经修好，没有过程记录' : '还没拼好'}</b><div></div></li>`}${q.log.filter(e => e.type === 'say').map(e => `<li class="r"><b>${K.say}</b><div><q>${esc(e.why)}</q></div></li>`).join('')}</ol>`; }).join(''); }
-  return { open, hide, progress, brief, review, SETS, goals, join, put, get on() { return on; } };
+  const review = () => SETS.map((K, i) => `<h3>${i + 1} ${K.title}</h3>${one(i)}`).join('');
+  function one(i) { const K = SETS[i], q = G().state.puzzle.items[i], j = q.log.find(e => e.type === 'join'); return `<ol class="line">${j ? `<li class="ok" data-t="${j.at}"><b>拼成了</b><div>${K.made}${K.turn ? `，转了 ${j.turns} 次` : ''}，${j.tries ? `试了 ${j.tries + 1} 次才对上` : '一次就对上'}<br>${mini(i)}</div></li>` : `<li><b>${q.stage === 'done' ? '已经修好，没有过程记录' : '还没拼好'}</b><div></div></li>`}${q.log.filter(e => e.type === 'say').map(e => `<li class="r" data-t="${e.at}"><b>${K.say}</b><div><q>${esc(e.why)}</q></div></li>`).join('')}</ol>`; }
+  function look(id) { // 教师端点回来：看拼好的样子和当时的话
+    const i = SETS.findIndex(K => K.id === id); if (i < 0) return; const K = SETS[i]; on = true; Scene.stop(); document.body.classList.add('inshop'); root.className = 'on'; root.style.backgroundImage = `url(${Scene.src('shop', 'table')})`; G().layout(); draw(i); tell(K.reply, 'happy');
+    $('.side').innerHTML = `<header class="ch"><span class="no">${i + 1}</span><div><h2>${K.title}</h2><small>拼图工坊</small></div></header><div class="cb"><p class="ask">${K.ask}</p>${one(i)}<p class="sumline">${K.sum}</p></div>`;
+  }
+  return { look, open, hide, progress, brief, review, SETS, goals, join, put, get on() { return on; } };
 })();
 window.Workshop = Workshop;

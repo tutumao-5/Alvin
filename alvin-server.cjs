@@ -7,6 +7,7 @@ const {randomUUID} = require('node:crypto')
 const voice=require('./windows-voice.cjs')
 const {verification}=require('./verification.js')
 const {createClasses}=require('./classroom.cjs')
+const {townRequest,townPage}=require('./town-service.cjs')
 
 const HOST = '127.0.0.1'
 const PORT = 17643
@@ -126,7 +127,14 @@ async function fiveResponse(secret,input,request,signal){
  const cited=new Set(lines.map(e=>e.学生序号).filter(Boolean))
  if(!cited.size)fail('bad')
  const context={题目:c.task,教学目标:c.goal,参考解法:c.solution,变式:c.why,变式参考:c.reasoning,对话:lines}
- const result=await completion(secret,fivePrompt,context,request,signal,true)
+ return fiveRatings(secret,fivePrompt,context,cited,request,signal)
+}
+async function townResponse(secret,input,request,signal){
+ const {system,context,cited}=townRequest(input,{clean,fail})
+ return fiveRatings(secret,system,context,cited,request,signal)
+}
+async function fiveRatings(secret,system,context,cited,request,signal){
+ const result=await completion(secret,system,context,request,signal,true)
  if(!Array.isArray(result.ratings)||result.ratings.length!==5)fail('format')
  const ratings=result.ratings.map(item=>{
   const level=item?.level
@@ -177,6 +185,7 @@ async function teacherResponse(secret,input,request,signal){
 }
 async function generate(secret,input,request,signal){
  if(input?.role==='five')return fiveResponse(secret,input,request,signal)
+ if(input?.role==='town')return townResponse(secret,input,request,signal)
  if(['plan','recommend','analysis'].includes(input?.role))return teacherResponse(secret,input,request,signal)
  const plan=promptFor(input)
  const result=await completion(secret,plan.system,plan.context,request,signal)
@@ -231,6 +240,11 @@ function createServer({request=fetch,envKey=process.env.DEEPSEEK_API_KEY||'',por
     if(req.url==='/connect')return connectPage()
     if(req.url==='/api/status')return send(200,{app:'Alvin',model:MODEL,connected:authorized})
     if(req.url==='/favicon.ico'){res.writeHead(204);return res.end()}
+    const townView=townPage(req.url)
+    if(townView){
+     res.setHeader('Content-Security-Policy',"default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+     return html(townView)
+    }
     if(!['/','/Alvin.html','/student'].includes(req.url))return send(404,{error:'找不到页面'})
     const role=req.url==='/student'?'<meta name="alvin-pupil" content="local">':'<meta name="alvin-teacher" content="ready"><meta name="alvin-class" content="ready">'
     const tag='<meta name="alvin-service" content="'+(authorized?'active':'ready')+'">'+role+(handleVoice?'<meta name="alvin-voice" content="windows">':'')

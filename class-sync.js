@@ -134,6 +134,7 @@ async function refreshTeacher(show=false){
     unitTeacher()
     if(open&&$('.class-evidence'))$('.class-evidence').open=true
     if(scroll&&$('.student-list'))$('.student-list').scrollTop=scroll
+    if(data.id)refreshSeat()
    }
    else if($('#roomButton'))$('#roomButton').textContent=group.data.title+' · '+group.data.roster.length+' 人 ›'
   }
@@ -187,6 +188,15 @@ function seatEvidence(index,history=false){
  pop(esc(seat.name)+' · '+esc(UNIT[rec.day-1].name),
   '<small>'+esc(new Date(row.updated).toLocaleString())+'　'+(rec.complete?'已完成':'进行中')+'</small><div '+(history?'':'id="reviewDetails" data-seat="'+seat.id+'"')+'>'+dimensionList(rec,row.assessment)+'</div>'+speechReport(rec)+
   (history?'<button onclick="pastGroup('+group.data.past.findIndex(x=>x.id===room.assignment.id)+')">返回本课</button>':''))
+}
+// 正在看某个学生时，标题、五维和逐句原话一起换成最新的
+function refreshSeat(){
+ const id=dlg.open&&$('#reviewDetails')?.dataset.seat,index=group.data.roster.findIndex(x=>x.id===id)
+ if(index<0)return
+ const open=[...dlg.querySelectorAll('details')].map(e=>e.open),top=dlg.scrollTop
+ seatEvidence(index)
+ dlg.querySelectorAll('details').forEach((e,i)=>{e.open=!!open[i]})
+ dlg.scrollTop=top
 }
 // Student links have separate local stores. We send committed events only, never
 // the text currently being composed, base64 attachments or unrelated history.

@@ -112,14 +112,21 @@ const Lite = (() => {
   function hide() { on = false; run++; root.className = ''; document.body.classList.remove('inlite'); }
 
   // ---------- 过程：孩子和老师都看这一份 ----------
-  const clock = t => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const clock = t => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
   function story(t, q, tea) {
-    if (!q.log.length) return '<p class="none">这里还没有记录。</p>'; const row = (c, k, b, x, e) => `<li class="${c}"><b>${k}</b><div>${b}${x ? `<q>${esc(x)}</q>` : ''}</div>${tea ? `<time>${clock(e.at)}</time>` : ''}</li>`;
+    if (!q.log.length) return '<p class="none">这里还没有记录。</p>'; const row = (c, k, b, x, e) => `<li class="${c}" data-t="${e.at}"><b>${k}</b><div>${b}${x ? `<q>${esc(x)}</q>` : ''}</div>${tea ? `<time>${clock(e.at)}</time>` : ''}</li>`;
     return `<ol class="line">${q.log.map(e => e.type === 'first' ? row('a', '最初的判断', `${e.agree ? '同意艾文，' : '没有照艾文说的，'}${t.pick ? (e.agree ? '觉得' : '选了') : '写了 '}<strong>${show(t, e.value)}</strong>`, e.why, e) : e.type === 'build' ? row(e.ok ? 'ok' : 'bad', '施工', `${t.did(e.value)}。${e.scene}${/[。！]$/.test(e.scene) ? '' : '。'}${tea ? `<span class="ltmini">${ART.draw(t.id, e.value)}</span>${!e.ok && e.value === t.alvin.value ? `<i>可能是${t.why}</i>` : ''}` : ''}`, '', e) : e.type === 'hint' ? row('h', '求助', e.text, '', e) : e.type === 'revise' ? row('r', '修改', `${show(t, e.from)} 改成 <strong>${show(t, e.value)}</strong>`, e.why, e) : '').join('')}</ol>`;
   }
   const brief1 = (t, q) => { const f = q.log.find(e => e.type === 'first'), n = builds(q).length; if (!f) return '还没开始'; return [t.pick ? (f.agree ? '先觉得都能铺满' : `先选${f.value}`) : `先写 ${show(t, f.value)}`, n > 1 ? `改了 ${n - 1} 次` : same(t, f.value) ? '一次做对' : '', q.hints ? '看了提示' : '没有求助', q.stage === 'done' ? '' : '还没修好'].filter(Boolean).map((x, i, l) => `<span class="nb">${x}${i < l.length - 1 ? '，' : ''}</span>`).join(''); };
   const brief = id => { const p = peek(id); return !p || !p.items.some(q => q.log.length) ? '' : BY[id].items.map((t, i) => p.items[i].log.length ? `${t.title}：${brief1(t, p.items[i])}` : `${t.title}：还没开始`).join('<br>'); };
   const review = id => `<p class="cut">${BY[id].topic}</p>` + BY[id].items.map((t, i) => { const q = (peek(id) || blank(BY[id])).items[i]; return `<h3>${i + 1} ${t.title}</h3><p class="ask">${K().nb(t.ask)}</p>${story(t, q, true)}<details><summary>参考算法</summary><p>${t.solution}</p></details>`; }).join('');
-  return { places: ALL, warm: id => load(BY[id]), open, hide, progress, brief, review, peek, get on() { return on; }, get at() { return at; }, name: id => BY[id] ? BY[id].name : '' };
+  function look(id, task, when, type) { // 教师端点回来：背景和图纸回到那一刻，不改孩子的存档
+    const p = BY[id], all = p && peek(id), i = p ? p.items.findIndex(t => t.id === task) : -1; if (!all || i < 0) return false; const t = p.items[i], q = all.items[i], k = q.log.findIndex(e => e.at === when && e.type === (type === 'reason' ? 'revise' : type)), e = q.log[k]; if (!e) return false;
+    at = id; no = i; on = true; run++; Scene.stop(); document.body.classList.add('inlite'); root.className = 'on now'; fit(); paint(id); G().layout(); const last = e.type === 'build' ? e : builds({ log: q.log.slice(0, k) }).at(-1), done = p.items.filter((_, j) => all.items[j].log.some((x, n) => x.type === 'build' && x.ok && (j === i ? n <= k : x.at < when))).length;
+    scene(done / p.items.length, true); board(t, last ? last.value : null, { hint: q.log.slice(0, k + 1).some(x => x.type === 'hint'), live: e.type === 'build' }, last ? `<i>${last.ok ? '修好了' : t.pick ? '照这样铺的' : '照这个数做的'}</i>${t.did(last.value)}` : `<i>施工图</i>${t.title}`);
+    tell(e.type === 'hint' ? e.text : last ? (last.ok ? t.learn : last.scene) : t.alvin.say, last && last.ok ? 'happy' : 'puzzle');
+    $('.side').innerHTML = `<header class="ch"><span class="no">${i + 1}</span><div><h2>${t.title}</h2><small>${p.name}</small></div></header><div class="cb"><p class="ask">${K().nb(t.ask)}</p>${story(t, q, true)}<details><summary>参考算法</summary><p>${t.solution}</p></details></div>`; return true;
+  }
+  return { look, places: ALL, warm: id => load(BY[id]), open, hide, progress, brief, review, peek, get on() { return on; }, get at() { return at; }, name: id => BY[id] ? BY[id].name : '' };
 })();
 window.Lite = Lite;

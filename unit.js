@@ -35,7 +35,7 @@ function unitTeacher(){
   <div class="teacher-steps" role="group" aria-label="教学步骤">${teacherSteps.map((item,i)=>
    `<button id="step${i}" aria-pressed="${teacherStep===i}" onclick="showTeacherStep(${i})"><span>0${i+1}</span>${item}</button>`).join('')}</div>
   <div class="step-body">
-   ${teacherStep===0?lessonPublisher(c):`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
+   ${teacherStep===1?classTabs():''}${teacherStep===0?lessonPublisher(c):teacherStep===1&&classView==='town'&&townHome()?'<div id="townProcess">'+townPanel()+'</div>':`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
     ${teacherStep===1?visibleClass(s):verifyPanel(active)}`}
   </div>
  </section>`
@@ -123,7 +123,7 @@ function publishDay(id,batch=null){
  dailyDrafts.delete(id)
  previewId=id
  roamReset();log('教师发布 · '+numLabel(id)+' '+c.name)
- if(page==='教师'){teacherStep=1;unitTeacher();msg(batch?'全班任务已发布，请从学生入口打开各自任务。':'任务已发布，学生可在小镇找到艾文。')}
+ if(page==='教师'){teacherStep=1;classView='lesson';unitTeacher();msg(batch?'全班任务已发布，请从学生入口打开各自任务。':'任务已发布，学生可在小镇找到艾文。')}
  else go('学生')
 }
 // Keep access to already submitted work saved by the previous version.

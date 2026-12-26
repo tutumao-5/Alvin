@@ -133,3 +133,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-weight:900;line-height:1.25}li
 .lite *{filter:none!important}
 .screen .ruler{display:none;pointer-events:none}.gridon .screen .ruler{display:block}.gridon .screen .grid path{stroke:#fff;stroke-opacity:.72;stroke-width:calc(var(--u)*.42)}.screen .ruler .one{fill:none;stroke:#ffb515;stroke-width:calc(var(--u)*.9)}
 #bar nav .rule{display:flex;align-items:center;gap:7px;padding:0 16px 0 13px}#bar nav .rule svg{width:22px;height:22px}
+
+/* 教师端点回来时，标出是哪一条 */
+.line li.here{background:#ffe7ad;border-radius:14px;box-shadow:0 0 0 6px #ffe7ad,0 0 0 9px #ffb515;margin:8px 8px 16px 4px;padding-bottom:6px}.line li.here::before{background:#ffb515}
+.paper a.row{text-decoration:none;color:inherit;display:block}

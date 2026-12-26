@@ -21,7 +21,7 @@
   const passed = id => s.spots[id].log.some(e => e.type === 'transfer' && e.ok);
   const locked = id => BY[id].requires.filter(r => !fixed(r));
   const fixedCount = () => TASKS.filter(t => fixed(t.id)).length;
-  let teacher = false, back = null, busy = false, view = null; // view: 当前打开的地方
+  let teacher = false, back = null, busy = false, view = null, past = false; // view: 当前打开的地方；past: 从教师端点回来看某一刻
 
   // ---------- 声音 ----------
   let ac; const tone = (f, d = .12, type = 'sine', v = .12, at = 0, to) => { if (!s.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); } catch { /* 没有声音也能玩 */ } };
@@ -55,10 +55,10 @@
       <button class="medals" data-a="orders" aria-label="施工单，已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${icon(t)}">` : NO[t.no - 1]}</i>`).join('')}</button>
       <nav>${window.Town ? Town.buttons(teacher) : ''}${teacher || (window.Town && Town.on) || (window.Workshop && Workshop.on) || (window.Lite && Lite.on) ? '' : `<button data-a="ruler" class="rule ${s.ruler.on ? 'on' : ''}" aria-pressed="${s.ruler.on}"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>方格尺</button>`}
       <button data-a="sound" aria-label="${s.sound ? '关掉声音' : '打开声音'}" class="ib ${s.sound ? '' : 'off'}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>
-      <button data-a="teacher" class="${teacher ? 'on' : ''}">${teacher ? `回到${back ? Lite.name(back) : '花园'}` : '老师'}</button>
+      <button data-a="teacher" class="${teacher ? 'on' : ''}">${past || (teacher && TownLink.served) ? '回教师端' : teacher ? `回到${back ? Lite.name(back) : '花园'}` : TownLink.served ? '教师端' : '老师'}</button>
       <button data-a="more" aria-label="更多" class="ib"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></nav>`;
   }
-  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || (busy && b.dataset.a !== 'ruler')) return; snd.tap(); ({ ruler() { s.ruler.on = !s.ruler.on; if (s.ruler.on) s.ruler.uses.push({ at: Date.now(), spot: view }); save(); ruler(); bar(); }, orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Lite && Lite.on) { const id = Lite.at; Lite.hide(); Town.leave(); back = id; setTeacher(true); lite(id); } else if (teacher && back) { const id = back; back = null; setTeacher(false); Town.go(id); } else if (window.Workshop && Workshop.on) { Workshop.hide(); Town.leave(); setTeacher(true); } else if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { if (teacher) return; Town.show(); } })[b.dataset.a](); });
+  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || (busy && b.dataset.a !== 'ruler')) return; snd.tap(); ({ ruler() { s.ruler.on = !s.ruler.on; if (s.ruler.on) s.ruler.uses.push({ at: Date.now(), spot: view }); save(); ruler(); bar(); }, orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (past || TownLink.served) return TownLink.back(); if (window.Lite && Lite.on) { const id = Lite.at; Lite.hide(); Town.leave(); back = id; setTeacher(true); lite(id); } else if (teacher && back) { const id = back; back = null; setTeacher(false); Town.go(id); } else if (window.Workshop && Workshop.on) { Workshop.hide(); Town.leave(); setTeacher(true); } else if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { if (teacher) return; Town.show(); } })[b.dataset.a](); });
   function ruler() { // 方格尺开着，花园地面和图纸上都有一米见方的格子
     const on = s.ruler.on && !teacher; Scene.setRuler(on); document.body.classList.toggle('gridon', on); if (on && view && ['new', 'try'].includes(s.spots[view].stage) && !s.spots[view].log.some(e => e.what === RULED)) rec(view, 'tool', { what: RULED });
   }
@@ -92,9 +92,9 @@
   const show = (k, on) => { document.body.classList.toggle(k, on); layout(); };
 
   // ---------- 场景与记录同步 ----------
-  function sync(id, snap) {
-    const q = s.spots[id], b = builds(id), l = b[b.length - 1], going = Scene.st[id].done; if (going) going(); // 正在回放就先收住，别让后面的步骤一直等
-    Scene.set(id, { n: l ? l.value : null, ok: !!(l && l.ok), style: 0, dur: 0, t0: -1e9, fin: -1e9, done: null, deco: q.deco });
+  function sync(id, till) { // till：只看到第几条记录为止
+    const q = s.spots[id], b = till == null ? builds(id) : q.log.slice(0, till).filter(e => e.type === 'build'), placed = till == null || q.log.slice(0, till).some(e => e.type === 'place' || e.preset), l = b[b.length - 1], going = Scene.st[id].done; if (going) going(); // 正在回放就先收住，别让后面的步骤一直等
+    Scene.set(id, { n: l ? l.value : null, ok: !!(l && l.ok), style: 0, dur: 0, t0: -1e9, fin: -1e9, done: null, deco: placed ? q.deco : null });
   }
   const SIGN = { x: 1.7, y: 9.1, style: 0, name: T.title };
   function syncAll() { TASKS.forEach(t => sync(t.id)); const n = fixedCount(); Scene.setRenew(n === 7 ? 1 : n * .125, true); Scene.setNight(fixed('sea') ? 1 : 0); Scene.setSign(fixed('sea') ? SIGN : null); }
@@ -240,10 +240,10 @@
   function orders() { const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>施工单</h2>${sheets(TASKS)}</div>`; m.className = 'on'; m.querySelector('[data-x]').onclick = () => { snd.tap(); m.className = ''; }; }
 
   // ---------- 过程 ----------
-  const clock = t => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const clock = t => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Shanghai' });
   function timeline(id, tea) {
     const t = BY[id], u = t.steps[0].unit, L = s.spots[id].log.filter(e => !e.preset); if (!L.length) return '<p class="none">这里还没有记录。</p>'; let h = 0;
-    const row = (c, k, b, x = '', at) => `<li class="${c}"><b>${k}</b><div>${b}${x ? `<q>${esc(x)}</q>` : ''}</div>${tea ? `<time>${clock(at)}</time>` : ''}</li>`;
+    const row = (c, k, b, x = '', at) => `<li class="${c}" data-t="${at}"><b>${k}</b><div>${b}${x ? `<q>${esc(x)}</q>` : ''}</div>${tea ? `<time>${clock(at)}</time>` : ''}</li>`;
     return `<ol class="line">${L.map((e, i) => e.type === 'first' ? row('a', '最初的判断', `${e.agree ? '同意艾文，' : '没有照艾文说的，'}写了 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'build' ? row(e.ok ? 'ok' : 'bad', '施工', `${t.repair.verb} ${e.value} ${u}。${e.scene}${tea ? ` <button class="lnk" data-play="${i}">看当时的样子</button>` : ''}${tea && !e.ok && mistake(t, e.value) ? `<i>可能是${mistake(t, e.value).why}</i>` : ''}`, '', e.at) : e.type === 'hint' ? row('h', `求助 ${e.n}`, e.text, '', e.at) : e.type === 'tool' ? row('h', '动手', e.cut ? `${cutText({ ...e.cut, ok: true })}${Plan.mini(t, e.cut.line)}` : e.what, '', e.at) : e.type === 'revise' ? row('r', '修改', `${e.from} 改成 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'teach' ? row('r', '讲给艾文听', '', e.why, e.at) : e.type === 'transfer' ? row(e.ok ? 'ok' : 'bad', '小题', `第 ${e.nth} 次写 <strong>${e.value} ${t.transfer.unit}</strong>，${e.ok ? '做对了' : '不对'}`, e.why, e.at) : '').join('')}</ol>`;
   }
   const brief = id => { const f = first(id); if (!f) return fixed(id) ? '已经修好，没有过程记录' : '还没开始'; const L = s.spots[id].log, b = builds(id), a = BY[id].steps[0], hn = L.filter(e => e.type === 'hint').length, tr = L.filter(e => e.type === 'transfer'); return [`先写 ${f.value} ${a.unit}`, b.length > 1 ? `改了 ${b.length - 1} 次` : f.value === a.answer ? '一次做对' : '', hn ? `看了 ${hn} 条提示` : '没有求助', tr.length ? (tr[0].ok ? '小题独立做对' : tr.some(e => e.ok) ? `小题第 ${tr.findIndex(e => e.ok) + 1} 次做对` : '小题还没做对') : '小题还没做'].filter(Boolean).map((x, i, l) => `<span class="nb">${x}${i < l.length - 1 ? '，' : ''}</span>`).join(''); };
@@ -259,13 +259,27 @@
   function review(id) {
     if (view && view !== id) sync(view); const t = BY[id]; view = id; Scene.frameTo(id); Scene.setHighlight(id); $('#pins').classList.add('hide');
     $('#card').innerHTML = `<header class="ch"><span class="no">${t.no}</span><div><h2>${t.title}</h2><small>${t.topic}</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb"><p class="ask">${nb(t.ask)}</p><p class="brief">${brief(id)}</p>${fixed(id) ? `<p class="stamp">${stamp(id)}</p>` : ''}${timeline(id, true)}<details><summary>参考算法</summary><p>${t.solution}</p><p>小题：${t.transfer.ask} ${t.transfer.answer} ${t.transfer.unit}</p></details></div>`;
-    $('#card [data-x]').onclick = () => { snd.tap(); sync(id); $('#pins').classList.remove('hide'); Scene.frameTo(null); overview(); };
+    $('#card [data-x]').onclick = () => { snd.tap(); say(''); syncAll(); $('#pins').classList.remove('hide'); Scene.frameTo(null); overview(); };
     $('#card').querySelectorAll('[data-play]').forEach(b => b.onclick = async () => { if (busy) return; busy = true; const e = s.spots[id].log[+b.dataset.play]; Scene.setHighlight(null); await Scene.build(id, e.value, e.ok); busy = false; });
+  }
+
+  // ---------- 教师端点回来，看当时的样子 ----------
+  function look({ place, task, at, type }) {
+    past = true; const t0 = place === 'garden' ? BY[task] : null, mark = root => { const kind = { first: 'a', build: ['ok', 'bad'], hint: 'h', tool: 'h', revise: 'r', reason: 'r', quiz: ['ok', 'bad'] }[type] || [], li = [...root.querySelectorAll('.line li')].find(e => e.dataset.t === String(at) && [kind].flat().some(c => e.classList.contains(c))); if (li) { li.classList.add('here'); li.scrollIntoView({ block: 'center' }); } };
+    if (place === 'puzzle' && window.Workshop) { teacher = true; Workshop.look(task); mark($('#shop .side')); bar(); return true; }
+    if (!t0) { if (!window.Lite) return false; teacher = true; if (!Lite.look(place, task, at, type)) { teacher = false; return false; } mark($('#lite .side')); bar(); return true; }
+    const L = s.spots[task].log, log = { quiz: 'transfer', reason: 'revise' }[type] || type, i = L.findIndex(e => e.at === at && (e.type === log || (type === 'reason' && e.type === 'teach'))), e = L[i]; if (!e) return false;
+    setTeacher(true); const then = x => s.spots[x].log.filter(r => r.preset || r.at < at).length, was = x => s.spots[x].log.slice(0, then(x)).some(r => r.type === 'place' || r.preset); // 整座花园退回到那一刻
+    TASKS.forEach(x => sync(x.id, x.id === task ? i : then(x.id))); const n = TASKS.filter(x => was(x.id)).length; Scene.setRenew(n === 7 ? 1 : n * .125, true); Scene.setNight(was('sea') ? 1 : 0); Scene.setSign(was('sea') ? SIGN : null);
+    review(task); mark($('#card')); Scene.setHighlight(e.type === 'first' ? task : null); Scene.place(task); const last = L.slice(0, i).filter(r => r.type === 'build').at(-1);
+    if (e.type === 'build') { busy = true; say('艾文施工中，看好啦！'); wait(700).then(() => Scene.build(task, e.value, e.ok)).then(() => { busy = false; say(e.scene, e.ok ? 'happy' : 'puzzle'); }); }
+    else say(e.type === 'first' ? t0.alvin.say : e.type === 'hint' ? e.text : ['teach', 'transfer'].includes(e.type) ? t0.learn : last ? last.scene : t0.alvin.say, ['teach', 'transfer'].includes(e.type) ? 'happy' : 'puzzle');
+    return true;
   }
 
   // ---------- 更多 ----------
   function menu() {
-    const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>更多</h2><button class="row" data-again>再听一次开场</button><button class="row warn" data-reset>从头开始</button></div>`; m.className = 'on'; const off = () => { m.className = ''; };
+    const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>更多</h2>${TownLink.served ? '<a class="row" href="/#lessons">和艾文上每日一课</a>' : ''}<button class="row" data-again>再听一次开场</button><button class="row warn" data-reset>从头开始</button></div>`; m.className = 'on'; const off = () => { m.className = ''; };
     m.querySelector('[data-x]').onclick = off; m.querySelector('[data-again]').onclick = () => { off(); intro(); };
     m.querySelector('[data-reset]').onclick = () => { m.innerHTML = `<div class="paper"><h2>真的从头开始吗？</h2><p>${DEMO ? '后面四处会回到没修的样子，写过的想法也会清掉。花园和工坊保持修好。' : '修好的地方和写过的想法都会清掉，找不回来。'}</p><div class="pick2"><button data-no>不清</button><button class="warn" data-yes>清掉，从头开始</button></div></div>`; m.querySelector('[data-no]').onclick = off; m.querySelector('[data-yes]').onclick = reset; };
   }
@@ -281,7 +295,7 @@
   AlvinRecords.check();
   (async () => {
     await Promise.all([Scene.load('alvin'), Scene.setTheme('farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
-    bar(); pins(); syncAll(); ruler(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60);
+    bar(); pins(); syncAll(); ruler(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60); if (TownLink.look && look(TownLink.look)) return; past = false;
     if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
   })();
 })();
