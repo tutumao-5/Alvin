@@ -53,7 +53,7 @@ const Workshop = (() => {
   function check(i, quiet) {
     const K = SETS[i], q = item(i), hit = goals(K).map(g => ({ ...g, d: Math.hypot(g.x - q.x, g.y - q.y) })).filter(g => g.r === q.r).sort((a, b) => a.d - b.d)[0];
     if (hit && hit.d < .85) return glide(i, hit, 220, () => { q.edge = hit.edge; q.stage = 'say'; rec(i, 'join', { edge: hit.edge, tries: q.tries, turns: q.turns }); draw(i); G().snd.good(); sparkle(); side(i); tell(`拼成${K.made}啦！`, 'happy'); });
-    if (quiet) return; q.tries++; G().save(); const a = mid(put(K, q.x, q.y, q.r)), b = mid(K.base); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 5.2) { G().snd.oops(); tell(K.turn && q.r !== 180 ? '边对不上，转一转再试试。' : '还差一点，把两条边贴在一起。', 'puzzle'); }
+    if (quiet) return; q.tries++; const near = p => Math.hypot(mid(p)[0] - mid(K.base)[0], mid(p)[1] - mid(K.base)[1]) < 5.2; if (near(put(K, q.x, q.y, q.r))) rec(i, 'tool', { what: K.turn && q.r !== 180 ? `第 ${q.tries} 次试，边对不上，没拼上` : `第 ${q.tries} 次试，差一点，没拼上` }); else G().save(); const a = mid(put(K, q.x, q.y, q.r)), b = mid(K.base); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 5.2) { G().snd.oops(); tell(K.turn && q.r !== 180 ? '边对不上，转一转再试试。' : '还差一点，把两条边贴在一起。', 'puzzle'); }
   }
   function hands(i) {
     const svg = $('#mat svg'), q = item(i), K = SETS[i], at = e => { const m = $('#mat svg').getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [p.x, p.y]; }, rot = $('[data-rot]'), mv = $('.mv');

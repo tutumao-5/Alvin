@@ -25,7 +25,7 @@ function town(done){
     return `<polygon fill="${tileColor(i)}" stroke="#fff7e4" stroke-width="1" points="${xy(x,y)} ${xy(x+1,y)} ${xy(x+1,y+1)} ${xy(x,y+1)}"/>`
   }):''
   return `<div class="isle ${s.still?'still':''}">
-  <img src="assets/motion-bg.png" class="map" alt="艾文小镇，中央主屋与前院广场，外围六个探索区域">
+  <img src="assets/motion-bg.png" class="map" alt="Elvin小镇，中央主屋与前院广场，外围六个探索区域">
   <svg class="overlay" viewBox="0 0 1600 1240">${mosaic}${motionParts()}</svg>
   ${locs.map(([label,x,y,col,act])=>`<button class="spot" style="top:${y}%;left:${x}%;--dot:${col}" onclick="${unitCard()?.place===label?`go(\x27学生\x27,\x27work\x27)`:act}">${label}</button>`).join('')}
   <button class="pet cat" aria-label="摸摸小猫" onclick="pet(this,'猫')"></button>

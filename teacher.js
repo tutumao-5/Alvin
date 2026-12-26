@@ -113,7 +113,7 @@ function exportSummary(){
  if(!f.first&&!f.proof&&!f.help)return msg('还没有本课学习记录。')
  const learner=learnerId()
  downloadData({type:'alvin-summary-v1',day:s.day,learner,trial:!!rehearsal,summary:factSummary(f)},
-  'Alvin-'+numLabel(s.day)+'-'+learner.slice(0,8)+'.json')
+  'Elvin-'+numLabel(s.day)+'-'+learner.slice(0,8)+'.json')
 }
 function importRow(data,day,trial){
  if(!data||data.day!==day||!!data.trial!==trial||!validLearner(data.learner))return

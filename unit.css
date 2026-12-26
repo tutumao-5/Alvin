@@ -192,3 +192,46 @@ nav.town-list button[aria-pressed=true]{background:#0b7c68;color:#fff}.town-list
 .town-glance{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.town-glance>span{font-size:14px;font-weight:700;color:#345d55}
 .town-glance button{display:flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;background:#fff;border:1px solid #d6e6de;border-radius:11px;color:#234b45}.town-glance button:hover{border-color:#0e8b72;translate:none}
 .town-glance b{font-size:14px}.town-glance em{font-style:normal;margin:0}
+
+/* 知识点达标、孩子的想法、接下来怎么教 */
+.class-views{flex-wrap:wrap}
+.point-chip{display:inline-block;font-size:14px;font-weight:700;border-radius:9px;padding:4px 11px;background:#edf1ef;color:#566964;white-space:nowrap}
+.point-chip.p3{background:#0b7c68;color:#fff}.point-chip.p1{background:#d9ebfb;color:#245179}.point-chip.p2{background:#ffe3b3;color:#7a420f}
+.points header,.town-report header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.points header h2,.town-report header h2{margin:0;font-size:25px}.points header p{margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.point-rule{margin:12px 0 18px;padding:0 4px;font-size:15px;line-height:1.75}.point-rule summary{cursor:pointer;color:#296c60;font-weight:650}.point-rule p{margin:6px 0 0}
+.point{border:1px solid #dfebe5;border-radius:16px;margin:0 0 10px;padding:0 20px;background:#fff}
+.point[open]{padding-bottom:18px;border-color:#a9cfc1}
+.point>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto 92px;gap:14px;align-items:center;padding:15px 0;cursor:pointer;list-style:none}
+.point>summary::-webkit-details-marker{display:none}.point>summary b{font-size:18px;color:#183f3b}.point>summary b::before{content:"›";display:inline-block;width:18px;color:#0b7c68;transition:rotate .15s}.point[open]>summary b::before{rotate:90deg;translate:-3px 0}
+.point>summary small{font-size:14px;color:#587169}.point>summary .level{font-style:normal;margin:0}.point>summary .point-chip{text-align:center}
+.point-checks{list-style:none;margin:0 0 12px;padding:14px 18px;background:#f3faf7;border-radius:14px;display:grid;gap:7px}
+.point-checks li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.6}.point-checks b::before{content:"✓";display:inline-block;width:22px;color:#0b7c68}.point-checks .no b::before{content:"–";color:#b4571f}.point-checks .no b{color:#8b4e19}.point-checks span{color:#4d6963}
+.point-none{margin:0 0 8px;color:#587169}
+.point-task{border-top:1px solid #e3eee8;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.point-task>div b{font-size:16px;margin-right:12px}.point-task>div small{font-size:14px;color:#587169}
+.point-task .point-five,.point-task blockquote{grid-column:1/-1}.point-five{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0}.point-five span{display:flex;align-items:center;gap:6px;font-size:14px}.point-five .level{font-style:normal;margin:0;padding:2px 7px}
+.point-task blockquote{margin:3px 0 0;padding:8px 13px;border-radius:10px;background:#fff6dd;color:#3d3517;font-size:15px;border:0}.point-task blockquote i{font-style:normal;font-size:13px;color:#7d6a33;margin-right:9px}
+.ai-tag{color:#6a4a10;background:#fff1d3;border-radius:8px;padding:5px 11px;display:inline-block;font-size:14px;font-weight:650}
+.town-ai button.off{background:#eef3f0;color:#3f5b54}.town-ai small.miss{color:#a8432c;font-weight:650}
+.town-mind{margin:0 0 16px;padding:18px 20px 6px;border:1px solid #cfe5dc;border-radius:16px;background:#fbfefd}
+.town-mind header{all:unset;display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}.town-mind h3{margin:0;font-size:18px;color:#183f3b}
+.mind{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #e3eee8}.mind>b{color:#187465;font-size:15px;line-height:1.75}.mind p{margin:0 0 6px;line-height:1.75}
+.mind-from{display:flex;gap:10px;align-items:baseline;margin:0 0 5px;padding:7px 12px;border-radius:10px;background:#fff6dd;color:#3d3517;text-decoration:none;font-size:15px;line-height:1.6}
+.mind-from b{font-size:13px;color:#7d6a33;white-space:nowrap}.mind-from span{flex:1;overflow-wrap:anywhere}.mind-from em{font-style:normal;font-size:13px;font-weight:700;color:#0b7763;white-space:nowrap}.mind-from:hover{outline:1.5px solid #e3a72e}
+.town-ai{margin-top:10px}
+.town-report .part{border-top:1px solid #e3eee8;padding:16px 0 10px}.town-report h3{margin:0 0 8px;font-size:18px;color:#187465}.town-report .part p{margin:0 0 8px;line-height:1.85;font-size:16px}
+.town-report .ai-tag span{font-weight:500;margin-left:6px}
+.need{margin:0 0 12px}.need>p>b{margin-right:12px;color:#183f3b}.need-from{margin:0 0 6px!important}.need-from small{font-size:13px;color:#587169}
+.town-report ol{margin:0 0 8px;padding-left:26px;line-height:1.95}
+.practice{background:#f3faf7;border-radius:14px;padding:13px 18px;margin:0 0 10px}.practice p{margin:0 0 5px!important}.practice small{margin-left:12px;font-size:14px;color:#4d6963}.practice .key{color:#4d6963;font-size:15px!important}
+.report-points table{width:100%;border-collapse:collapse;margin-top:8px}.report-points th,.report-points td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid #edf3f0;font-size:15px;font-weight:500;vertical-align:top}.report-points th{font-weight:700}
+@media(max-width:860px){.point>summary{grid-template-columns:minmax(0,1fr) auto}.point-checks li,.mind{grid-template-columns:1fr;gap:2px}}
+@media print{
+ @page{size:A4;margin:13mm 15mm}
+ body:has(.town-report){background:#fff!important}
+ body:has(.town-report) :is(body>header,.course-bar,.teacher-steps,.class-views,.town-ai,.mind-from em,#toast,button){display:none!important}
+ body:has(.town-report) :is(main,.lesson-sheet,.step-body){all:unset;display:block}
+ .town-report{color:#111}.town-report header h2{font-size:21px}.town-report h3{font-size:15px;margin-bottom:4px}.town-report .part p,.town-report ol{font-size:13px;line-height:1.6;margin-bottom:4px}.town-report ol{color:#111}.need-from{display:block}.mind-from{padding:3px 10px;font-size:13px;margin:0}.practice{padding:7px 14px;margin-bottom:6px}.practice .key,.practice small,.report-points :is(th,td){font-size:13px!important}.report-points :is(th,td){padding:4px 8px 4px 0}.point-chip,.ai-tag{font-size:12px;padding:2px 8px}.town-report .part{break-inside:auto;padding:9px 0 4px}.need,.practice,.report-points tr{break-inside:avoid}.town-report h3{break-after:avoid}
+ .town-report *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

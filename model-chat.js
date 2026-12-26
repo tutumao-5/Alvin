@@ -37,8 +37,8 @@ function buildConversation(r,entries){
   history:entries.filter(e=>['kid','alvin','expert'].includes(e.role)&&(e.text||e.action)).slice(-10)
    .map(e=>({role:e.role,text:e.text.slice(0,650),action:e.role==='kid'?(e.action||'').slice(0,80):''}))}
 }
-async function modelCall(request,controller){
- const timer=setTimeout(()=>controller.abort(),21000)
+async function modelCall(request,controller,wait=21000){
+ const timer=setTimeout(()=>controller.abort(),wait)
  try{
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Alvin':'1'},body:JSON.stringify(request),signal:controller.signal})
   const data=await response.json()

@@ -51,7 +51,7 @@
   // ---------- 顶栏与标记 ----------
   function bar() {
     const n = fixedCount();
-    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? '艾文小镇' : window.Lite && Lite.on ? Lite.name(Lite.at) : window.Workshop && Workshop.on ? '拼图工坊' : teacher ? '老师查看' : esc(T.title)}</b></div>
+    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? 'Elvin小镇' : window.Lite && Lite.on ? Lite.name(Lite.at) : window.Workshop && Workshop.on ? '拼图工坊' : teacher ? '老师查看' : esc(T.title)}</b></div>
       <button class="medals" data-a="orders" aria-label="施工单，已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${icon(t)}">` : NO[t.no - 1]}</i>`).join('')}</button>
       <nav>${window.Town ? Town.buttons(teacher) : ''}${teacher || (window.Town && Town.on) || (window.Workshop && Workshop.on) || (window.Lite && Lite.on) ? '' : `<button data-a="ruler" class="rule ${s.ruler.on ? 'on' : ''}" aria-pressed="${s.ruler.on}"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>方格尺</button>`}
       <button data-a="sound" aria-label="${s.sound ? '关掉声音' : '打开声音'}" class="ib ${s.sound ? '' : 'off'}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -253,7 +253,7 @@
     $('#card').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { snd.tap(); review(b.dataset.v); });
     $('#card').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { snd.tap(); lite(b.dataset.l); });
     const ws = $('#card [data-w]'); if (ws) ws.onclick = () => { snd.tap(); $('#card').innerHTML = `<header class="ch"><span class="no">拼</span><div><h2>拼图工坊</h2><small>剪一剪，拼一拼</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb">${Workshop.review()}</div>`; $('#card [data-x]').onclick = () => { snd.tap(); overview(); }; };
-    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })), 方格尺: s.ruler.uses, ...(s.puzzle ? { 拼图工坊: s.puzzle.items } : {}), 统一记录: AlvinRecords.all() }, null, 2)], { type: 'application/json' })); a.download = '艾文小镇记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    $('#card [data-dl]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ 场所: T.title, 年级: T.grade, 记录: TASKS.map(t => ({ 任务: t.title, 答案: t.steps[0].answer, 过程: s.spots[t.id].log })), 方格尺: s.ruler.uses, ...(s.puzzle ? { 拼图工坊: s.puzzle.items } : {}), 统一记录: AlvinRecords.all() }, null, 2)], { type: 'application/json' })); a.download = 'Elvin小镇记录.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   }
   function lite(id) { $('#card').innerHTML = `<header class="ch"><span class="no">${Lite.name(id)[0]}</span><div><h2>${Lite.name(id)}</h2><small>看当时怎么想的</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb">${Lite.review(id)}</div>`; $('#card [data-x]').onclick = () => { snd.tap(); overview(); }; }
   function review(id) {
@@ -295,7 +295,11 @@
   AlvinRecords.check();
   (async () => {
     await Promise.all([Scene.load('alvin'), Scene.setTheme('farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
-    bar(); pins(); syncAll(); ruler(); layout(); Scene.start(); $('#boot').className = 'off'; setTimeout(Scene.warm, 60); if (TownLink.look && look(TownLink.look)) return; past = false;
-    if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
+    bar(); pins(); syncAll(); ruler(); layout(); const go = () => {
+      Scene.start(); if (TownLink.look && look(TownLink.look)) return; past = false;
+      if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
+    };
+    const cover = window.Cover && Cover.want(); if (cover) { await Scene.load('cover'); Cover.show(go); } else go();
+    $('#boot').className = 'off'; setTimeout(Scene.warm, cover ? 1500 : 60);
   })();
 })();

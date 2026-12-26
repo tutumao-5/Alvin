@@ -10,10 +10,10 @@ if [[ -z "$NODE" ]]; then echo "没有找到 Node.js，请先安装 22 或更高
 ready() { curl -s -m 2 "$URL/api/status" | grep -q '"app":"Alvin"'; }
 open_page() { open -a "Google Chrome" "$URL$PAGE" 2>/dev/null || open "$URL$PAGE"; }
 if ready; then
-  if [[ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$URL/town")" != 200 ]]; then echo "17643 端口上是另一个版本的艾文服务，请先关掉它再试。"; read -k1 "?按任意键关闭"; exit 1; fi
+  if [[ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' "$URL/town")" != 200 ]]; then echo "17643 端口上是另一个版本的小镇服务，请先关掉它再试。"; read -k1 "?按任意键关闭"; exit 1; fi
   echo "小镇已经在运行，直接打开。"; open_page; exit 0
 fi
-echo "艾文小镇启动中，演示时请不要关掉这个窗口。关掉窗口就停止服务。"
+echo "Elvin小镇启动中，演示时请不要关掉这个窗口。关掉窗口就停止服务。"
 ( for i in {1..40}; do sleep .25; ready && open_page && break; done ) &
 # 密钥只从这台 Mac 的钥匙串读，只交给本机服务，不显示也不存文件。读不到就按未连接运行
 KEY="$(security find-generic-password -a alvin -s alvin-deepseek -w 2>/dev/null)"

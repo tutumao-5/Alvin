@@ -251,7 +251,7 @@ function flushPupil(){
  return group.sending
 }
 function studentGate(text,action=''){
- $('header').innerHTML='<b>Alvin 艾文小镇</b>'
+ $('header').innerHTML='<b>Elvin小镇</b>'
  main.className='desk teaching-desk'
  main.innerHTML='<section class="join-room"><h2>'+esc(text)+'</h2>'+action+'</section>'
 }

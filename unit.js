@@ -35,7 +35,7 @@ function unitTeacher(){
   <div class="teacher-steps" role="group" aria-label="教学步骤">${teacherSteps.map((item,i)=>
    `<button id="step${i}" aria-pressed="${teacherStep===i}" onclick="showTeacherStep(${i})"><span>0${i+1}</span>${item}</button>`).join('')}</div>
   <div class="step-body">
-   ${teacherStep===1?classTabs():''}${teacherStep===0?lessonPublisher(c):teacherStep===1&&classView==='town'&&townHome()?'<div id="townProcess">'+townPanel()+'</div>':`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
+   ${teacherStep===1?classTabs():''}${teacherStep===0?lessonPublisher(c):teacherStep===1&&townViews[classView]&&townHome()?'<div id="townProcess">'+townViews[classView]()+'</div>':`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
     ${teacherStep===1?visibleClass(s):verifyPanel(active)}`}
   </div>
  </section>`

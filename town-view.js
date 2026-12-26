@@ -31,13 +31,13 @@ function townTrail(d,key){
 function townSteps(d,key){
  const steps=[]
  for(const e of townTrail(d,key).list){
-  if(e.type==='first'||e.type==='quiz')steps.push({type:e.type,value:e.value,words:e.words,unit:e.unit})
+  if(e.type==='first'||e.type==='quiz')steps.push({type:e.type,value:e.value,words:e.words,unit:e.unit,at:e.at})
   if(e.type==='hint')steps.push({type:'hint'})
   if(e.type==='revise')steps.push({type:'revise',value:e.value,words:'',unit:e.unit,at:e.at})
   if(e.type==='reason'){
    const prior=steps.at(-1)
    if(prior?.type==='revise'&&prior.at===e.at)prior.words=e.words
-   else steps.push({type:'reason',value:null,words:e.words,unit:''})
+   else steps.push({type:'reason',value:null,words:e.words,unit:'',at:e.at})
   }
  }
  return steps
@@ -161,6 +161,7 @@ function townPanel(){
  return `<div class="town-board"><nav class="town-list" aria-label="小镇任务">${nav}</nav>
  <article class="town-task"><header><div><small>${esc(t.placeName)}</small><h2>${t.no}　${esc(t.taskName)}</h2></div><span class="status-label ${t.done?'done':''}">${t.done?'已修好':'还在修'}</span></header>
  <p class="town-ask">${esc(t.question)}</p>
+ ${townMind(d,t)}
  ${townGlance(d,t,x)}
  <details class="town-key"><summary>参考答案</summary><p>${esc(t.solution)}</p></details>
  <ol class="town-line">${x.list.map(e=>townLine(t,e)).join('')}</ol>
@@ -171,16 +172,23 @@ function renderTown(){
  const box=$('#townProcess')
  if(!box)return
  const open=[...box.querySelectorAll('.rubric details')].map(e=>e.open),list=box.querySelector('.town-list')?.scrollTop,key=box.dataset.key
- box.innerHTML=townPanel();box.dataset.key=townPick
+ const kept=[...box.querySelectorAll('details[data-k][open]')].map(e=>e.dataset.k)
+ box.innerHTML=townViews[classView]();box.dataset.key=townPick
+ for(const k of kept){const e=box.querySelector('details[data-k="'+k+'"]');if(e)e.open=true}
  if(key===townPick)box.querySelectorAll('.rubric details').forEach((e,i)=>{e.open=!!open[i]})
  if(list)box.querySelector('.town-list').scrollTop=list
 }
 function classTabs(){
  if(!townHome())return ''
- return `<div class="class-views" role="group" aria-label="选择看哪里的过程">${[['town','小镇修复过程'],['lesson',s.day?'第 '+numLabel(s.day)+' 课讲解':'广场讲解']].map(([id,name])=>
+ return `<div class="class-views" role="group" aria-label="选择看哪里的过程">${[['town','小镇修复过程'],['skill','知识点达标'],['report','接下来怎么教'],['lesson',s.day?'第 '+numLabel(s.day)+' 课讲解':'广场讲解']].map(([id,name])=>
   `<button aria-pressed="${classView===id}" onclick="showClassView('${id}')">${name}</button>`).join('')}</div>`
 }
-function showClassView(id){classView=id;if(id==='town')townFollow=!townPick;unitTeacher()}
+function showClassView(id){
+ classView=id
+ if(id==='town')townFollow=!townPick
+ if(teacherOnly)history.replaceState(null,'',location.pathname+location.search+'#'+(townViews[id]?id:'town'))
+ unitTeacher()
+}
 // 小镇有记录、每日一课还没有时，先看小镇
 function townArrive(){
  if(!townHome()||!townData()?.records.length||teacherStep)return
@@ -190,8 +198,9 @@ function openTown(hash){
  if(!townHome())return false
  const key=hash.split('=')[1]||''
  townPick=/^[a-z]+\.[a-z]+$/.test(key)?key:'';townFollow=!townPick
- classView='town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
- history.replaceState(null,'',location.pathname+location.search+(teacherOnly?'#town':'')) // 刷新后还在教师端
+ const view=hash.slice(1).split('=')[0]
+ classView=townViews[view]?view:'town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
+ history.replaceState(null,'',location.pathname+location.search+(teacherOnly?'#'+classView:'')) // 刷新后还在教师端
  draw()
  const now=$('.town-list [aria-pressed=true]'),list=$('.town-list')
  if(now)list.scrollTop=now.offsetTop-list.offsetTop-list.clientHeight/2
@@ -201,4 +210,4 @@ window.addEventListener('storage',e=>{if(e.key===townBoardKey||e.key===null)rend
 window.addEventListener('pageshow',e=>{if(e.persisted)renderTown()})
 // 从小镇过程去连接 DeepSeek，连好后回到原处
 const deskBefore=()=>{try{return sessionStorage.getItem('alvin-desk')}catch{return ''}}
-window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('alvin-desk',page==='教师'&&teacherStep===1&&classView==='town'?'town':'')}catch{}})
+window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('alvin-desk',page==='教师'&&teacherStep===1&&townViews[classView]?classView:'')}catch{}})

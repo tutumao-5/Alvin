@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alvin 艾文 · 数学小镇</title><script data-entry>if(location.protocol!=='file:'&&location.pathname==='/'&&!location.hash)location.replace('/town')</script><style>*{box-sizing:border-box} :root{--green:#057664;--ink:#183d3c;--light:#e9f5ef;--shade:0 7px 24px #225f7520;--header:76px}
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elvin小镇</title><script data-entry>if(location.protocol!=='file:'&&location.pathname==='/'&&!location.hash)location.replace('/town#cover')</script><style>*{box-sizing:border-box} :root{--green:#057664;--ink:#183d3c;--light:#e9f5ef;--shade:0 7px 24px #225f7520;--header:76px}
 body{margin:0;background:#f3f8f6;color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
 button,input,textarea,select,.btn{font:inherit;color:inherit}
 button,.btn{background:#eef5f3;border:0;border-radius:14px;cursor:pointer;font-weight:650;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:11px 17px;transition:background .16s,box-shadow .16s,translate .16s;line-height:1.5}
@@ -336,6 +336,49 @@ nav.town-list button[aria-pressed=true]{background:#0b7c68;color:#fff}.town-list
 .town-glance button{display:flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;background:#fff;border:1px solid #d6e6de;border-radius:11px;color:#234b45}.town-glance button:hover{border-color:#0e8b72;translate:none}
 .town-glance b{font-size:14px}.town-glance em{font-style:normal;margin:0}
 
+/* 知识点达标、孩子的想法、接下来怎么教 */
+.class-views{flex-wrap:wrap}
+.point-chip{display:inline-block;font-size:14px;font-weight:700;border-radius:9px;padding:4px 11px;background:#edf1ef;color:#566964;white-space:nowrap}
+.point-chip.p3{background:#0b7c68;color:#fff}.point-chip.p1{background:#d9ebfb;color:#245179}.point-chip.p2{background:#ffe3b3;color:#7a420f}
+.points header,.town-report header{all:unset;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.points header h2,.town-report header h2{margin:0;font-size:25px}.points header p{margin:0;display:flex;gap:8px;flex-wrap:wrap}
+.point-rule{margin:12px 0 18px;padding:0 4px;font-size:15px;line-height:1.75}.point-rule summary{cursor:pointer;color:#296c60;font-weight:650}.point-rule p{margin:6px 0 0}
+.point{border:1px solid #dfebe5;border-radius:16px;margin:0 0 10px;padding:0 20px;background:#fff}
+.point[open]{padding-bottom:18px;border-color:#a9cfc1}
+.point>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto 92px;gap:14px;align-items:center;padding:15px 0;cursor:pointer;list-style:none}
+.point>summary::-webkit-details-marker{display:none}.point>summary b{font-size:18px;color:#183f3b}.point>summary b::before{content:"›";display:inline-block;width:18px;color:#0b7c68;transition:rotate .15s}.point[open]>summary b::before{rotate:90deg;translate:-3px 0}
+.point>summary small{font-size:14px;color:#587169}.point>summary .level{font-style:normal;margin:0}.point>summary .point-chip{text-align:center}
+.point-checks{list-style:none;margin:0 0 12px;padding:14px 18px;background:#f3faf7;border-radius:14px;display:grid;gap:7px}
+.point-checks li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.6}.point-checks b::before{content:"✓";display:inline-block;width:22px;color:#0b7c68}.point-checks .no b::before{content:"–";color:#b4571f}.point-checks .no b{color:#8b4e19}.point-checks span{color:#4d6963}
+.point-none{margin:0 0 8px;color:#587169}
+.point-task{border-top:1px solid #e3eee8;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.point-task>div b{font-size:16px;margin-right:12px}.point-task>div small{font-size:14px;color:#587169}
+.point-task .point-five,.point-task blockquote{grid-column:1/-1}.point-five{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0}.point-five span{display:flex;align-items:center;gap:6px;font-size:14px}.point-five .level{font-style:normal;margin:0;padding:2px 7px}
+.point-task blockquote{margin:3px 0 0;padding:8px 13px;border-radius:10px;background:#fff6dd;color:#3d3517;font-size:15px;border:0}.point-task blockquote i{font-style:normal;font-size:13px;color:#7d6a33;margin-right:9px}
+.ai-tag{color:#6a4a10;background:#fff1d3;border-radius:8px;padding:5px 11px;display:inline-block;font-size:14px;font-weight:650}
+.town-ai button.off{background:#eef3f0;color:#3f5b54}.town-ai small.miss{color:#a8432c;font-weight:650}
+.town-mind{margin:0 0 16px;padding:18px 20px 6px;border:1px solid #cfe5dc;border-radius:16px;background:#fbfefd}
+.town-mind header{all:unset;display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}.town-mind h3{margin:0;font-size:18px;color:#183f3b}
+.mind{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #e3eee8}.mind>b{color:#187465;font-size:15px;line-height:1.75}.mind p{margin:0 0 6px;line-height:1.75}
+.mind-from{display:flex;gap:10px;align-items:baseline;margin:0 0 5px;padding:7px 12px;border-radius:10px;background:#fff6dd;color:#3d3517;text-decoration:none;font-size:15px;line-height:1.6}
+.mind-from b{font-size:13px;color:#7d6a33;white-space:nowrap}.mind-from span{flex:1;overflow-wrap:anywhere}.mind-from em{font-style:normal;font-size:13px;font-weight:700;color:#0b7763;white-space:nowrap}.mind-from:hover{outline:1.5px solid #e3a72e}
+.town-ai{margin-top:10px}
+.town-report .part{border-top:1px solid #e3eee8;padding:16px 0 10px}.town-report h3{margin:0 0 8px;font-size:18px;color:#187465}.town-report .part p{margin:0 0 8px;line-height:1.85;font-size:16px}
+.town-report .ai-tag span{font-weight:500;margin-left:6px}
+.need{margin:0 0 12px}.need>p>b{margin-right:12px;color:#183f3b}.need-from{margin:0 0 6px!important}.need-from small{font-size:13px;color:#587169}
+.town-report ol{margin:0 0 8px;padding-left:26px;line-height:1.95}
+.practice{background:#f3faf7;border-radius:14px;padding:13px 18px;margin:0 0 10px}.practice p{margin:0 0 5px!important}.practice small{margin-left:12px;font-size:14px;color:#4d6963}.practice .key{color:#4d6963;font-size:15px!important}
+.report-points table{width:100%;border-collapse:collapse;margin-top:8px}.report-points th,.report-points td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid #edf3f0;font-size:15px;font-weight:500;vertical-align:top}.report-points th{font-weight:700}
+@media(max-width:860px){.point>summary{grid-template-columns:minmax(0,1fr) auto}.point-checks li,.mind{grid-template-columns:1fr;gap:2px}}
+@media print{
+ @page{size:A4;margin:13mm 15mm}
+ body:has(.town-report){background:#fff!important}
+ body:has(.town-report) :is(body>header,.course-bar,.teacher-steps,.class-views,.town-ai,.mind-from em,#toast,button){display:none!important}
+ body:has(.town-report) :is(main,.lesson-sheet,.step-body){all:unset;display:block}
+ .town-report{color:#111}.town-report header h2{font-size:21px}.town-report h3{font-size:15px;margin-bottom:4px}.town-report .part p,.town-report ol{font-size:13px;line-height:1.6;margin-bottom:4px}.town-report ol{color:#111}.need-from{display:block}.mind-from{padding:3px 10px;font-size:13px;margin:0}.practice{padding:7px 14px;margin-bottom:6px}.practice .key,.practice small,.report-points :is(th,td){font-size:13px!important}.report-points :is(th,td){padding:4px 8px 4px 0}.point-chip,.ai-tag{font-size:12px;padding:2px 8px}.town-report .part{break-inside:auto;padding:9px 0 4px}.need,.practice,.report-points tr{break-inside:avoid}.town-report h3{break-after:avoid}
+ .town-report *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
 /* Teaching desk. One task stays in view while the conversation grows. */
 #toast{pointer-events:none}
 @media(max-width:850px){
@@ -558,7 +601,7 @@ function town(done){
     return `<polygon fill="${tileColor(i)}" stroke="#fff7e4" stroke-width="1" points="${xy(x,y)} ${xy(x+1,y)} ${xy(x+1,y+1)} ${xy(x,y+1)}"/>`
   }):''
   return `<div class="isle ${s.still?'still':''}">
-  <img src="${images['motion-bg']}" class="map" alt="艾文小镇，中央主屋与前院广场，外围六个探索区域">
+  <img src="${images['motion-bg']}" class="map" alt="Elvin小镇，中央主屋与前院广场，外围六个探索区域">
   <svg class="overlay" viewBox="0 0 1600 1240">${mosaic}${motionParts()}</svg>
   ${locs.map(([label,x,y,col,act])=>`<button class="spot" style="top:${y}%;left:${x}%;--dot:${col}" onclick="${unitCard()?.place===label?`go(\x27学生\x27,\x27work\x27)`:act}">${label}</button>`).join('')}
   <button class="pet cat" aria-label="摸摸小猫" onclick="pet(this,'猫')"></button>
@@ -825,7 +868,7 @@ function unitTeacher(){
   <div class="teacher-steps" role="group" aria-label="教学步骤">${teacherSteps.map((item,i)=>
    `<button id="step${i}" aria-pressed="${teacherStep===i}" onclick="showTeacherStep(${i})"><span>0${i+1}</span>${item}</button>`).join('')}</div>
   <div class="step-body">
-   ${teacherStep===1?classTabs():''}${teacherStep===0?lessonPublisher(c):teacherStep===1&&classView==='town'&&townHome()?'<div id="townProcess">'+townPanel()+'</div>':`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
+   ${teacherStep===1?classTabs():''}${teacherStep===0?lessonPublisher(c):teacherStep===1&&townViews[classView]&&townHome()?'<div id="townProcess">'+townViews[classView]()+'</div>':`<div class="lesson-heading"><h2>${title}</h2><button class="quiet" onclick="publishedTask()">查看原题</button></div>
     ${teacherStep===1?visibleClass(s):verifyPanel(active)}`}
   </div>
  </section>`
@@ -1906,8 +1949,8 @@ function buildConversation(r,entries){
   history:entries.filter(e=>['kid','alvin','expert'].includes(e.role)&&(e.text||e.action)).slice(-10)
    .map(e=>({role:e.role,text:e.text.slice(0,650),action:e.role==='kid'?(e.action||'').slice(0,80):''}))}
 }
-async function modelCall(request,controller){
- const timer=setTimeout(()=>controller.abort(),21000)
+async function modelCall(request,controller,wait=21000){
+ const timer=setTimeout(()=>controller.abort(),wait)
  try{
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Alvin':'1'},body:JSON.stringify(request),signal:controller.signal})
   const data=await response.json()
@@ -2537,7 +2580,7 @@ function exportSummary(){
  if(!f.first&&!f.proof&&!f.help)return msg('还没有本课学习记录。')
  const learner=learnerId()
  downloadData({type:'alvin-summary-v1',day:s.day,learner,trial:!!rehearsal,summary:factSummary(f)},
-  'Alvin-'+numLabel(s.day)+'-'+learner.slice(0,8)+'.json')
+  'Elvin-'+numLabel(s.day)+'-'+learner.slice(0,8)+'.json')
 }
 function importRow(data,day,trial){
  if(!data||data.day!==day||!!data.trial!==trial||!validLearner(data.learner))return
@@ -2941,6 +2984,18 @@ function dimensionList(r,assessment){
  item.quotes.map(q=>'<blockquote>第 '+q.turn+' 次　'+esc(q.text)+'</blockquote>').join('')+'<p><b>可以追问</b>　'+esc(item.ask)+'</p></details>').join('')+'</div>'
 }
 
+// 18 道题归到 7 个知识点。网页和本机服务共用这一份。
+const townPoints=[
+ {id:'round',name:'长方形的周长',tasks:['garden.fence']},
+ {id:'unit',name:'面积与单位换算',tasks:['garden.path','farm.wheat']},
+ {id:'para',name:'平行四边形的面积',tasks:['garden.lawn','puzzle.lawn','bay.shade']},
+ {id:'tri',name:'三角形的面积',tasks:['garden.flowerbed','puzzle.flowerbed','bay.sail']},
+ {id:'trap',name:'梯形的面积',tasks:['garden.pond','puzzle.pond','farm.orchard','sky.deck']},
+ {id:'mix',name:'组合图形的面积',tasks:['garden.pavilion','garden.sea','sky.rocket']},
+ {id:'tile',name:'密铺',tasks:['tiling.shapes','tiling.floor']}
+]
+if(typeof module!=='undefined'&&module.exports)module.exports={townPoints}
+
 // 完成情况里的“小镇修复过程”。小镇页面把记录抄在同一浏览器里，这里只读。对错只按题库里的答案判断。
 const townBoardKey='alvin-town-records',townReviewKey='alvin-town-reviews'
 let classView='lesson',townPick='',townFollow=true,townAsking=''
@@ -2974,13 +3029,13 @@ function townTrail(d,key){
 function townSteps(d,key){
  const steps=[]
  for(const e of townTrail(d,key).list){
-  if(e.type==='first'||e.type==='quiz')steps.push({type:e.type,value:e.value,words:e.words,unit:e.unit})
+  if(e.type==='first'||e.type==='quiz')steps.push({type:e.type,value:e.value,words:e.words,unit:e.unit,at:e.at})
   if(e.type==='hint')steps.push({type:'hint'})
   if(e.type==='revise')steps.push({type:'revise',value:e.value,words:'',unit:e.unit,at:e.at})
   if(e.type==='reason'){
    const prior=steps.at(-1)
    if(prior?.type==='revise'&&prior.at===e.at)prior.words=e.words
-   else steps.push({type:'reason',value:null,words:e.words,unit:''})
+   else steps.push({type:'reason',value:null,words:e.words,unit:'',at:e.at})
   }
  }
  return steps
@@ -3104,6 +3159,7 @@ function townPanel(){
  return `<div class="town-board"><nav class="town-list" aria-label="小镇任务">${nav}</nav>
  <article class="town-task"><header><div><small>${esc(t.placeName)}</small><h2>${t.no}　${esc(t.taskName)}</h2></div><span class="status-label ${t.done?'done':''}">${t.done?'已修好':'还在修'}</span></header>
  <p class="town-ask">${esc(t.question)}</p>
+ ${townMind(d,t)}
  ${townGlance(d,t,x)}
  <details class="town-key"><summary>参考答案</summary><p>${esc(t.solution)}</p></details>
  <ol class="town-line">${x.list.map(e=>townLine(t,e)).join('')}</ol>
@@ -3114,16 +3170,23 @@ function renderTown(){
  const box=$('#townProcess')
  if(!box)return
  const open=[...box.querySelectorAll('.rubric details')].map(e=>e.open),list=box.querySelector('.town-list')?.scrollTop,key=box.dataset.key
- box.innerHTML=townPanel();box.dataset.key=townPick
+ const kept=[...box.querySelectorAll('details[data-k][open]')].map(e=>e.dataset.k)
+ box.innerHTML=townViews[classView]();box.dataset.key=townPick
+ for(const k of kept){const e=box.querySelector('details[data-k="'+k+'"]');if(e)e.open=true}
  if(key===townPick)box.querySelectorAll('.rubric details').forEach((e,i)=>{e.open=!!open[i]})
  if(list)box.querySelector('.town-list').scrollTop=list
 }
 function classTabs(){
  if(!townHome())return ''
- return `<div class="class-views" role="group" aria-label="选择看哪里的过程">${[['town','小镇修复过程'],['lesson',s.day?'第 '+numLabel(s.day)+' 课讲解':'广场讲解']].map(([id,name])=>
+ return `<div class="class-views" role="group" aria-label="选择看哪里的过程">${[['town','小镇修复过程'],['skill','知识点达标'],['report','接下来怎么教'],['lesson',s.day?'第 '+numLabel(s.day)+' 课讲解':'广场讲解']].map(([id,name])=>
   `<button aria-pressed="${classView===id}" onclick="showClassView('${id}')">${name}</button>`).join('')}</div>`
 }
-function showClassView(id){classView=id;if(id==='town')townFollow=!townPick;unitTeacher()}
+function showClassView(id){
+ classView=id
+ if(id==='town')townFollow=!townPick
+ if(teacherOnly)history.replaceState(null,'',location.pathname+location.search+'#'+(townViews[id]?id:'town'))
+ unitTeacher()
+}
 // 小镇有记录、每日一课还没有时，先看小镇
 function townArrive(){
  if(!townHome()||!townData()?.records.length||teacherStep)return
@@ -3133,8 +3196,9 @@ function openTown(hash){
  if(!townHome())return false
  const key=hash.split('=')[1]||''
  townPick=/^[a-z]+\.[a-z]+$/.test(key)?key:'';townFollow=!townPick
- classView='town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
- history.replaceState(null,'',location.pathname+location.search+(teacherOnly?'#town':'')) // 刷新后还在教师端
+ const view=hash.slice(1).split('=')[0]
+ classView=townViews[view]?view:'town';page='教师';screen='home';teacherStep=1;previewId=s.day||1
+ history.replaceState(null,'',location.pathname+location.search+(teacherOnly?'#'+classView:'')) // 刷新后还在教师端
  draw()
  const now=$('.town-list [aria-pressed=true]'),list=$('.town-list')
  if(now)list.scrollTop=now.offsetTop-list.offsetTop-list.clientHeight/2
@@ -3144,7 +3208,135 @@ window.addEventListener('storage',e=>{if(e.key===townBoardKey||e.key===null)rend
 window.addEventListener('pageshow',e=>{if(e.persisted)renderTown()})
 // 从小镇过程去连接 DeepSeek，连好后回到原处
 const deskBefore=()=>{try{return sessionStorage.getItem('alvin-desk')}catch{return ''}}
-window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('alvin-desk',page==='教师'&&teacherStep===1&&classView==='town'?'town':'')}catch{}})
+window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('alvin-desk',page==='教师'&&teacherStep===1&&townViews[classView]?classView:'')}catch{}})
+
+// 知识点达标、孩子想法的分析、接下来怎么教。达标只由本机按记录算，AI 改不了；AI 的内容老师点了才生成。
+const townMindKey='alvin-town-minds',townReportKey='alvin-town-report'
+let townBusy='',townMiss=new Set()
+const townStore=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
+const townName=t=>t.place==='garden'?t.taskName:t.placeName+' · '+t.taskName
+const townAt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Shanghai'})
+
+// ---------- 达标 ----------
+const pointState=['还没有记录','快达标','还没达标','已达标']
+function pointTask(d,key){
+ const t=d.tasks.find(t=>townKey(t)===key)
+ if(!t)return null
+ const x=townTrail(d,key),five=townSteps(d,key).length?townObserve(t,x):null,quiz=x.quiz.at(-1)
+ const tried=t.answer==null?x.list.some(e=>e.type==='build'):!!x.last
+ const right=t.answer==null?x.list.some(e=>e.type==='build'&&e.ok):!!x.last?.ok
+ return {key,t,x,five,quiz,tried,right,clear:right&&five?.[0].level===3}
+}
+function pointOf(d,p){
+ const all=p.tasks.map(k=>pointTask(d,k)).filter(Boolean),done=all.filter(a=>a.tried)
+ const spots=done.flatMap(a=>[{name:townName(a.t),ok:a.right},...(a.quiz?[{name:a.t.taskName+'的小题',ok:a.quiz.ok}]:[])])
+ const wrong=spots.filter(q=>!q.ok),right=spots.filter(q=>q.ok),clear=done.filter(a=>a.clear)
+ const level=!done.length?0:wrong.length?2:clear.length&&right.length>1?3:1
+ const checks=!done.length?[]:[
+  {ok:!wrong.length,text:'做过的最后都做对',note:wrong.length?'还没做对：'+wrong.map(q=>q.name).join('、'):right.map(q=>q.name).join('、')},
+  {ok:clear.length>0,text:'至少一道题讲清了理由',note:clear.length?clear.map(a=>townName(a.t)).join('、'):'写的话里还看不出为什么这样算'},
+  {ok:right.length>1,text:'至少两处做对（题或小题）',note:'做对 '+right.length+' 处'}]
+ return {...p,all,done,level,checks}
+}
+const pointsNow=d=>townPoints.map(p=>pointOf(d,p))
+const pointChip=p=>`<span class="point-chip p${p.level}">${pointState[p.level]}</span>`
+const pointRule=`<details class="point-rule" data-k="rule"><summary>达标怎么算</summary>
+ <p><b>已达标</b>　三条都满足：做过的最后都做对；至少一道题讲清了理由；至少两处做对，题和小题都算。</p>
+ <p><b>快达标</b>　做对了，理由还没讲清，或者只做对一处。</p>
+ <p><b>还没达标</b>　还有题或小题没做对。</p>
+ <p><b>还没有记录</b>　这个知识点的题还没做过，不作判断。</p>
+ <p>先写错后来改对、看过提示，都不扣分。对错按题库答案，理由用“五维学习观察”里知识理解这一项的证据等级，都由这台电脑按记录算，不经过 AI。</p></details>`
+function pointQuotes(a){
+ const said=townSteps(a.t&&townData(),a.key).filter(e=>e.type!=='hint'&&e.words)
+ return said.slice(-2).map(e=>`<blockquote><i>${townKind[e.type]}</i>${e.value==null?'':townValue(e)+'　'}“${esc(e.words)}”</blockquote>`).join('')
+}
+function skillPanel(){
+ const d=townData()
+ if(!d||!d.records.length)return townPanel()
+ const list=pointsNow(d),n=k=>list.filter(p=>p.level===k).length
+ return `<div class="points"><header><h2>知识点达标</h2><p>${[[3,'已达标'],[1,'快达标'],[2,'还没达标'],[0,'还没有记录']].map(([k,w])=>`<span class="point-chip p${k}">${w} ${n(k)}</span>`).join('')}</p></header>
+ ${pointRule}
+ ${list.map(p=>`<details class="point" data-k="${p.id}"><summary><b>${p.name}</b><small>${p.done.length?'做过 '+p.done.length+' / '+p.all.length+' 题':'共 '+p.all.length+' 题'}</small><em class="level l${p.level}">${evidenceLevels[p.level]}</em>${pointChip(p)}</summary>
+ ${p.checks.length?`<ul class="point-checks">${p.checks.map(c=>`<li class="${c.ok?'ok':'no'}"><b>${c.text}</b><span>${esc(c.note)}</span></li>`).join('')}</ul>`:'<p class="point-none">这几道题孩子还没做，做过以后再看。</p>'}
+ ${p.all.map(a=>`<div class="point-task"><div><b>${esc(townName(a.t))}</b><small>${a.x.list.length?esc(townBrief(a.t,a.x)):a.t.done?'已修好，没有过程记录':'还没做'}</small></div>${a.x.list.length?`<button class="quiet" onclick="seeTown('${a.key}')">看过程 ›</button>`:''}
+  ${a.five?`<p class="point-five">${a.five.map((r,i)=>`<span><b>${dimensions[i]}</b><em class="level l${r.level}">${evidenceLevels[r.level]}</em></span>`).join('')}</p>${pointQuotes(a)}`:''}</div>`).join('')}</details>`).join('')}</div>`
+}
+function seeTown(key){pickTown(key);showClassView('town');scrollTo({top:0})}
+
+// ---------- 孩子是怎么想的 ----------
+const mindParts=[['think','当时怎么想'],['slip','错在哪一步'],['mend','怎么改过来的']]
+// 发给模型的步骤：不带姓名和时间。返回的序号对应 own 里的第几条
+function townSend(d,key,cap=60){
+ let own=0
+ const all=townSteps(d,key).map(e=>e.type==='hint'?e:{...e,n:++own})
+ const kept=all.length<=cap?all:[...all.slice(0,2),...all.slice(-(cap-2))]
+ return {steps:kept.map(e=>e.type==='hint'?{type:'hint'}:{type:e.type,value:e.value,words:e.words}),own:kept.filter(e=>e.type!=='hint')}
+}
+const townTurn=e=>`<a class="mind-from" href="${townLook(e.look)}"><b>${townKind[e.type]}</b><span>${[e.value==null?'':townValue(e),e.words?'“'+esc(e.words)+'”':''].filter(Boolean).join('　')||'没有写文字'}</span><em>看当时 ›</em></a>`
+const townFind=(d,r)=>{const e=townSteps(d,r.key).filter(e=>e.type!=='hint')[r.n-1],[place,task]=r.key.split('.');return e&&{...e,look:{place,task,at:e.at,type:e.type}}}
+function townMind(d,t){
+ const key=townKey(t),saved=townStore(townMindKey)[key],fresh=saved?.mark===townMark(d,key),busy=townBusy===key
+ if(!townSteps(d,key).some(e=>e.type!=='hint'))return ''
+ return `<section class="town-mind"><header><h3>孩子是怎么想的</h3>${fresh?'<small class="ai-tag">AI 建议，请老师核对</small>':''}</header>
+ ${fresh?mindParts.map(([id,name])=>{const p=saved.parts[id];return `<div class="mind"><b>${name}</b><div><p>${esc(p.text)}</p>${p.turns.map(n=>townFind(d,{key,n})).filter(Boolean).map(townTurn).join('')}</div></div>`}).join(''):''}
+ ${townAsk('askMind()',busy?'AI 正在分析…':fresh?'再分析一次':saved?'有新记录，再请 AI 分析':'请 AI 分析孩子的想法',busy,townMiss.has(key)&&!fresh,'根据下面的记录说明，每条都附上孩子的原话或那一步。')}</section>`
+}
+// 所有新按钮都走这里：没连 AI 时说明怎样打开，失败时可以再试
+function townAsk(call,label,busy,failed,hint){
+ if(!teacherService)return ''
+ if(!liveModel.enabled)return `<div class="town-ai"><button class="off" onclick="modelPanel()">连接 AI 后可用</button><small>没有 AI 时，记录、达标和本机观察照常能看。</small></div>`
+ return `<div class="town-ai"><button ${townBusy||townAsking?'disabled':''} onclick="${call}">${failed&&!busy?'再试一次':label}</button><small ${failed&&!busy?'class="miss" role="status"':''}>${failed&&!busy?'这次没有收到 AI 的内容。记录和达标不受影响，可以再试。':hint}</small></div>`
+}
+async function askMind(){
+ const d=townData(),key=townPick
+ if(!d||!key||townBusy||!liveModel.enabled)return
+ const [place,task]=key.split('.'),mark=townMark(d,key),{steps,own}=townSend(d,key,30)
+ townBusy=key;townMiss.delete(key);renderTown()
+ const out=await modelCall({role:'townmind',place,task,steps},new AbortController(),45000)
+ townBusy=''
+ if(out.kind==='mind'&&mindParts.every(([id])=>out.parts?.[id])){
+  const parts=Object.fromEntries(mindParts.map(([id])=>[id,{text:out.parts[id].text,turns:out.parts[id].turns.map(n=>own[n-1]?.n).filter(Boolean)}]))
+  try{localStorage.setItem(townMindKey,JSON.stringify({...townStore(townMindKey),[key]:{mark,parts,created:out.created}}))}catch{townMiss.add(key)}
+ }else townMiss.add(key)
+ renderTown()
+}
+
+// ---------- 接下来怎么教 ----------
+const reportMark=d=>d.records.length+'-'+(d.records.at(-1)?.at||0)
+function reportPanel(){
+ const d=townData()
+ if(!d||!d.records.length)return townPanel()
+ const saved=townStore(townReportKey),r=saved.report,old=r&&saved.mark!==reportMark(d),busy=townBusy==='report',list=pointsNow(d)
+ const task=k=>d.tasks.find(t=>townKey(t)===k)
+ return `<div class="town-report"><header><h2>接下来怎么教</h2>${r?`<button class="quiet" onclick="print()">打印或存成 PDF</button>`:''}</header>
+ ${townAsk('askReport()',busy?'AI 正在写…':r?'重新写一份':'请 AI 写一份',busy,townMiss.has('report'),r?old?'写完以后孩子又有新记录，可以重新写一份。':'孩子有新记录以后，可以重新写一份。':'根据知识点达标和孩子的过程记录来写。点了才会发送题目和孩子写的话，不带姓名。')}
+ ${r?`<p class="ai-tag">AI 建议，请老师核对　<span>${townAt(saved.created)}</span></p>
+ <div class="part"><h3>孩子现在的情况</h3><p>${esc(r.now)}</p></div>
+ <div class="part"><h3>最需要补的</h3>${r.needs.length?r.needs.map(n=>`<div class="need"><p><b>${esc(townPoints.find(p=>p.id===n.point).name)}</b>${esc(n.why)}</p>${n.refs.map(q=>{const e=townFind(d,q);return e?`<p class="need-from"><small>${esc(townName(task(q.key)))}</small>${townTurn(e)}</p>`:''}).join('')}</div>`).join(''):'<p>做过的知识点都已达标，先不用补。</p>'}</div>
+ <div class="part"><h3>下节课怎么教</h3><p><b>活动</b>　${esc(r.activity)}</p><p><b>可以这样问</b></p><ol>${r.questions.map(q=>'<li>'+esc(q)+'</li>').join('')}</ol></div>
+ <div class="part"><h3>可用的练习</h3>${r.practice.map(q=>{const t=task(q.key);return t?`<div class="practice"><p><b>${esc(townName(t))}</b><small>${esc(q.why)}</small></p><p>${esc(t.question)}</p><p class="key">参考答案　${esc(t.solution)}</p></div>`:''}).join('')}</div>
+ <div class="part"><h3>下次看什么</h3><p>${esc(r.watch)}</p></div>`:''}
+ <div class="part report-points"><h3>知识点达标</h3><small>本机按记录算</small><table><tbody>${list.map(p=>`<tr><th>${p.name}</th><td>${pointChip(p)}</td><td>${p.done.length?'做过 '+p.done.length+' / '+p.all.length+' 题':'还没做过'}</td><td>${esc(p.checks.filter(c=>!c.ok).map(c=>c.note)[0]||(p.level===3?'三条都满足':''))}</td></tr>`).join('')}</tbody></table></div></div>`
+}
+async function askReport(){
+ const d=townData()
+ if(!d||townBusy||!liveModel.enabled)return
+ const mark=reportMark(d),sent=new Map(),tasks=[]
+ for(const t of d.tasks){
+  const key=townKey(t),s=townSend(d,key,10)
+  if(!s.own.length)continue
+  sent.set(key,s.own);tasks.push({place:t.place,task:t.task,steps:s.steps.map(e=>e.words?{...e,words:e.words.slice(0,120)}:e)})
+ }
+ townBusy='report';townMiss.delete('report');renderTown()
+ const out=await modelCall({role:'townreport',levels:Object.fromEntries(pointsNow(d).map(p=>[p.id,p.level])),tasks},new AbortController(),75000)
+ townBusy=''
+ if(out.kind==='report'){
+  const {now,activity,questions,practice,watch}=out,needs=out.needs.map(n=>({...n,refs:n.refs.map(q=>({key:q.key,n:sent.get(q.key)?.[q.n-1]?.n})).filter(q=>q.n)}))
+  try{localStorage.setItem(townReportKey,JSON.stringify({mark,created:out.created,report:{now,needs,activity,questions,practice,watch}}))}catch{townMiss.add('report')}
+ }else townMiss.add('report')
+ renderTown()
+}
+const townViews={town:townPanel,skill:skillPanel,report:reportPanel}
 
 // Classroom sync only runs on the local class service. A downloaded file and a
 // rehearsal never read class credentials, subscribe or submit.
@@ -3399,7 +3591,7 @@ function flushPupil(){
  return group.sending
 }
 function studentGate(text,action=''){
- $('header').innerHTML='<b>Alvin 艾文小镇</b>'
+ $('header').innerHTML='<b>Elvin小镇</b>'
  main.className='desk teaching-desk'
  main.innerHTML='<section class="join-room"><h2>'+esc(text)+'</h2>'+action+'</section>'
 }
@@ -3509,7 +3701,7 @@ const inviteKey=key+'-invitation-1'
 // 有本机服务或线上服务时，小镇就是学生端，这个页面只当教师端用
 const teacherOnly=!connectedStudent&&!rehearsal&&!!document.querySelector('meta[name="alvin-teacher"]')
 if(rehearsal){
- document.title='临时试教 · 艾文小镇'
+ document.title='临时试教 · Elvin小镇'
  $('header').insertAdjacentHTML('beforebegin','<aside class="rehearsal">临时试教 · 不计入学习记录，刷新后清空</aside>')
 }else{
  try{s=JSON.parse(localStorage.getItem(key))||s}catch{localOK=false}
@@ -3539,6 +3731,7 @@ function msg(t){$('#toast').innerText=t;clearTimeout(timer);timer=setTimeout(()=
 function log(t){s.logs.push(new Date().toTimeString().slice(0,5)+'　'+t);save()}
 function pop(title,body,keepMic=false){endVoice('',keepMic);dlg.innerHTML='<button class="close" onclick="dlg.close()">×</button><h2>'+title+'</h2>'+body;dlg.showModal()}
 function enterDesk(){
+ try{sessionStorage.setItem('alvin-in','1')}catch{} // 从教师端去小镇，不再过封面
  previewId=s.day||1
  teacherStep=s.assignedAt||s.complete||s.dialogue?.turn||s.clues?.length||s.proof?.length?1:0
  townArrive()
@@ -3556,21 +3749,21 @@ function draw(){
 if(screen==='invite'){invitation();return}
 document.body.classList.remove('welcoming')
 save()
-$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="${images.alvin}" alt=""></span> Alvin <span>艾文</span></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}${townHome()?`<a href="${esc(townHome())}">小镇</a>`:''}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
+$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="${images.alvin}" alt=""></span> <b class="brandName">Elvin</b></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}${townHome()?`<a href="${esc(townHome())}">小镇</a>`:''}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
 main.className=page==='学生'&&screen==='home'?'home':'desk'
-if(connectedStudent)$('header').innerHTML='<div class="logo" onclick="go(\'学生\')">Alvin</div><button class="seat-status" onclick="pupilStatus()"><b>'+esc(group.name)+'</b> <span id="syncStatus">'+esc(group.status)+'</span></button><div class="tools"><button onclick="diary()" aria-label="成长日记">'+icon('book')+'</button></div>'
+if(connectedStudent)$('header').innerHTML='<div class="logo" onclick="go(\'学生\')">Elvin</div><button class="seat-status" onclick="pupilStatus()"><b>'+esc(group.name)+'</b> <span id="syncStatus">'+esc(group.status)+'</span></button><div class="tools"><button onclick="diary()" aria-label="成长日记">'+icon('book')+'</button></div>'
 if(page==='教师')unitTeacher();else if(screen==='home')home();else work()
 }
 function options(){pop('演示设置',`<button class="listbtn" onclick="modelPanel()">对话设置 <span>${liveModel.enabled?'DeepSeek 已连接':'连接 DeepSeek'} ›</span></button>
 ${canRecord||BrowserMic?`<button class="listbtn" onclick="voiceSettings()">听写方式 <span>${talkVoice.engine==='windows'?'本机听写':talkVoice.engine==='browser'?'浏览器听写':'未选择'} ›</span></button>`:''}
 <p>本机学习记录可随时导出。录音和图片仅用于回看。</p>${teacherOnly?'':'<button class="listbtn" onclick="openInvitation()">重看艾文的邀请信 <span>›</span></button>'}<button onclick="download()">导出记录</button> <label class="btn">导入记录<input hidden type="file" accept=".json" onchange="restore(this)"></label><hr><button onclick="resetDemo()">重置演示</button>`)}
-function download(){downloadData({...s,learner:learnerId(),trial:!!rehearsal},'Alvin.json')}
+function download(){downloadData({...s,learner:learnerId(),trial:!!rehearsal},'Elvin.json')}
 async function restore(el){try{let v=JSON.parse(await el.files[0].text());if(!!v.trial!==!!rehearsal)return msg('试教与正式记录分开，请选择对应的文件。');if(!sets[v.id]||!Number.isInteger(v.id)||!Number.isInteger(v.draft)||!sets[v.draft]||!Number.isInteger(v.stage)||v.stage<0||v.stage>4||!Number.isInteger(v.color)||!palette[v.color]||!['logs','tiles','proof','practice','history'].every(k=>Array.isArray(v[k]))||!v.wrong||!valid(v)||[v.cut,v.rotation,v.lesson].some(x=>x!=null&&!Number.isInteger(x)))throw Error();if(confirm('替换本机记录？')){s=v;previewId=0;teacherStep=0;go('学生')}}catch{msg('无法读取记录')}}
 const phases=['找出对应的高','剪拼图形','计算面积','密铺广场','广场已建成']
 function home(){
 let done=s.stage===4
 main.innerHTML=town(done)+`
-<div class="name"><div class="sun">${icon('sun')}</div><div><b>艾文小镇</b><small>五年级数学 · 多边形的面积</small></div></div>
+<div class="name"><div class="sun">${icon('sun')}</div><div><b>Elvin小镇</b><small>五年级数学 · 多边形的面积</small></div></div>
 <div class="shortcuts"><button onclick="book()">${icon('book')}知识手册</button><button onclick="challenge()">${icon('star')}挑战屋</button><button onclick="diary()">${icon('time')}成长日记</button></div>
 <button class="motion" onclick="motionToggle()">${s.still?'▷　开启动画':'Ⅱ　暂停动画'}</button>`
 mountAlvin(done)
@@ -3720,17 +3913,17 @@ function publish(){
 if(teacherOnly){enterDesk();page='教师';screen='home'}
 if(!connectedStudent)draw()
 if(typeof startGroup==='function')startGroup()
-if(!connectedStudent&&/^#town(=|$)/.test(location.hash))openTown(location.hash)
+if(!connectedStudent&&/^#(town|skill|report)(=|$)/.test(location.hash))openTown(location.hash)
 else if(!connectedStudent&&location.hash==='#lessons'){history.replaceState(null,'',location.pathname);go('学生')}
 if(liveModel.enabled&&location.hash==='#connected'){
  history.replaceState(null,'',location.pathname+(teacherOnly?'#town':''))
- if(deskBefore()==='town')openTown('#town')
+ if(townViews[deskBefore()])openTown('#'+deskBefore())
  msg('DeepSeek 已通过测试，艾文和专家可以对话了。')
 }
 
 function invitation(){
  document.body.classList.add('welcoming')
- $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="town-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
+ $('header').innerHTML=`<div class="welcome-brand">Elvin小镇</div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="town-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
  main.className='welcome'
  const clouds=`<svg class="cloud-bank" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
  <path fill="#eefbfd" d="M0 15Q90-7 154 79Q253 26 336 143Q430 61 505 135Q613-11 780 116Q872 51 974 149Q1134 57 1215 127Q1326 9 1442 104Q1480 18 1600 20V260H0Z"/>

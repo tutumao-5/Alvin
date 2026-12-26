@@ -12,7 +12,7 @@ const inviteKey=key+'-invitation-1'
 // 有本机服务或线上服务时，小镇就是学生端，这个页面只当教师端用
 const teacherOnly=!connectedStudent&&!rehearsal&&!!document.querySelector('meta[name="alvin-teacher"]')
 if(rehearsal){
- document.title='临时试教 · 艾文小镇'
+ document.title='临时试教 · Elvin小镇'
  $('header').insertAdjacentHTML('beforebegin','<aside class="rehearsal">临时试教 · 不计入学习记录，刷新后清空</aside>')
 }else{
  try{s=JSON.parse(localStorage.getItem(key))||s}catch{localOK=false}
@@ -42,6 +42,7 @@ function msg(t){$('#toast').innerText=t;clearTimeout(timer);timer=setTimeout(()=
 function log(t){s.logs.push(new Date().toTimeString().slice(0,5)+'　'+t);save()}
 function pop(title,body,keepMic=false){endVoice('',keepMic);dlg.innerHTML='<button class="close" onclick="dlg.close()">×</button><h2>'+title+'</h2>'+body;dlg.showModal()}
 function enterDesk(){
+ try{sessionStorage.setItem('alvin-in','1')}catch{} // 从教师端去小镇，不再过封面
  previewId=s.day||1
  teacherStep=s.assignedAt||s.complete||s.dialogue?.turn||s.clues?.length||s.proof?.length?1:0
  townArrive()
@@ -59,21 +60,21 @@ function draw(){
 if(screen==='invite'){invitation();return}
 document.body.classList.remove('welcoming')
 save()
-$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="assets/alvin.png" alt=""></span> Alvin <span>艾文</span></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}${townHome()?`<a href="${esc(townHome())}">小镇</a>`:''}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
+$('header').innerHTML=`<div class="logo" onclick="go('学生')"><span class="brandIcon"><img src="assets/alvin.png" alt=""></span> <b class="brandName">Elvin</b></div><nav>${['学生','教师'].map((p,i)=>`<button class="${page===p?'active':''}" onclick="go('${p}')"><svg viewBox="0 0 24 24"><path d="${['M2 9L12 4 22 9 12 14Z M6 12v5q6 5 12 0v-5M22 9v7','M4 21V5h4V2h8v3h4v16ZM8 5v2h8V5M8 12h8M8 16h5'][i]}"/></svg>${p}端</button>`).join('')}${townHome()?`<a href="${esc(townHome())}">小镇</a>`:''}</nav><div class="tools">${modelButton()}${localOK?'':'<small>会话模式</small>'}<button onclick="options()" aria-label="演示设置">•••</button></div>`
 main.className=page==='学生'&&screen==='home'?'home':'desk'
-if(connectedStudent)$('header').innerHTML='<div class="logo" onclick="go(\'学生\')">Alvin</div><button class="seat-status" onclick="pupilStatus()"><b>'+esc(group.name)+'</b> <span id="syncStatus">'+esc(group.status)+'</span></button><div class="tools"><button onclick="diary()" aria-label="成长日记">'+icon('book')+'</button></div>'
+if(connectedStudent)$('header').innerHTML='<div class="logo" onclick="go(\'学生\')">Elvin</div><button class="seat-status" onclick="pupilStatus()"><b>'+esc(group.name)+'</b> <span id="syncStatus">'+esc(group.status)+'</span></button><div class="tools"><button onclick="diary()" aria-label="成长日记">'+icon('book')+'</button></div>'
 if(page==='教师')unitTeacher();else if(screen==='home')home();else work()
 }
 function options(){pop('演示设置',`<button class="listbtn" onclick="modelPanel()">对话设置 <span>${liveModel.enabled?'DeepSeek 已连接':'连接 DeepSeek'} ›</span></button>
 ${canRecord||BrowserMic?`<button class="listbtn" onclick="voiceSettings()">听写方式 <span>${talkVoice.engine==='windows'?'本机听写':talkVoice.engine==='browser'?'浏览器听写':'未选择'} ›</span></button>`:''}
 <p>本机学习记录可随时导出。录音和图片仅用于回看。</p>${teacherOnly?'':'<button class="listbtn" onclick="openInvitation()">重看艾文的邀请信 <span>›</span></button>'}<button onclick="download()">导出记录</button> <label class="btn">导入记录<input hidden type="file" accept=".json" onchange="restore(this)"></label><hr><button onclick="resetDemo()">重置演示</button>`)}
-function download(){downloadData({...s,learner:learnerId(),trial:!!rehearsal},'Alvin.json')}
+function download(){downloadData({...s,learner:learnerId(),trial:!!rehearsal},'Elvin.json')}
 async function restore(el){try{let v=JSON.parse(await el.files[0].text());if(!!v.trial!==!!rehearsal)return msg('试教与正式记录分开，请选择对应的文件。');if(!sets[v.id]||!Number.isInteger(v.id)||!Number.isInteger(v.draft)||!sets[v.draft]||!Number.isInteger(v.stage)||v.stage<0||v.stage>4||!Number.isInteger(v.color)||!palette[v.color]||!['logs','tiles','proof','practice','history'].every(k=>Array.isArray(v[k]))||!v.wrong||!valid(v)||[v.cut,v.rotation,v.lesson].some(x=>x!=null&&!Number.isInteger(x)))throw Error();if(confirm('替换本机记录？')){s=v;previewId=0;teacherStep=0;go('学生')}}catch{msg('无法读取记录')}}
 const phases=['找出对应的高','剪拼图形','计算面积','密铺广场','广场已建成']
 function home(){
 let done=s.stage===4
 main.innerHTML=town(done)+`
-<div class="name"><div class="sun">${icon('sun')}</div><div><b>艾文小镇</b><small>五年级数学 · 多边形的面积</small></div></div>
+<div class="name"><div class="sun">${icon('sun')}</div><div><b>Elvin小镇</b><small>五年级数学 · 多边形的面积</small></div></div>
 <div class="shortcuts"><button onclick="book()">${icon('book')}知识手册</button><button onclick="challenge()">${icon('star')}挑战屋</button><button onclick="diary()">${icon('time')}成长日记</button></div>
 <button class="motion" onclick="motionToggle()">${s.still?'▷　开启动画':'Ⅱ　暂停动画'}</button>`
 mountAlvin(done)
@@ -223,17 +224,17 @@ function publish(){
 if(teacherOnly){enterDesk();page='教师';screen='home'}
 if(!connectedStudent)draw()
 if(typeof startGroup==='function')startGroup()
-if(!connectedStudent&&/^#town(=|$)/.test(location.hash))openTown(location.hash)
+if(!connectedStudent&&/^#(town|skill|report)(=|$)/.test(location.hash))openTown(location.hash)
 else if(!connectedStudent&&location.hash==='#lessons'){history.replaceState(null,'',location.pathname);go('学生')}
 if(liveModel.enabled&&location.hash==='#connected'){
  history.replaceState(null,'',location.pathname+(teacherOnly?'#town':''))
- if(deskBefore()==='town')openTown('#town')
+ if(townViews[deskBefore()])openTown('#'+deskBefore())
  msg('DeepSeek 已通过测试，艾文和专家可以对话了。')
 }
 
 function invitation(){
  document.body.classList.add('welcoming')
- $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="town-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
+ $('header').innerHTML=`<div class="welcome-brand">Elvin小镇</div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="town-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
  main.className='welcome'
  const clouds=`<svg class="cloud-bank" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
  <path fill="#eefbfd" d="M0 15Q90-7 154 79Q253 26 336 143Q430 61 505 135Q613-11 780 116Q872 51 974 149Q1134 57 1215 127Q1326 9 1442 104Q1480 18 1600 20V260H0Z"/>

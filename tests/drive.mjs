@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env.TOUCH, headed = false, args = [] } = {}) {
+export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env.TOUCH, headed = false, cover = false, args = [] } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'alvin-garden-'));
   const p = spawn(CHROME, [...(headed ? ['--window-position=0,0', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--no-default-browser-check'] : ['--headless=new']), ...args, '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--disable-background-networking', '--disable-component-update', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--window-size=${w},${h}`, 'about:blank'], { stdio: 'ignore' });
   let port; for (let i = 0; i < 100 && !port; i++) { try { port = (await readFile(join(dir, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; } catch { await sleep(80); } }
@@ -20,7 +20,7 @@ export async function launch({ w = 1440, h = 900, dpr = 1, touch = !!process.env
     if (m.method === 'Network.requestWillBeSent' && /^https?:/.test(m.params.request.url)) net.push(m.params.request.url);
   });
   const send = (method, params = {}) => new Promise((a, b) => { wait.set(++n, [a, b]); ws.send(JSON.stringify({ id: n, method, params })); });
-  await Promise.all(['Page', 'Runtime', 'Network', 'Log'].map(d => send(d + '.enable')));
+  await Promise.all(['Page', 'Runtime', 'Network', 'Log'].map(d => send(d + '.enable'))); if (!cover) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{sessionStorage.setItem('alvin-in','1')}catch{}` }); // 平时跳过封面
   const size = (w, h, d = dpr) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: touch }); if (!headed) await size(w, h);
   // 各进程累计用掉的处理器时间（秒）
   const top = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl); await new Promise(r => top.addEventListener('open', r, { once: true })); let tn = 0; const tw = new Map(); top.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id) { tw.get(m.id)(m.result); tw.delete(m.id); } });

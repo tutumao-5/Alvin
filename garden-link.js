@@ -10,7 +10,7 @@ window.TownLink = (() => {
     if (window.Lite) for (const p of Lite.places) p.items.forEach((t, i) => put(p.id, p.name, i + 1, t, (Lite.peek(p.id) || { items: [] }).items[i], { unit: t.unit, answer: t.answer, solution: t.solution, alvin: t.alvin, hints: [t.hint], words: t.words, learn: t.learn, mistakes: [{ value: t.alvin.value, why: t.why }], quiz: null }));
     return out;
   }
-  function publish() { try { const records = AlvinRecords.all(); if (!records.length) localStorage.removeItem('alvin-town-reviews'); localStorage.setItem(BOARD, JSON.stringify({ v: 1, from: location.href.split('#')[0], at: Date.now(), tasks: tasks(), records })); } catch { /* 存不下时，小镇里的老师查看照样能用 */ } }
+  function publish() { try { const records = AlvinRecords.all(); if (!records.length) ['alvin-town-reviews', 'alvin-town-minds', 'alvin-town-report'].forEach(k => localStorage.removeItem(k)); localStorage.setItem(BOARD, JSON.stringify({ v: 1, from: location.href.split('#')[0], at: Date.now(), tasks: tasks(), records })); } catch { /* 存不下时，小镇里的老师查看照样能用 */ } }
   addEventListener('alvin-records', publish); addEventListener('load', publish);
   addEventListener('hashchange', () => { if (location.hash.startsWith('#look=')) location.reload(); });
   const back = () => { const at = look ? `=${look.place}.${look.task}` : ''; if (served) location.href = '/#town' + at; else history.back(); };
