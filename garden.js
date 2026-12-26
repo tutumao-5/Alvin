@@ -2,6 +2,7 @@
 (() => {
   const T = window.GARDEN_TASKS, TASKS = T.tasks, BY = Object.fromEntries(TASKS.map(t => [t.id, t])), KEY = 'alvin-garden-v2', OLD = ['alvin-garden-v1'];
   const NO = '①②③④⑤⑥⑦', $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const nb = s => esc(s).replace(/[\d.]+ (平方米|平方分米|分米|米|块|株|枚)/g, m => `<span class="nb">${m}</span>`); // 数和单位不拆行
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const DECO0 = { fence: [-.55, 3], path: [5.6, 5.45], lawn: [1.9, .55], flowerbed: [10.4, .5], pond: [.35, 5.6], pavilion: [10.8, 7.3], sea: [3.9, 9.2] };
 
@@ -30,7 +31,7 @@
   const pic = n => Scene.src('farm', n);
   const icon = t => pic({ lawn: 'lawn0', pond: 'pond0', sea: 'sea0' }[t.id] || `ic${t.no}2`);
   let toastT; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
-  function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${esc(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
+  function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${nb(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
   const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
     const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
@@ -112,18 +113,18 @@
     const hintBox = q.hints ? `<ol class="hints">${hints.map((h, i) => `<li class="${i === q.hints - 1 ? 'now' : ''}">${h}</li>`).join('')}</ol>` : '';
     let body = '';
     if (q.stage === 'new') {
-      body = `<div class="quote">${face('puzzle')}<p>“${t.alvin.say}”</p></div><h3>艾文说得对吗？</h3>
-        <div class="pick2"><button data-j="yes" class="${d.j === 'yes' ? 'on' : ''}">对，就用 ${t.alvin.value} ${u}</button><button data-j="no" class="${d.j === 'no' ? 'on' : ''}">不对，我来算</button></div>
+      body = `<div class="quote">${face('puzzle')}<p>“${nb(t.alvin.say)}”</p></div><h3>艾文说得对吗？</h3>
+        <div class="pick2"><button data-j="yes" class="${d.j === 'yes' ? 'on' : ''}">对，就用 <span class="nb">${t.alvin.value} ${u}</span></button><button data-j="no" class="${d.j === 'no' ? 'on' : ''}">不对，我来算</button></div>
         ${d.j ? `${d.j === 'no' ? `<h3>${t.steps[0].ask}</h3>${numPad(u, d.n || '')}` : ''}<label class="note"><span>先写下你的想法</span><textarea id="why" rows="2" maxlength="120" placeholder="我是这样想的……">${esc(d.why || '')}</textarea></label><button class="go" data-go>开工</button>` : ''}`;
     } else if (q.stage === 'try') {
       const l = builds(id).at(-1), left = 3 - q.hints;
-      body = `<div class="oops"><b>${t.repair.verb} ${l.value} ${u}</b><p>${result(t, l.value)}</p></div>${hintBox}
+      body = `<div class="oops"><b>${t.repair.verb} ${l.value} ${u}</b><p>${nb(result(t, l.value))}</p></div>${hintBox}
         ${left ? `<button class="help" data-help><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/></svg>${q.hints ? '再给一条提示' : '求助，给一条提示'}</button>` : ''}
         <h3>改成多少？</h3>${numPad(u, d.n || '')}<label class="note"><span>我改了什么，为什么</span><textarea id="why" rows="2" maxlength="160" placeholder="刚才……，现在……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>重新施工</button>`;
     } else if (q.stage === 'teach') {
       body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
     } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p class="stamp">${stamp(id)}</p><p>${t.solution}</p></div>${timeline(id)}<button class="help" data-r>${passed(id) ? '再做一次小题' : '做小题'}</button>`;
-    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
+    e.innerHTML = head(t) + `<div class="cb"><div class="screen${t.steps[0].draw ? ' tall' : ''}" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${nb(t.ask)}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
     const lines = !!t.steps[0].draw && ['new', 'try'].includes(q.stage), told = () => { const c = $('#cut'); if (c) c.innerHTML = q.cut ? cutText(q.cut) : lines ? '在图上画线：从边上一个点，拉到另一个点。' : ''; }; told();
     Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
     wire(id, e);
@@ -212,7 +213,7 @@
   // ---------- 不给提示的小题 ----------
   function quiz(id) {
     const t = BY[id], q = s.spots[id], m = $('#modal'), tr = t.transfer, tries = q.log.filter(e => e.type === 'transfer'); say('');
-    m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="先放一放">×</button><small>换个地方，自己试一试</small><p class="ask">${tr.ask}</p>${numPad(tr.unit, q.draft.tn || '')}<label class="note"><span>我的算法</span><textarea id="tw" rows="2" maxlength="160" placeholder="可以列算式">${esc(q.draft.tw || '')}</textarea></label><p class="fb"></p><button class="go" data-go>写好了</button></div>`; m.className = 'on';
+    m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="先放一放">×</button><small>换个地方，自己试一试</small><p class="ask">${nb(tr.ask)}</p>${numPad(tr.unit, q.draft.tn || '')}<label class="note"><span>我的算法</span><textarea id="tw" rows="2" maxlength="160" placeholder="可以列算式">${esc(q.draft.tw || '')}</textarea></label><p class="fb"></p><button class="go" data-go>写好了</button></div>`; m.className = 'on';
     wirePad(m, v => { q.draft.tn = v; save(); }); m.querySelector('#tw').oninput = e => { q.draft.tw = e.target.value; save(); };
     m.querySelector('[data-x]').onclick = () => { snd.tap(); if (q.stage === 'test') { q.stage = 'done'; rec(id, 'later', {}); } m.className = ''; close(); };
     m.querySelector('[data-go]').onclick = async () => {
@@ -244,7 +245,7 @@
   }
   function review(id) {
     if (view && view !== id) sync(view); const t = BY[id]; view = id; Scene.frameTo(id); Scene.setHighlight(id); $('#pins').classList.add('hide');
-    $('#card').innerHTML = `<header class="ch"><span class="no">${t.no}</span><div><h2>${t.title}</h2><small>${t.topic}</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb"><p class="ask">${t.ask}</p><p class="brief">${brief(id)}</p>${fixed(id) ? `<p class="stamp">${stamp(id)}</p>` : ''}${timeline(id, true)}<details><summary>参考算法</summary><p>${t.solution}</p><p>小题：${t.transfer.ask} ${t.transfer.answer} ${t.transfer.unit}</p></details></div>`;
+    $('#card').innerHTML = `<header class="ch"><span class="no">${t.no}</span><div><h2>${t.title}</h2><small>${t.topic}</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb"><p class="ask">${nb(t.ask)}</p><p class="brief">${brief(id)}</p>${fixed(id) ? `<p class="stamp">${stamp(id)}</p>` : ''}${timeline(id, true)}<details><summary>参考算法</summary><p>${t.solution}</p><p>小题：${t.transfer.ask} ${t.transfer.answer} ${t.transfer.unit}</p></details></div>`;
     $('#card [data-x]').onclick = () => { snd.tap(); sync(id); $('#pins').classList.remove('hide'); Scene.frameTo(null); overview(); };
     $('#card').querySelectorAll('[data-play]').forEach(b => b.onclick = async () => { if (busy) return; busy = true; const e = s.spots[id].log[+b.dataset.play]; Scene.setHighlight(null); await Scene.build(id, e.value, e.ok); busy = false; });
   }
