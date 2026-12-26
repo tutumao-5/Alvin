@@ -100,20 +100,22 @@ function townAdvice(d,key){
 function townGlance(d,t,x){
  if(!townSteps(d,townKey(t)).some(e=>e.type!=='hint'))return ''
  const ai=townAdvice(d,townKey(t))
- return `<div class="town-glance"><span>${ai?'AI 建议':'本机观察'}</span>${(ai||townObserve(t,x)).map((r,i)=>`<button onclick="showTownDim(${i})"><b>${dimensions[i]}</b><em class="level l${r.level}">${evidenceLevels[r.level]}</em></button>`).join('')}</div>`
+ return `<div class="town-glance"><span>${ai?'AI 建议':'本机观察'}</span>${(ai||townObserve(t,x)).map((r,i)=>`<button onclick="showTownDim(${i})"><b>${dimensions[i]}</b><em class="level l${r.level}">${evidenceLevels[r.level]}</em></button>`).join('')}</div>${townAction(d,townKey(t),ai)}`
+}
+function townAction(d,key,ai){
+ if(!teacherService||!liveModel.enabled)return ''
+ const busy=townAsking===key,late=townWait.has(key)&&!ai&&!busy
+ return `<div class="town-ai"><button id="townAsk" ${townAsking?'disabled':''} onclick="askTown()">${busy?'AI 正在看…':ai?'再请 AI 看一次':townSaved()[key]?'有新记录，请 AI 再看':'请 AI 看看这段过程'}</button><small>${late?'这次没有收到 AI 建议，先看本机观察。':'点了才会发送这道题、参考答案和孩子写的话。'}</small></div>`
 }
 function showTownDim(i){
  const row=document.querySelectorAll('.town-rubric details')[i]
  row.open=true;row.scrollIntoView({block:'center',behavior:'smooth'})
 }
 function townReview(d,t,x){
- const key=townKey(t),steps=townSteps(d,key),saved=townSaved()[key],ai=townAdvice(d,key)
+ const key=townKey(t),steps=townSteps(d,key),ai=townAdvice(d,key)
  if(!steps.some(e=>e.type!=='hint'))return ''
- const live=teacherService&&liveModel.enabled,busy=townAsking===key
- const action=live?`<div class="town-ai"><button id="townAsk" ${townAsking?'disabled':''} onclick="askTown()">${busy?'AI 正在看…':ai?'再请 AI 看一次':saved?'有新记录，请 AI 再看':'请 AI 看看这段过程'}</button><small>点了才会发送这道题、参考答案和孩子写的话。</small></div>`:''
  const local='<h3>五维学习观察</h3><small>本机观察 · 暂无证据不扣分</small>'+townDims(townObserve(t,x))
- return `<div class="rubric town-rubric">${ai?'<h3>五维学习观察</h3><small class="ai-tag">AI 建议 · 供老师参考，对错仍以题库为准</small>'+townDims(ai):local}
- ${townWait.has(key)&&!ai&&!busy?'<p class="repair-track">这次没有收到 AI 建议，上面是本机观察。</p>':''}</div>${action}
+ return `<div class="rubric town-rubric">${ai?'<h3>五维学习观察</h3><small class="ai-tag">AI 建议 · 供老师参考，对错仍以题库为准</small>'+townDims(ai):local}</div>
  ${ai?'<details class="town-local"><summary>看本机观察</summary><div class="rubric">'+local+'</div></details>':''}`
 }
 async function askTown(){

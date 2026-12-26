@@ -156,7 +156,7 @@
 
 /* 完成情况：小镇修复过程 */
 nav a{border-radius:26px;padding:9px 25px;color:#607777;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}nav a:hover{color:#117f70}
-a.teacher-link{text-decoration:none;display:inline-flex;align-items:center}.welcome-controls{align-items:stretch}
+a.town-link{display:inline-flex;align-items:center;text-decoration:none;background:#ffffffc7;border:2px solid #fff;border-radius:30px;box-shadow:0 3px 0 #8eb3ca7a;color:#325557;font-size:14px;font-weight:700;padding:8px 18px}a.town-link:hover{background:#fff}
 .class-views{display:inline-flex;gap:4px;padding:5px;margin-bottom:22px;background:#eff5f2;border-radius:16px}
 .class-views button{background:none;color:#57756f;font-size:16px;font-weight:700;padding:9px 20px;border-radius:12px}
 .class-views [aria-pressed=true]{background:#fff;color:#076959;box-shadow:0 2px 8px #1f5a4a22}

@@ -228,7 +228,7 @@ if(liveModel.enabled&&location.hash==='#connected'){
 
 function invitation(){
  document.body.classList.add('welcoming')
- $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="teacher-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
+ $('header').innerHTML=`<div class="welcome-brand">Alvin <b>艾文小镇</b></div><div class="welcome-controls">${modelTag?modelButton():''}${townHome()?`<a class="town-link" href="${esc(townHome())}">去小镇</a>`:''}<button class="teacher-link" onclick="go('教师')">教师入口 ${icon('arrow')}</button></div>`
  main.className='welcome'
  const clouds=`<svg class="cloud-bank" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
  <path fill="#eefbfd" d="M0 15Q90-7 154 79Q253 26 336 143Q430 61 505 135Q613-11 780 116Q872 51 974 149Q1134 57 1215 127Q1326 9 1442 104Q1480 18 1600 20V260H0Z"/>

@@ -16,6 +16,22 @@
 
 记录只存在当前浏览器里。「更多」里可以从头开始。演示请用虚构内容。
 
+## 孩子和老师一起用（Mac）
+
+双击 **启动艾文小镇.command**。它会开启只在这台电脑上能访问的服务，并用 Chrome 打开小镇。演示时别关掉弹出的终端窗口，关掉就停止服务。需要 Node.js 22 或更高版本。想直接从后面四处开始，双击 **启动艾文小镇-路演版.command**，两份存档互不影响。
+
+1. 孩子在小镇修花园。做错、求助、修改、写理由，每一步都会记下来。
+2. 点右上角「教师端」，在「完成情况」里看「小镇修复过程」。左边按场所列出任务，右边按先后列出初想、施工结果、求助、修改、理由和小题，写的数和孩子原话分开标。
+3. 点任意一条，回到小镇看当时的样子。点「回教师端」回到刚才那道题。
+4. 每道题有五维观察。没连 DeepSeek 时是本机按记录给出的观察。连上以后可以点「请 AI 看看这段过程」，得到的内容标为 AI 建议，供老师参考。
+5. 孩子和老师也可以各开一个窗口，孩子做一步，老师那边就更新一次。
+
+「学生端」里是 20 节每日一课，小镇的「更多」里也能进。
+
+**关于 DeepSeek**　不连也能看完整过程。小镇的内容只有老师点了才发送，发的是这道题的题目、参考答案和孩子的过程文字。对错由题库判定，模型改不了。没有收到回复时显示本机观察。启动文件会从这台 Mac 的钥匙串读取密钥（服务名 `alvin-deepseek`，账户 `alvin`），只交给本机服务，不显示也不写进文件。钥匙串里没有时，按未连接运行，也可以在「连接 DeepSeek」里手动输入。
+
+小镇过程目前只在同一台电脑、同一个浏览器里给一个孩子用，没有接进班级同步。
+
 ## 测量花园的源码
 
 | 位置 | 用途 |
@@ -24,10 +40,13 @@
 | `garden-scene.js` | 花园场景，按米摆放部件 |
 | `garden-plan.js` | 按比例的图纸、剪拼和画线分割 |
 | `garden.js`、`garden-town.js` | 修复流程、过程记录、老师查看、小镇地图 |
-| `garden-puzzle.js` | 拼图工坊的三块剪拼。不要时在 `garden.html` 删掉引用它的那一行再打包，小镇上就只亮灯、写未开放 |
+| `garden-puzzle-data.js`、`garden-puzzle.js` | 拼图工坊的三块剪拼。不要时在 `garden.html` 删掉引用 `garden-puzzle.js` 的那一行再打包，小镇上就只亮灯、写未开放 |
 | `garden-lite-data.js` | 另外四处的题目和文字。某一处的 `on` 改成 `false` 再打包，就单独关掉那一处 |
 | `garden-lite-art.js`、`garden-lite.js` | 另外四处共用的施工图和流程 |
 | `garden-records.js` | 给教师端读的记录 `AlvinRecords.all()`，格式见 [docs/记录格式.md](docs/记录格式.md) |
+| `garden-link.js`、`town-view.js` | 小镇把记录交给教师端，教师端的「小镇修复过程」 |
+| `town-service.cjs` | 本机服务里的小镇入口，和小镇任务的五维提问 |
+| `garden-demo.cjs` | 路演版的起点 |
 | `model/garden/` | Blender 部件渲染、压缩和字体取字脚本 |
 | `tests/` | 题库核对和全流程点击测试 |
 
@@ -37,6 +56,9 @@ node build-garden.cjs --demo     # 另存 playtest/艾文小镇-路演版.html�
 node tests/data.mjs <台本.html>   # 核对花园和另外四处的答案、文字
 node tests/lite.mjs <截图目录>    # 另外四处全流程、重置、记录、路演版存档
 node tests/play.mjs <截图目录> 1440 900   # 用全新的 Chrome 从零点到尾
+node tests/link.mjs <截图目录>    # 孩子修花坛、老师看全过程、点回当时、AI 建议，用假回复，不联网
+node tests/look.mjs              # 每个场所、每种记录都点回去一次
+node tests/desk.mjs              # 每日一课的五维评阅、重置和班级弹窗
 node tests/extras.mjs             # 方格尺、一句总结、亮灯和几处中途打断
 node tests/perf.mjs Alvin-Town.html   # 用有画面的 Chrome 量帧率，IDLE=1 量静止时的占用
 ```
