@@ -559,6 +559,9 @@ def backdrop(dead):
     r = np.random.default_rng(3); p = np.c_[r.uniform(-14, 27, 200000), r.uniform(-13, 21, 200000)]
     sx = p[:, 0] * cos(th) - p[:, 1] * sin(th); sy = -(p[:, 0] * sin(th) + p[:, 1] * cos(th)) * sin(el)
     out = ~((p[:, 0] > -.25) & (p[:, 0] < 12.25) & (p[:, 1] > -.25) & (p[:, 1] < 8.25)) & (sx > -11.5) & (sx < 19.5) & (sy < 6) & (sy > -15.5) & ~((p[:, 0] < 0) & (abs(p[:, 1] - 4.5) < .8))
+    wet = JIANG and not dead
+    if wet: out &= ((p[:, 0] - 15.6) / 2.05) ** 2 + ((p[:, 1] - 6.8) / 1.5) ** 2 > 1
+    dry_ = lambda x, y: not (wet and math.hypot(x - 15.6, (y - 6.8) * 1.2) < 2.7)
     k = np.sin(p[:, 0] * .9 + 1) * np.cos(p[:, 1] * .8) + r.normal(0, .5, len(p)); p1 = p[out & (k > (-.3 if not dead else .25))]
     blades('草', p1, grassM if not dead else dryM, (.07, .2), .026, .05)
     inn = (p[:, 0] > 0) & (p[:, 0] < 12) & (p[:, 1] > 0) & (p[:, 1] < 8) & (k > 1.05)
@@ -577,12 +580,13 @@ def backdrop(dead):
     else: space_house(hx, hy)
     trees = [(1.4, -2.0, .82), (3.4, -3.3, 1.0), (11.4, -2.2, .86), (14.0, -.9, 1.0), (15.2, 2.1, .8), (-2.4, .6, .86), (-4.6, 2.0, 1.02), (-7.6, 1.2, 1.1), (-3.3, 8.9, .72), (-6.0, 7.4, .95), (17.6, .4, 1.1), (-9, 6.8, 1.), (16.8, 5.4, .9), (.2, -4.6, 1.1), (12.8, -5, 1.1), (5.4, -6.6, 1.1), (9.8, -7, 1.1), (18.5, 9, 1.0), (-5.5, 12.2, .9)]
     for i, (x, y, h) in enumerate(trees):
+        if not dry_(x, y): continue
         if dead: bare_tree(x, y, h * 1.15)
         elif FARM: fruit_tree(x, y, h) if i % 2 == 0 else tree(x, -y, h)
         elif JIANG: bamboo_grove(x, y, h) if i % 3 != 1 else tree(x, -y, h * .9)
         else: glow_tree(x, y, h, i)
     for i, (x, y, s_) in enumerate([(-1.4, 2.0, 1), (-1.2, 7.2, .9), (.4, 9.3, 1), (3.2, 9.5, .9), (6.4, 9.4, 1.05), (9.6, 9.6, 1), (12.4, 9.4, .9), (13.6, 6.4, 1), (13.4, 3.7, .9), (2.8, -1.2, .8), (5.1, -1.3, .75), (9.9, -1.2, .8), (12.6, -.6, .8), (14.8, 8.4, 1.1), (-3.4, 6.2, .8), (-1.4, 10.6, 1.1), (4.6, 11.4, 1.2), (8.2, 11.6, 1.1), (11.6, 11.8, 1.2), (15.4, 11.2, 1.1), (17.0, 7.2, 1.0)]):
-        if not (dead and i % 3 == 1): bush(x, y, s_, True, dead)
+        if not (dead and i % 3 == 1) and dry_(x, y): bush(x, y, s_, True, dead)
     if not dead and JIANG:
         flat('荷塘', blob(15.6, 6.8, 1.9, 1.3, 4), .01, waterM_solid())
         for i in range(9): lily(15.6 + 1.1 * cos(i * .75), 6.8 + .75 * sin(i * .75), .24, i % 2 == 0, .03)

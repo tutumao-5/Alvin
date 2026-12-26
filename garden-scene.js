@@ -97,11 +97,11 @@ const Scene = (() => {
   };
   const STEP = { fence: 6, path: 12, lawn: 1, flowerbed: 10, pond: 1, pavilion: 1 };
   const RUIN = [['fence_broken', .2, 8], ['fence_down', 2.2, 8.15], ['fence_broken', 5, 8], ['fence_down', 7.4, 8.1], ['fence_broken', 10, 8], ['fence_down', 12.1, 7], ['fence_broken', 12, 5], ['fence_down', 12.1, 2.4], ['fence_broken', 10.2, 0], ['fence_down', 7.6, -.1], ['fence_broken', 5, 0], ['fence_down', 1.6, -.1], ['fence_broken', -.1, 1.4], ['fence_down', -.3, 6.4]];
-  const STAND = { fence: [1.9, 9.1], path: [4.9, 7.3], lawn: [1, 1.3], flowerbed: [11.1, 2.2], pond: [5, 6.7], pavilion: [5.1, 6.9], sea: [5.1, 6.6], home: [-1.2, 6.1] };
+  const STAND = { fence: [-1.3, 7.4], path: [4.9, 7.3], lawn: [.7, 1.7], flowerbed: [11.3, 4.7], pond: [5, 6.7], pavilion: [5.1, 6.6], sea: [5.1, 6.6], home: [-1.2, 6.1] };
 
   // ---------- 各处状态 ----------
   const st = Object.fromEntries(TASKS.map(t => [t.id, { n: null, ok: false, style: 0, t0: -1e9, dur: 0, fin: -1e9, deco: null }]));
-  let renew = 0, renewAim = 0, sign = null, night = 0, showDecoFor = null, highlight = null;
+  let renew = 0, renewAim = 0, sign = null, night = 0, highlight = null;
   const now = () => performance.now() / 1000;
   const total = { fence: 38, path: 150, lawn: 24, flowerbed: 90, pond: 9, pavilion: 16, sea: 31 };
   function set(id, o) { Object.assign(st[id], o); }
@@ -185,11 +185,15 @@ const Scene = (() => {
 
   // ---------- 艾文 ----------
   const al = { x: -1.2, y: 6.1, way: [], face: 1, mood: 'idle', hop: 0 };
-  function go(id) { const p = STAND[id] || STAND.home; al.mood = 'idle'; al.way = [p]; return new Promise(ok => { al.done = ok; }); }
+  function route(b) { // 进出走大门，绕开水池
+    const inside = p => p[0] > 0 && p[0] < 12 && p[1] > 0 && p[1] < 8, a = [al.x, al.y], wet = (p, q) => { for (let i = 1; i < 20; i++) if (inPoly(POLY.pond, lerp(p[0], q[0], i / 20), lerp(p[1], q[1], i / 20))) return true; return false; };
+    const list = [a, ...(inside(a) !== inside(b) ? [[-.1, 4.5]] : []), b], way = []; for (let i = 1; i < list.length; i++) { if (wet(list[i - 1], list[i])) way.push([4.7, 4.6]); way.push(list[i]); } return way;
+  }
+  function go(id) { const p = STAND[id] || STAND.home; al.mood = 'idle'; al.way = route(p); return new Promise(ok => { al.done = ok; }); }
   function place(id) { const p = STAND[id] || STAND.home; al.x = p[0]; al.y = p[1]; al.way = []; }
   function mood(m) { al.mood = m; al.hop = now(); }
   function stepAlvin(dt) {
-    if (!al.way.length) return; const [tx, ty] = al.way[0], dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy), v = Math.max(3.4, d * 1.1) * dt;
+    if (!al.way.length) return; const [tx, ty] = al.way[0], dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy), v = Math.max(4.6, d * 1.2) * dt;
     al.face = dx * C - dy * S >= 0 ? 1 : -1; if (d <= v) { al.x = tx; al.y = ty; al.way.shift(); if (!al.way.length && al.done) { const f = al.done; al.done = null; f(); } } else { al.x += dx / d * v; al.y += dy / d * v; }
   }
   function drawAlvin() {
@@ -232,8 +236,8 @@ const Scene = (() => {
     for (const id of ['sea', 'lawn', 'flowerbed', 'path', 'pond', 'pavilion', 'fence']) drawers[id](st[id]);
     const s7 = st.sea; if (s7.n != null) { const ext = Math.max(0, s7.n - 31), list = SEA.slice(0, Math.round(Math.min(31, s7.n) * 6)).concat(SEAPATH.slice(0, Math.round(Math.min(6, ext) * 6)), ext > 6 ? SEAMORE.slice(0, Math.round((ext - 6) * 3)) : []); ups('sea', list.map(([x, y], i) => ({ n: 'sea' + i % 6, x, y, o: { r: Math.sin(now() * 1.4 + i) * .03 } }))); }
     if (highlight) { const z = 0, a = .55 + .35 * Math.sin(now() * 4); g.save(); g.lineJoin = 'round'; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = Math.max(3, cam.k * .07); g.setLineDash([cam.k * .22, cam.k * .16]); g.lineDashOffset = -now() * 22; g.beginPath(); trace(POLY[highlight], z); g.stroke(); g.restore(); }
-    for (const t of TASKS) { const d = st[t.id].deco; if (d) push(d[0], d[1], () => draw('deco' + t.no, d[0], d[1], showDecoFor === t.id ? .12 + .08 * Math.sin(now() * 5) : 0)); }
-    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, [.97, .97, .8][sign.style]); g.fillStyle = sign.style === 1 ? '#fff4d8' : '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
+    for (const t of TASKS) { const d = st[t.id].deco; if (d) push(d[0], d[1], () => { const q = clamp((now() - (st[t.id].decoT || -9)) / .8, 0, 1); draw('deco' + t.no, d[0], d[1], (1 - bounce(q)) * 2.2, { a: q < 1 ? q * 4 : null }); }); }
+    if (sign) push(sign.x, sign.y, () => { draw('sign' + sign.style, sign.x, sign.y, 0, { s: .95 }); const q = toScreen(sign.x, sign.y, .97); g.fillStyle = '#4a2a14'; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = [...sign.name].length || 1; g.font = `900 ${Math.min(cam.k * .42, cam.k * 1.95 / L)}px "Alvin Round","PingFang SC",sans-serif`; g.fillText(sign.name, q[0], q[1]); });
     push(al.x, al.y, drawAlvin, .05);
     layer.sort((a, b) => a[0] - b[0]).forEach(l => l[1]());
     if (night > .01) glow();
@@ -242,22 +246,10 @@ const Scene = (() => {
   }
   function glow() { g.save(); g.globalCompositeOperation = 'lighter'; const pts = [[0, 0], [4, 0], [8, 0], [12, 0], [12, 4], [12, 8], [8, 8], [4, 8], [0, 8], [7.7, 6]]; pts.forEach(([x, y], i) => { const q = toScreen(x, y, i === 9 ? 1.2 : .8), r = cam.k * (i === 9 ? 2.4 : 1.1), a = night * (.34 + .08 * Math.sin(now() * 2 + i)), c = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); c.addColorStop(0, `rgba(255,206,110,${a})`); c.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = c; g.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); }); g.restore(); }
 
-  // ---------- 样式缩略图 ----------
-  function thumb(canvas, id, opt) {
-    const w = canvas.width = 264, h = canvas.height = 172, c = canvas.getContext('2d');
-    const put = (n, x, y, k, z = 0) => { const { im, m } = spr(n); if (!im || !im.naturalWidth) return; const v = V(x, y, z), q = k / m[4]; c.drawImage(im, w / 2 + v[0] * k - m[2] * q, h * .62 + v[1] * k - m[3] * q, m[0] * q, m[1] * q); };
-    if (id === 'fence') { for (let i = -3; i < 3; i++) put(`fence${opt}x`, i * .5, 0, 92); put('post', 1.5, 0, 92); put('post', -1.5, 0, 92); }
-    else if (id === 'path') put('path' + opt, -3, -.5, 108);
-    else if (id === 'lawn') put('lawn' + opt, -4.5, -2, 78);
-    else if (id === 'flowerbed') { const r = rand(4), l = Array.from({ length: 22 }, () => [(r() - .5) * 2.2, (r() - .5) * 1.1]).sort((a, b) => depth(...a) - depth(...b)); l.forEach(([x, y], i) => put(`plant${opt}${i % 3}`, x, y + .25, 124)); }
-    else if (id === 'pond') put('pond' + opt, -2, -6.4, 47);
-    else if (id === 'pavilion') put('pav' + opt, 0, .8, 58);
-    else put('sign' + opt, 0, .4, 88);
-  }
   addEventListener('resize', resize);
   return {
     TASKS, load, setTheme: t => load(t).then(() => { theme = t; }), get theme() { return theme; }, start() { resize(); if (!running) { running = true; requestAnimationFrame(frame); } }, stop() { running = false; },
-    set, st, build, skip, count, prog, frameTo, setInset(o) { inset = { ...inset, ...o }; frameTo(focus); }, toScreen, toGround, go, place, mood, al, party, thumb, src, spr, V, POLY, inPoly, resize,
-    setRenew(v, snap) { renewAim = v; if (snap) renew = v; }, setNight(v) { night = v; }, setSign(s) { sign = s; }, setHighlight(id) { highlight = id; }, setDecoFocus(id) { showDecoFor = id; }, cam
+    set, st, build, skip, count, prog, frameTo, setInset(o) { inset = { ...inset, ...o }; frameTo(focus); }, toScreen, toGround, go, place, mood, al, party, src, spr, V, POLY, inPoly, resize,
+    setRenew(v, snap) { renewAim = v; if (snap) renew = v; }, setNight(v) { night = v; }, setSign(s) { sign = s; }, setHighlight(id) { highlight = id; }, cam
   };
 })();

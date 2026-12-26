@@ -639,7 +639,7 @@ function acceptInvite(){
 function resetDemo(){
  if(!confirm('清空本机演示数据并返回欢迎页？'))return
  s=newDay(UNIT[0]);previewId=0;classicTeacher=false
- try{localStorage.removeItem(inviteKey)}catch{}
+ try{localStorage.removeItem(inviteKey);localStorage.setItem(key,JSON.stringify(s))}catch{}
  openInvitation()
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{localOK=false;msg('存储不可用，请导出本次记录')}}

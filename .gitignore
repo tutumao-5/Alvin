@@ -32,3 +32,4 @@ Thumbs.db
 
 # 花园部件的渲染中间图，成品在 assets/garden
 model/garden/out/
+playtest/

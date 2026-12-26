@@ -175,11 +175,11 @@ DECK = [(6, 4), (9, 4), (11, 6), (9, 8), (6, 8)]
 GARDEN = [(0, 0), (12, 0), (12, 8), (0, 8)]
 R = random.Random(20).uniform
 
-exec(compile((HERE / 'parts.py').read_text('utf8'), 'parts.py', 'exec'))
+for f_ in ('parts.py', 'town.py'): exec(compile((HERE / f_).read_text('utf8'), f_, 'exec'))
 
-todo = [j for j in jobs if not ONLY or any(j[0] == o or (o.endswith('*') and j[0].startswith(o[:-1])) for o in ONLY)]
+todo = [j for j in jobs if (not ONLY and not j[2].get('town')) or any(j[0] == o or (o.endswith('*') and j[0].startswith(o[:-1])) for o in ONLY)]
 print('共', len(todo), '件', flush=True)
 for name, fn, kw in todo:
     clear(); rng.seed(name); np.random.seed(7); R = random.Random(name).uniform
-    fn(); shoot(name, **kw)
+    fn(); shoot_town(name) if kw.get('town') else shoot(name, **kw)
 print('完成', THEME)

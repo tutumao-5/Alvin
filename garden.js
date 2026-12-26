@@ -1,14 +1,14 @@
-// 测量花园：听想法 → 写初想 → 施工 → 求助与修改 → 合成 → 挑样式 → 小题
+// 测量花园：听想法 → 写初想 → 施工 → 求助与修改 → 合成并摆进花园 → 小题
 (() => {
-  const T = window.GARDEN_TASKS, TASKS = T.tasks, BY = Object.fromEntries(TASKS.map(t => [t.id, t])), KEY = 'alvin-garden-v1';
+  const T = window.GARDEN_TASKS, TASKS = T.tasks, BY = Object.fromEntries(TASKS.map(t => [t.id, t])), KEY = 'alvin-garden-v2', OLD = ['alvin-garden-v1'];
   const NO = '①②③④⑤⑥⑦', $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const DECO0 = { fence: [.9, 3.2], path: [5.6, 5.45], lawn: [1.2, .9], flowerbed: [10.9, 1.1], pond: [4.6, 6.2], pavilion: [5.2, 7.2], sea: [11.4, 7.5] };
+  const DECO0 = { fence: [-.55, 3], path: [5.6, 5.45], lawn: [1.9, .55], flowerbed: [10.4, .5], pond: [.35, 5.6], pavilion: [10.8, 7.3], sea: [3.9, 9.2] };
 
   // ---------- 记录：只追加，不改写 ----------
-  const blank = () => ({ v: 1, theme: 'farm', met: false, open: null, sound: true, name: '艾文的花园', spots: Object.fromEntries(TASKS.map(t => [t.id, { stage: 'new', log: [], hints: 0, style: 0, deco: null, draft: {} }])) });
+  const blank = () => ({ v: 2, place: 'town', met: false, open: null, sound: true, spots: Object.fromEntries(TASKS.map(t => [t.id, { stage: 'new', log: [], hints: 0, deco: null, cut: null, draft: {} }])) });
   let s = blank(), storeOK = true;
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 1) { s = { ...s, ...o, spots: { ...s.spots, ...o.spots } }; } } catch { /* 记录读不出来时从头开始 */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.v === 2) { s = { ...s, ...o, spots: { ...s.spots, ...o.spots } }; } } catch { /* 记录读不出来时从头开始 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { if (storeOK) toast('这台设备存不下记录，先别关掉页面'); storeOK = false; } };
   const rec = (id, type, data) => { s.spots[id].log.push({ type, at: Date.now(), ...data }); save(); };
   const first = id => s.spots[id].log.find(e => e.type === 'first');
@@ -27,10 +27,11 @@
 
   // ---------- 小组件 ----------
   const face = m => `<img alt="" src="${Scene.src('alvin', m)}">`;
-  const pic = n => Scene.src(window.GARDEN_SPRITES[Scene.theme][n] ? Scene.theme : 'farm', n);
+  const pic = n => Scene.src('farm', n);
+  const icon = t => pic(t.no === 7 ? 'sea0' : `ic${t.no}2`);
   let toastT; function toast(m) { const e = $('#toast'); e.textContent = m; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2600); }
   function say(text, mood) { const e = $('#say'); if (!text) { e.className = ''; return; } e.innerHTML = `<p>${esc(text)}</p><button class="ear" aria-label="读给我听"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12.5-.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>`; e.querySelector('button').onclick = () => speak(text); e.className = 'on'; if (mood) Scene.mood(mood); }
-  const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '·' : k}</button>`).join('')}</div>`;
+  const numPad = (unit, val = '') => `<div class="num"><input id="n" inputmode="none" autocomplete="off" maxlength="6" aria-label="填一个数" value="${esc(val)}"><b>${unit}</b></div><div class="pad">${['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '.'].map(k => `<button type="button" data-k="${k}" ${k === 'del' ? 'aria-label="删掉一位"' : k === '.' ? 'aria-label="小数点"' : ''}>${k === 'del' ? '⌫' : k === '.' ? '<i class="dot"></i>' : k}</button>`).join('')}</div>`;
   function wirePad(root, onChange) {
     const i = root.querySelector('#n'); if (!i) return; const fix = v => { v = v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, ''); return v.slice(0, 6); };
     const upd = () => { i.value = fix(i.value); onChange && onChange(i.value); };
@@ -46,14 +47,14 @@
   // ---------- 顶栏与标记 ----------
   function bar() {
     const n = fixedCount();
-    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${teacher ? '老师查看' : esc(T.title)}</b></div>
-      <div class="medals" aria-label="已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${pic('ic' + (t.no === 7 ? '42' : t.no + '2'))}">` : NO[t.no - 1]}</i>`).join('')}</div>
+    $('#bar').innerHTML = `<div class="brand"><span class="leaf"></span><b>${window.Town && Town.on ? '艾文小镇' : teacher ? '老师查看' : esc(T.title)}</b></div>
+      <button class="medals" data-a="orders" aria-label="施工单，已经修好 ${n} 处">${TASKS.map(t => `<i class="${fixed(t.id) ? 'got' : ''}${passed(t.id) ? ' star' : ''}">${fixed(t.id) ? `<img alt="" src="${icon(t)}">` : NO[t.no - 1]}</i>`).join('')}</button>
       <nav>${window.Town ? Town.buttons(teacher) : ''}
       <button data-a="sound" aria-label="${s.sound ? '关掉声音' : '打开声音'}" class="ib ${s.sound ? '' : 'off'}"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg></button>
       <button data-a="teacher" class="${teacher ? 'on' : ''}">${teacher ? '回到花园' : '老师'}</button>
       <button data-a="more" aria-label="更多" class="ib"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></nav>`;
   }
-  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; snd.tap(); ({ sound() { s.sound = !s.sound; save(); bar(); }, teacher() { setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); }, style() { Town.pick(); } })[b.dataset.a](); });
+  $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || busy) return; snd.tap(); ({ orders() { orders(); }, sound() { s.sound = !s.sound; save(); bar(); }, teacher() { if (window.Town && Town.on) { Town.leave(); setTeacher(true); } else setTeacher(!teacher); }, more() { menu(); }, town() { Town.show(); } })[b.dataset.a](); });
   function pins() {
     const box = $('#pins'); box.innerHTML = '';
     for (const t of TASKS) {
@@ -83,14 +84,15 @@
   // ---------- 场景与记录同步 ----------
   function sync(id, snap) {
     const q = s.spots[id], b = builds(id), l = b[b.length - 1];
-    Scene.set(id, { n: l ? l.value : null, ok: !!(l && l.ok), style: q.style, dur: 0, t0: -1e9, fin: -1e9, done: null, deco: q.deco });
+    Scene.set(id, { n: l ? l.value : null, ok: !!(l && l.ok), style: 0, dur: 0, t0: -1e9, fin: -1e9, done: null, deco: q.deco });
   }
-  function syncAll() { TASKS.forEach(t => sync(t.id)); const n = fixedCount(); Scene.setRenew(n === 7 ? 1 : n * .125, true); Scene.setNight(fixed('sea') ? 1 : 0); Scene.setSign(fixed('sea') || s.spots.sea.stage === 'style' ? { x: 1.7, y: 9.1, style: s.spots.sea.style, name: s.name } : null); }
+  const SIGN = { x: 1.7, y: 9.1, style: 0, name: T.title };
+  function syncAll() { TASKS.forEach(t => sync(t.id)); const n = fixedCount(); Scene.setRenew(n === 7 ? 1 : n * .125, true); Scene.setNight(fixed('sea') ? 1 : 0); Scene.setSign(fixed('sea') ? SIGN : null); }
 
   // ---------- 打开一处 ----------
   async function open(id, instant) {
     view = id; s.open = id; save(); const q = s.spots[id], t = BY[id]; $('#pins').classList.add('hide'); say('');
-    if (['merge', 'style'].includes(q.stage)) { show('card', false); Scene.frameTo(id); instant ? Scene.place(id) : Scene.go(id); return q.stage === 'merge' ? merge(id) : styling(id); }
+    if (q.stage === 'merge') { show('card', false); Scene.frameTo(id); instant ? Scene.place(id) : Scene.go(id); return merge(id); }
     show('card', true); Scene.frameTo(id); Scene.setHighlight(q.stage === 'new' ? id : null); card(id);
     if (q.stage === 'test') quiz(id);
     if (instant) Scene.place(id); else await Scene.go(id);
@@ -98,7 +100,7 @@
     if (q.stage === 'new') say(t.alvin.say, 'puzzle'); else if (q.stage === 'try') { const l = builds(id).at(-1); say(result(t, l.value), 'puzzle'); } else if (q.stage === 'teach') say('修好啦！可我还没弄明白，你是怎么算的？', 'happy'); else if (q.stage === 'done') say(t.thanks, 'happy');
   }
   function close() {
-    view = null; s.open = null; save(); ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#hud').className = ''; say(''); Scene.setHighlight(null); Scene.setDecoFocus(null);
+    view = null; s.open = null; save(); ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#hud').className = ''; say(''); Scene.setHighlight(null);
     $('#pins').classList.remove('hide'); $('#modal').className = ''; pins(); bar(); Scene.frameTo(null); Scene.mood('idle'); if (!teacher) Scene.go('home').then(nudge);
   }
   function nudge() { if (view || teacher || !s.met) return; const n = TASKS.filter(t => !fixed(t.id) && !locked(t.id).length); if (n.length) say(fixedCount() ? `${n.map(t => NO[t.no - 1]).join('')}可以动工啦，先去哪儿？` : '这么多要修的！我们先从哪儿开始？'); else if (fixedCount() === 7) say('花园焕然一新啦！点一点，还能看当时的解法。', 'happy'); }
@@ -119,10 +121,11 @@
         ${left ? `<button class="help" data-help><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2V16h5.4v-.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/></svg>${q.hints ? '再给一条提示' : '求助，给一条提示'}</button>` : ''}
         <h3>改成多少？</h3>${numPad(u, d.n || '')}<label class="note"><span>我改了什么，为什么</span><textarea id="why" rows="2" maxlength="160" placeholder="刚才……，现在……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>重新施工</button>`;
     } else if (q.stage === 'teach') {
-      body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p>${t.repair.after}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
-    } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p>${t.solution}</p></div>${timeline(id)}<div class="again"><button data-r="style">换样式</button><button data-r="quiz">${passed(id) ? '再做小题' : '做小题'}</button></div>`;
-    e.innerHTML = head(t) + `<div class="cb"><div class="screen" id="plan"></div>${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>` : ''}${body}</div>`;
-    Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
+      body = `<div class="yes"><b>${t.steps[0].answer} ${u}，正好！</b><p class="stamp">${stamp(id)}</p></div><label class="note big"><span>教教艾文，你是怎么算的？</span><textarea id="why" rows="4" maxlength="200" placeholder="先……，再……">${esc(d.why || '')}</textarea></label>${words(t)}<button class="go" data-go>讲给艾文听</button>`;
+    } else body = `<div class="yes"><b>${t.steps[0].answer} ${u}</b><p class="stamp">${stamp(id)}</p><p>${t.solution}</p></div>${timeline(id)}<button class="help" data-r>${passed(id) ? '再做一次小题' : '做小题'}</button>`;
+    e.innerHTML = head(t) + `<div class="cb"><div class="screen" id="plan"></div>${t.steps[0].draw ? '<p class="cut" id="cut"></p>' : ''}${q.stage === 'new' || q.stage === 'try' ? `<p class="ask">${t.ask}</p>${id === 'sea' ? `<button class="help" data-sheet>${d.sheet ? '收起施工单' : '翻翻前面的施工单'}</button>${d.sheet ? sheets(TASKS.filter(x => T.areas[x.id] && x.id !== 'sea')) : ''}` : ''}` : ''}${body}</div>`;
+    const lines = !!t.steps[0].draw && ['new', 'try'].includes(q.stage), told = () => { const c = $('#cut'); if (c) c.innerHTML = q.cut ? cutText(q.cut) : lines ? '在图上画线：从边上一个点，拉到另一个点。' : ''; }; told();
+    Plan.mount($('#plan'), t, q.stage === 'try' ? q.hints : 0, { line: q.cut && q.cut.line, onLine: lines ? (line, parts) => { if (!line) return toast('线要从图形里面穿过去'); snd.merge(0); q.cut = { line, names: parts.map(p => p.name), same: Math.abs(parts[0].area - parts[1].area) < 1e-6, ok: Plan.known(parts) }; rec(id, 'tool', { what: '画线分割', cut: q.cut }); told(); } : null, ticks: d.ticks, onCut: () => { snd.merge(1); rec(id, 'tool', { what: '把角剪下来拼成了长方形' }); }, onTick: z => { snd.tap(); d.ticks = d.ticks || []; d.ticks.includes(z) ? d.ticks.splice(d.ticks.indexOf(z), 1) : d.ticks.push(z); save(); const top = e.querySelector('.cb').scrollTop; card(id); e.querySelector('.cb').scrollTop = top; } });
     wire(id, e);
   }
   function wire(id, e) {
@@ -130,8 +133,9 @@
     e.querySelector('[data-x]').onclick = () => { snd.tap(); close(); };
     wirePad(e, v => { d.n = v; save(); }); if (box) { box.oninput = () => { d.why = box.value; save(); }; wireWords(e, box); }
     e.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { snd.tap(); d.j = b.dataset.j; if (d.j === 'yes') d.n = ''; save(); card(id); const c = e.querySelector('.cb'); c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); });
+    const sh = e.querySelector('[data-sheet]'); if (sh) sh.onclick = () => { snd.tap(); d.sheet = !d.sheet; if (d.sheet && !q.log.some(x => x.type === 'tool' && x.what === '翻看了前面的施工单')) rec(id, 'tool', { what: '翻看了前面的施工单' }); save(); card(id); };
     const h = e.querySelector('[data-help]'); if (h) h.onclick = () => { snd.tap(); q.hints++; rec(id, 'hint', { n: q.hints, text: t.hints[q.hints - 1] }); card(id); e.querySelector('.cb').scrollTop = 0; say(t.hints[q.hints - 1]); };
-    e.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { snd.tap(); b.dataset.r === 'quiz' ? quiz(id) : styling(id, true); });
+    const again = e.querySelector('[data-r]'); if (again) again.onclick = () => { snd.tap(); quiz(id); };
     if (!go) return;
     const need = (el, m) => { toast(m); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); };
     go.onclick = () => {
@@ -139,11 +143,14 @@
       if (q.stage === 'teach') { if (why.length < 4) return need(box, '多说一点，艾文才听得懂'); rec(id, 'teach', { why }); q.stage = 'merge'; q.draft = {}; save(); snd.good(); show('card', false); say(t.thanks, 'happy'); setTimeout(() => view === id && merge(id), 1500); return; }
       const n = q.stage === 'new' && d.j === 'yes' ? t.alvin.value : val(d.n || '');
       if (n == null || n <= 0) return need(e.querySelector('.num'), '先填一个数'); if (q.stage === 'try' && n === builds(id).at(-1).value) return need(e.querySelector('.num'), '这个数刚才试过了，换一个想想');
+      if (t.steps[0].draw && !q.cut && !(q.stage === 'new' && d.j === 'yes')) { e.querySelector('.cb').scrollTop = 0; return need($('#plan'), '先在图上画一条线，分一分'); }
       if (q.stage === 'try' && why.length < 4) return need(box, '写一写你为什么这样改');
       if (q.stage === 'new') rec(id, 'first', { agree: d.j === 'yes', value: n, why }); else rec(id, 'revise', { from: builds(id).at(-1).value, value: n, why, hints: q.hints });
       work(id, n, q.stage === 'new');
     };
   }
+
+  const cutText = c => `画线分成了${c.names[0] === c.names[1] ? `<b class="ca">两个${c.same ? '一样的' : ''}${c.names[0]}</b>` : `<b class="ca">${c.names[0]}</b>和<b class="cb2">${c.names[1]}</b>`}${c.ok ? '。' : '，有一块还不好算，可以重新画。'}`;
 
   // ---------- 施工 ----------
   async function work(id, n, isFirst) {
@@ -157,55 +164,47 @@
 
   // ---------- 合成 ----------
   function merge(id) {
-    const t = BY[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); say(''); $('#hud').className = '';
-    const cell = medals ? [0, 2, 4, 5, 7, 9] : [1, 3, 5, 8], N = 10; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: cell[i], icon: medals ? TASKS[i].no + '2' : null })), sel = null;
-    const total = list.reduce((a, b) => a + b, 0), art = i => medals ? (i.v === total ? pic('sign0') : pic('medal')) : pic(`ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
-    tray.innerHTML = `<div class="mg"><div class="mh"><h2>${medals ? '把纪念章合成花园招牌' : `得到 ${total} ${unit}材料，合成${m.names[2]}`}</h2><p>${medals ? '拖到一起，六枚合成一块招牌' : '把一样的拖到一起'}</p><div class="chain">${(medals ? [['medal', m.names[0]], ['sign0', m.names[2]]] : m.names.map((n, i) => [`ic${t.no}${i}`, n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${pic(a)}">${n}</span>`).join('')}</div></div><div class="board">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
+    const t = BY[id], m = t.merge, medals = !!m.medals, unit = medals ? '枚' : m.unit, list = medals ? [1, 1, 1, 1, 1, 1] : m.pieces, tray = $('#tray'); show('card', false); $('#card').innerHTML = ''; say(''); $('#hud').className = '';
+    const N = list.length; let items = list.map((v, i) => ({ k: i, v, tier: 0, c: i, icon: medals ? TASKS[i].no + '2' : null })), sel = null;
+    const total = list.reduce((a, b) => a + b, 0), top = medals ? 'sign0' : { lawn: 'lawn0', pond: 'pond0' }[id] || `ic${t.no}2`, art = i => pic(medals ? (i.v === total ? top : 'medal') : i.tier === 2 ? top : `ic${t.no}${i.tier}`), nm = i => medals ? (i.v === total ? m.names[2] : m.names[0]) : m.names[i.tier];
+    tray.innerHTML = `<div class="mg"><div class="mh"><h2>合成${m.names[2]}</h2><p>${medals ? '把六枚纪念章拖到一起' : `材料一共 ${total} ${unit}，两个一样的拖到一起`}</p><div class="chain">${(medals ? [['medal', m.names[0]], ['sign0', m.names[2]]] : m.names.map((n, i) => [i === 2 ? top : `ic${t.no}${i}`, n])).map(([a, n], i) => `${i ? '<i></i>' : ''}<span><img alt="" src="${pic(a)}">${n}</span>`).join('')}</div></div><div class="board" style="--n:${N}">${Array.from({ length: N }, () => '<div class="cell"></div>').join('')}</div></div>`;
     const board = tray.querySelector('.board'), cellsE = [...board.children];
     const draw = pop => { cellsE.forEach(c => c.innerHTML = ''); items.forEach(i => { const b = document.createElement('button'); b.className = `item t${medals ? (i.v > 1 ? 1 : 0) : i.tier}${sel === i ? ' sel' : ''}${pop === i ? ' pop' : ''}`; b.setAttribute('aria-label', `${nm(i)} ${i.v} ${unit}`); b.innerHTML = `<img alt="" draggable="false" src="${art(i)}">${medals && i.icon && i.v === 1 ? `<img alt="" class="em" src="${pic('ic' + i.icon)}">` : ''}<em>${i.v} ${unit}</em>`; cellsE[i.c].append(b); i.el = b; drag(b, i); }); };
     const join = (a, b) => {
       if (a === b) return; if (!medals && a.tier !== b.tier) { snd.oops(); toast('要两个一样的才能合成'); sel = null; return draw(); }
       items = items.filter(x => x !== a); const eq = `${a.v} + ${b.v} = ${a.v + b.v}`; b.v += a.v; b.tier++; sel = null; snd.merge(b.tier); draw(b); const f = document.createElement('strong'); f.className = 'eq'; f.textContent = eq; cellsE[b.c].append(f); burst(b.el);
-      if (items.length === 1) { b.c = b.c; setTimeout(done, 900); }
+      if (items.length === 1) setTimeout(done, 900);
     };
-    const at = (x, y) => items.find(i => { const r = i.el.getBoundingClientRect(); return x > r.left - 14 && x < r.right + 14 && y > r.top - 14 && y < r.bottom + 14; });
     function drag(b, i) {
       let sx, sy, moved, on = false;
       b.onpointerdown = e => { on = true; moved = false; sx = e.clientX; sy = e.clientY; b.setPointerCapture(e.pointerId); b.classList.add('drag'); e.preventDefault(); };
       b.onpointermove = e => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 6) moved = true; b.style.transform = `translate(${dx}px,${dy}px) scale(1.12)`; b.style.pointerEvents = 'none'; const h = items.find(o => o !== i && hit(o, e)); items.forEach(o => o.el.classList.toggle('over', o === h)); };
       const hit = (o, e) => { const r = o.el.getBoundingClientRect(); return e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14; };
-      b.onpointerup = e => { if (!on) return; on = false; b.classList.remove('drag'); b.style.pointerEvents = ''; const h = items.find(o => o !== i && hit(o, e)); if (moved) { if (h) return join(i, h); const c = cellsE.findIndex(c => { const r = c.getBoundingClientRect(); return !c.querySelector('.item') && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }); if (c >= 0) i.c = c; return draw(); } b.style.transform = ''; tap(i); };
+      b.onpointerup = e => { if (!on) return; on = false; b.classList.remove('drag'); b.style.pointerEvents = ''; const h = items.find(o => o !== i && hit(o, e)); if (moved) { if (h) return join(i, h); return draw(); } b.style.transform = ''; tap(i); };
       b.onpointercancel = () => { on = false; draw(); };
       b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(i); } };
     }
     const tap = i => { snd.tap(); if (sel && sel !== i) return join(sel, i); sel = sel === i ? null : i; draw(); };
-    const done = () => { if (view !== id) return; snd.good(); rec(id, 'merge', { total, unit }); const b = items[0]; tray.querySelector('.mg').classList.add('fin'); tray.querySelector('.mh').innerHTML = `<h2>${medals ? '花园招牌做好了' : `${m.names[2]}做好了`}</h2><p class="sum">${list.join(' + ')} = ${total} ${unit}</p><button class="go" data-ok>去挑样式</button>`; board.innerHTML = `<div class="final"><img alt="" src="${art(b)}"></div>`; tray.querySelector('[data-ok]').onclick = () => { snd.tap(); s.spots[id].stage = 'style'; save(); styling(id); }; tray.querySelector('[data-ok]').focus({ preventScroll: true }); };
+    const done = () => { if (view !== id) return; snd.good(); rec(id, 'merge', { total, unit }); const b = items[0]; tray.querySelector('.mg').classList.add('fin'); tray.querySelector('.mh').innerHTML = `<h2>${medals ? '花园招牌做好了' : `${m.names[2]}做好了`}</h2><p class="sum">${medals ? '六枚纪念章，合成一块招牌' : `${list.join(' + ')} = ${total} ${unit}`}</p><button class="go" data-ok>摆进花园</button>`; board.innerHTML = `<div class="final"><span><img alt="" src="${art(b)}">${medals ? `<b>${T.title}</b>` : ''}</span></div>`; tray.querySelector('[data-ok]').onclick = () => install(id, board.querySelector('.final img'), m.names[2]); tray.querySelector('[data-ok]').focus({ preventScroll: true }); };
     draw(); show('tray', true); Scene.frameTo(id);
   }
   function burst(el) { const r = el.getBoundingClientRect(), f = $('#float'); for (let i = 0; i < 12; i++) { const d = document.createElement('i'), a = i / 12 * 6.28; d.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--x:${Math.cos(a) * 74}px;--y:${Math.sin(a) * 74}px;background:${['#ffb515', '#64ffcc', '#ff866b', '#fff'][i % 4]}`; f.append(d); setTimeout(() => d.remove(), 700); } }
 
-  // ---------- 挑样式、摆装饰 ----------
-  let decoDrag = null;
-  function styling(id, again) {
-    const t = BY[id], q = s.spots[id], tray = $('#tray'), names = t.styles[Scene.theme] || t.styles.farm; if (!q.deco) q.deco = [...DECO0[id]]; show('card', false); $('#card').innerHTML = ''; say('');
-    const render = () => {
-      tray.innerHTML = `<div class="st"><div class="mh"><h2>${id === 'sea' ? '给花园起个名字' : `挑一种喜欢的${t.repair.material}`}</h2>${id === 'sea' ? `<input id="gname" maxlength="8" value="${esc(s.name)}" aria-label="花园名字">` : ''}<p class="dn"><img alt="" src="${pic('deco' + t.no)}">送你一个${t.deco}，在花园里拖一拖，摆到喜欢的地方</p><button class="go" data-ok>就这样摆</button></div><div class="opts">${names.map((n, i) => `<button data-s="${i}" class="${q.style === i ? 'on' : ''}"><canvas></canvas><b>${n}</b></button>`).join('')}</div></div>`;
-      tray.querySelectorAll('[data-s]').forEach(b => { Scene.thumb(b.querySelector('canvas'), id, +b.dataset.s); b.onclick = () => { q.style = +b.dataset.s; save(); snd.merge(q.style); Scene.set(id, { style: q.style }); if (id === 'sea') put(); else Scene.party(Math.min(11, t.pin[0]), Math.min(7.5, t.pin[1]), 18); tray.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); }; });
-      const g = tray.querySelector('#gname'); if (g) g.oninput = () => { s.name = g.value.trim() || '艾文的花园'; save(); put(); };
-      tray.querySelector('[data-ok]').onclick = () => { snd.good(); decoDrag = null; Scene.setDecoFocus(null); rec(id, 'style', { style: names[q.style], theme: Scene.theme, deco: t.deco, at2: q.deco }); show('tray', false); tray.innerHTML = ''; if (again) { open(id, true); return; } finish(id); };
-    };
-    const put = () => { if (id === 'sea') Scene.setSign({ x: 1.7, y: 9.1, style: q.style, name: s.name }); };
-    render(); put(); Scene.set(id, { deco: q.deco, style: q.style }); Scene.setDecoFocus(id); decoDrag = id; show('tray', true); Scene.frameTo(id === 'sea' ? null : id);
+  // ---------- 摆进花园 ----------
+  async function install(id, img, name) {
+    const q = s.spots[id], t = BY[id]; if (busy) return; busy = true; snd.tap(); rec(id, 'place', { part: name, style: t.style, gift: t.deco }); q.deco = [...DECO0[id]]; q.stage = 'test'; save();
+    const r = img.getBoundingClientRect(), f = img.cloneNode(); f.className = 'fly'; f.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; $('#float').append(f); show('tray', false); Scene.frameTo(id === 'sea' ? null : id); await wait(260);
+    const p = id === 'sea' ? Scene.toScreen(SIGN.x, SIGN.y, .8) : Scene.toScreen(Math.min(10, t.pin[0]), t.pin[1]); f.style.transform = `translate(${p[0] - r.left - r.width / 2}px,${p[1] - r.top - r.height / 2}px) scale(.45)`; f.style.opacity = .2; await wait(560); f.remove(); $('#tray').innerHTML = '';
+    snd.merge(2); Scene.party(Math.min(11, t.pin[0]), Math.min(7.6, t.pin[1]), 40); if (id === 'sea') Scene.setSign(SIGN); await wait(260); Scene.set(id, { deco: q.deco, decoT: performance.now() / 1000 }); setTimeout(() => snd.merge(0), 560);
+    if (id !== 'sea') { say(`送你一个${t.deco}，摆在这儿正好！`, 'happy'); await wait(1900); } busy = false; if (view === id) finish(id);
   }
-  const stage = $('#stage'); let hold = null;
-  stage.addEventListener('pointerdown', e => { if (!decoDrag) { if (!view && !busy && !teacher) { const [x, y] = Scene.toGround(e.clientX, e.clientY), t = TASKS.find(t => t.id !== 'fence' && t.id !== 'sea' && Scene.inPoly(t.poly, x, y)); if (t) document.querySelector(`.pin[data-id=${t.id}]`).click(); } return; } const d = s.spots[decoDrag].deco, p = Scene.toScreen(d[0], d[1], .4); if (Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < 74) { hold = { id: decoDrag, dx: p[0] - e.clientX, dy: p[1] - e.clientY + .4 * Scene.cam.k * .62, from: [...d] }; stage.setPointerCapture(e.pointerId); } });
-  stage.addEventListener('pointermove', e => { if (!hold) return; const g = Scene.toGround(e.clientX + hold.dx, e.clientY + hold.dy), d = s.spots[hold.id].deco; d[0] = Math.max(.3, Math.min(11.7, g[0])); d[1] = Math.max(.3, Math.min(7.8, g[1])); });
-  stage.addEventListener('pointerup', () => { if (!hold) return; const d = s.spots[hold.id].deco, wet = Scene.inPoly(Scene.POLY.pond, ...d) && hold.id !== 'pond', way = Scene.inPoly(Scene.POLY.path, ...d); if (wet || way) { toast(wet ? '这儿是水池，会掉进去的' : '摆在这儿会挡住小路'); d[0] = hold.from[0]; d[1] = hold.from[1]; } else snd.merge(0); hold = null; save(); });
+  const stage = $('#stage');
+  stage.addEventListener('pointerdown', e => { if (view || busy || teacher) return; const [x, y] = Scene.toGround(e.clientX, e.clientY), t = TASKS.find(t => t.id !== 'fence' && t.id !== 'sea' && Scene.inPoly(t.poly, x, y)); if (t) document.querySelector(`.pin[data-id=${t.id}]`).click(); });
 
   // ---------- 修好一处 ----------
   async function finish(id) {
-    const q = s.spots[id], before = TASKS.filter(t => locked(t.id).length).map(t => t.id); q.stage = 'test'; save(); bar(); const n = fixedCount(); Scene.setRenew(n === 7 ? 1 : n * .125);
-    if (id === 'sea') return finale(); const opened = before.filter(x => !locked(x).length); if (opened.length) toast(`${opened.map(x => NO[BY[x].no - 1] + BY[x].title).join('、')}可以动工了`);
+    const opened = TASKS.filter(t => t.requires.includes(id) && !locked(t.id).length).map(t => t.id); bar(); const n = fixedCount(); Scene.setRenew(n === 7 ? 1 : n * .125);
+    if (id === 'sea') return finale(); if (opened.length) toast(`${opened.map(x => NO[BY[x].no - 1] + BY[x].title).join('、')}可以动工了`);
     quiz(id);
   }
   async function finale() { busy = true; show('tray', false); Scene.frameTo(null); Scene.setNight(1); Scene.go('sea'); snd.big(); for (let i = 0; i < 5; i++) { Scene.party(1 + Math.random() * 10, 1 + Math.random() * 6, 60); await wait(420); } say('全园焕然一新！谢谢你，小师傅！', 'happy'); await wait(2600); busy = false; quiz('sea'); }
@@ -219,19 +218,24 @@
     m.querySelector('[data-go]').onclick = async () => {
       const v = val(m.querySelector('#n').value); if (v == null) return toast('先填一个数'); const ok = v === tr.answer; rec(id, 'transfer', { value: v, ok, why: m.querySelector('#tw').value.trim(), nth: q.log.filter(e => e.type === 'transfer').length + 1 });
       if (!ok) { snd.oops(); m.querySelector('.fb').textContent = `${v} ${tr.unit}还不对。再读一读题，画个图想想。`; m.querySelector('.paper').classList.remove('miss'); void m.offsetWidth; m.querySelector('.paper').classList.add('miss'); return; }
-      q.stage = 'done'; q.draft = {}; save(); snd.big(); m.innerHTML = `<div class="paper win"><div class="medal"><img alt="" src="${pic('medal')}"><img alt="" class="em" src="${pic('ic' + (t.no === 7 ? '42' : t.no + '2'))}"></div><h2>${tr.answer} ${tr.unit}，对了！</h2><p>${NO[t.no - 1]} ${t.title}纪念章归你啦</p><button class="go" data-ok>${fixedCount() === 7 ? '看看花园' : '去修下一处'}</button></div>`;
-      m.querySelector('[data-ok]').onclick = () => { snd.tap(); m.className = ''; close(); };
+      q.stage = 'done'; q.draft = {}; save(); snd.big(); m.innerHTML = `<div class="paper win"><div class="medal"><img alt="" src="${pic('medal')}"><img alt="" class="em" src="${icon(t)}"></div><h2>${tr.answer} ${tr.unit}，对了！</h2><p>${NO[t.no - 1]} ${t.title}纪念章归你啦</p><button class="go" data-ok>${id === 'sea' && window.Town ? '回小镇看看' : fixedCount() === 7 ? '看看花园' : '去修下一处'}</button></div>`;
+      m.querySelector('[data-ok]').onclick = () => { snd.tap(); m.className = ''; close(); if (id === 'sea' && window.Town) Town.show(); };
     };
   }
+
+  // ---------- 施工单：占地与用量一起记 ----------
+  const stamp = id => { const t = BY[id], a = T.areas[id]; return `${a ? `<span>占地 <b>${a}</b> 平方米</span>` : '<span>围在四周</span>'}${id === 'sea' ? '' : `<span>用${t.repair.material} <b>${t.repair.amount}</b> ${t.repair.unit}</span>`}`; };
+  const sheets = list => `<ul class="sheets">${list.map(t => `<li class="${fixed(t.id) ? '' : 'no'}"><b>${NO[t.no - 1]} ${t.title}</b><div>${fixed(t.id) ? stamp(t.id) : '<span>还没修好</span>'}</div></li>`).join('')}</ul>`;
+  function orders() { const m = $('#modal'); m.innerHTML = `<div class="paper"><button class="x" data-x aria-label="关上">×</button><h2>施工单</h2>${sheets(TASKS)}</div>`; m.className = 'on'; m.querySelector('[data-x]').onclick = () => { snd.tap(); m.className = ''; }; }
 
   // ---------- 过程 ----------
   const clock = t => new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
   function timeline(id, tea) {
     const t = BY[id], u = t.steps[0].unit, L = s.spots[id].log; if (!L.length) return '<p class="none">这里还没有记录。</p>'; let h = 0;
     const row = (c, k, b, x = '', at) => `<li class="${c}"><b>${k}</b><div>${b}${x ? `<q>${esc(x)}</q>` : ''}</div>${tea ? `<time>${clock(at)}</time>` : ''}</li>`;
-    return `<ol class="line">${L.map((e, i) => e.type === 'first' ? row('a', '最初的判断', `${e.agree ? '同意艾文，' : '没有照艾文说的，'}写了 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'build' ? row(e.ok ? 'ok' : 'bad', '施工', `${t.repair.verb} ${e.value} ${u}。${e.scene}${tea ? ` <button class="lnk" data-play="${i}">看当时的样子</button>` : ''}${tea && !e.ok && mistake(t, e.value) ? `<i>可能是${mistake(t, e.value).why}</i>` : ''}`, '', e.at) : e.type === 'hint' ? row('h', `求助 ${e.n}`, e.text, '', e.at) : e.type === 'tool' ? row('h', '动手', e.what, '', e.at) : e.type === 'revise' ? row('r', '修改', `${e.from} 改成 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'teach' ? row('r', '讲给艾文听', '', e.why, e.at) : e.type === 'transfer' ? row(e.ok ? 'ok' : 'bad', '小题', `第 ${e.nth} 次写 <strong>${e.value} ${t.transfer.unit}</strong>，${e.ok ? '做对了' : '不对'}`, e.why, e.at) : e.type === 'style' && tea ? row('s', '样式', `选了${e.style}，摆了${e.deco}`, '', e.at) : '').join('')}</ol>`;
+    return `<ol class="line">${L.map((e, i) => e.type === 'first' ? row('a', '最初的判断', `${e.agree ? '同意艾文，' : '没有照艾文说的，'}写了 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'build' ? row(e.ok ? 'ok' : 'bad', '施工', `${t.repair.verb} ${e.value} ${u}。${e.scene}${tea ? ` <button class="lnk" data-play="${i}">看当时的样子</button>` : ''}${tea && !e.ok && mistake(t, e.value) ? `<i>可能是${mistake(t, e.value).why}</i>` : ''}`, '', e.at) : e.type === 'hint' ? row('h', `求助 ${e.n}`, e.text, '', e.at) : e.type === 'tool' ? row('h', '动手', e.cut ? `${cutText({ ...e.cut, ok: true })}${Plan.mini(t, e.cut.line)}` : e.what, '', e.at) : e.type === 'revise' ? row('r', '修改', `${e.from} 改成 <strong>${e.value} ${u}</strong>`, e.why, e.at) : e.type === 'teach' ? row('r', '讲给艾文听', '', e.why, e.at) : e.type === 'transfer' ? row(e.ok ? 'ok' : 'bad', '小题', `第 ${e.nth} 次写 <strong>${e.value} ${t.transfer.unit}</strong>，${e.ok ? '做对了' : '不对'}`, e.why, e.at) : '').join('')}</ol>`;
   }
-  const brief = id => { const f = first(id); if (!f) return '还没开始'; const L = s.spots[id].log, b = builds(id), a = BY[id].steps[0], hn = L.filter(e => e.type === 'hint').length, tr = L.filter(e => e.type === 'transfer'); return `先写 ${f.value} ${a.unit}${b.length > 1 ? `，改了 ${b.length - 1} 次` : f.value === a.answer ? '，一次做对' : ''}，${hn ? `看了 ${hn} 条提示` : '没有求助'}，${tr.length ? (tr[0].ok ? '小题独立做对' : tr.some(e => e.ok) ? `小题第 ${tr.findIndex(e => e.ok) + 1} 次做对` : '小题还没做对') : '小题还没做'}`; };
+  const brief = id => { const f = first(id); if (!f) return '还没开始'; const L = s.spots[id].log, b = builds(id), a = BY[id].steps[0], hn = L.filter(e => e.type === 'hint').length, tr = L.filter(e => e.type === 'transfer'); return [`先写 ${f.value} ${a.unit}`, b.length > 1 ? `改了 ${b.length - 1} 次` : f.value === a.answer ? '一次做对' : '', hn ? `看了 ${hn} 条提示` : '没有求助', tr.length ? (tr[0].ok ? '小题独立做对' : tr.some(e => e.ok) ? `小题第 ${tr.findIndex(e => e.ok) + 1} 次做对` : '小题还没做对') : '小题还没做'].filter(Boolean).map((x, i, l) => `<span class="nb">${x}${i < l.length - 1 ? '，' : ''}</span>`).join(''); };
   function setTeacher(on) { if (on && view) close(); if (!on && view) sync(view); teacher = on; view = null; show('card', on); document.body.classList.toggle('teach', on); if (on) { say(''); overview(); } else { $('#card').innerHTML = ''; syncAll(); Scene.go('home').then(nudge); } Scene.frameTo(null); bar(); pins(); $('#pins').classList.remove('hide'); }
   function overview() {
     view = null; Scene.setHighlight(null); $('#card').innerHTML = `<header class="ch"><span class="no">师</span><div><h2>学习过程</h2><small>点花园里任意一处，看当时怎么想的</small></div></header><div class="cb"><ul class="sum7">${TASKS.map(t => `<li><button data-v="${t.id}" ${first(t.id) ? '' : 'disabled'}><b>${NO[t.no - 1]} ${t.title}</b><span>${brief(t.id)}</span></button></li>`).join('')}</ul><button class="lnk" data-dl>导出记录</button></div>`;
@@ -240,7 +244,7 @@
   }
   function review(id) {
     if (view && view !== id) sync(view); const t = BY[id]; view = id; Scene.frameTo(id); Scene.setHighlight(id); $('#pins').classList.add('hide');
-    $('#card').innerHTML = `<header class="ch"><span class="no">${t.no}</span><div><h2>${t.title}</h2><small>${t.topic}</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb"><p class="ask">${t.ask}</p><p class="brief">${brief(id)}</p>${timeline(id, true)}<details><summary>参考算法</summary><p>${t.solution}</p><p>小题：${t.transfer.ask} ${t.transfer.answer} ${t.transfer.unit}</p></details></div>`;
+    $('#card').innerHTML = `<header class="ch"><span class="no">${t.no}</span><div><h2>${t.title}</h2><small>${t.topic}</small></div><button class="x" data-x aria-label="回到总览">×</button></header><div class="cb"><p class="ask">${t.ask}</p><p class="brief">${brief(id)}</p>${fixed(id) ? `<p class="stamp">${stamp(id)}</p>` : ''}${timeline(id, true)}<details><summary>参考算法</summary><p>${t.solution}</p><p>小题：${t.transfer.ask} ${t.transfer.answer} ${t.transfer.unit}</p></details></div>`;
     $('#card [data-x]').onclick = () => { snd.tap(); sync(id); $('#pins').classList.remove('hide'); Scene.frameTo(null); overview(); };
     $('#card').querySelectorAll('[data-play]').forEach(b => b.onclick = async () => { if (busy) return; busy = true; const e = s.spots[id].log[+b.dataset.play]; Scene.setHighlight(null); await Scene.build(id, e.value, e.ok); busy = false; });
   }
@@ -252,8 +256,8 @@
     m.querySelector('[data-reset]').onclick = () => { m.innerHTML = `<div class="paper"><h2>真的从头开始吗？</h2><p>修好的花园和写过的想法都会清掉，找不回来。</p><div class="pick2"><button data-no>不清</button><button class="warn" data-yes>清掉，从头开始</button></div></div>`; m.querySelector('[data-no]').onclick = off; m.querySelector('[data-yes]').onclick = reset; };
   }
   function reset() {
-    try { localStorage.removeItem(KEY); } catch { /* 忽略 */ } s = blank(); teacher = false; view = null; busy = false; decoDrag = null; document.body.classList.remove('teach');
-    ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#modal').className = ''; $('#pins').classList.remove('hide'); say(''); Scene.setHighlight(null); Scene.setDecoFocus(null); syncAll(); Scene.place('home'); Scene.frameTo(null); bar(); pins(); window.Town ? Town.fresh() : intro();
+    try { [KEY, ...OLD].forEach(k => localStorage.removeItem(k)); } catch { /* 忽略 */ } s = blank(); teacher = false; view = null; busy = false; document.body.classList.remove('teach');
+    ['card', 'tray'].forEach(k => show(k, false)); $('#card').innerHTML = $('#tray').innerHTML = ''; $('#modal').className = ''; $('#pins').classList.remove('hide'); say(''); Scene.setHighlight(null); syncAll(); Scene.place('home'); Scene.frameTo(null); bar(); pins(); window.Town ? Town.fresh() : intro();
   }
   function intro() {
     const m = $('#modal'); m.innerHTML = `<div class="paper hello">${face('happy')}<div><h1>${T.title}</h1><p>“${T.intro}”</p><button class="go" data-ok>我来教你</button></div></div>`; m.className = 'on'; m.querySelector('[data-ok]').onclick = () => { snd.good(); m.className = ''; s.met = true; save(); nudge(); };
@@ -261,8 +265,8 @@
 
   window.Garden = { get state() { return s; }, save, bar, pins, syncAll, intro, nudge, open, close, toast, snd, setTeacher, fixedCount, pic, face, layout, get view() { return view; }, get busy() { return busy; } };
   (async () => {
-    await Promise.all([Scene.load('alvin'), Scene.setTheme(window.GARDEN_SPRITES[s.theme] ? s.theme : 'farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
-    if (Scene.theme !== 'farm') Scene.load('farm'); bar(); pins(); syncAll(); layout(); Scene.start(); $('#boot').className = 'off';
+    await Promise.all([Scene.load('alvin'), Scene.setTheme('farm'), document.fonts ? Promise.race([document.fonts.load('900 20px "Alvin Round"', '花园'), wait(1500)]).catch(() => 0) : 0]);
+    bar(); pins(); syncAll(); layout(); Scene.start(); $('#boot').className = 'off';
     if (window.Town && Town.boot()) return; if (!s.met) intro(); else if (s.open) open(s.open, true); else nudge();
   })();
 })();
