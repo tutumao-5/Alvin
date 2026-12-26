@@ -44,7 +44,7 @@ function session(store=new Map(),trial=false,options={}){
    run('tutorDiary();exportSummary();dlg.close()')
    const {name,blob}=downloads.at(-1)
    const text=await blob.text(),data=JSON.parse(text)
-   assert.equal(name,'Alvin-08-'+data.learner.slice(0,8)+'.json')
+   assert.equal(name,'Elvin-08-'+data.learner.slice(0,8)+'.json')
    assert.equal(data.trial,trial)
    assert.ok(!text.includes('平方米')&&!text.includes('events')&&!text.includes('teacherNote'))
    return data
