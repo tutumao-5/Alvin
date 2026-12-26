@@ -1,0 +1,31 @@
+# 本机学习记录、密钥与开发环境
+/Alvin.json
+/Alvin (*).json
+/Alvin-记录*.json
+/.env
+.env.*
+*.key
+*.pem
+node_modules/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# 演示截图、自动备份和旧版单文件网页
+/*.png
+*.blend[0-9]*
+*.blend@
+/Alvin.html
+/Alvin-Invite.html
+/Alvin-Walk.html
+/review-template.txt
+*.log
+*.tmp
+
+# 只保留项目生成的两份打印材料
+*.pdf
+!/Alvin-guide.pdf
+!/Alvin-student.pdf

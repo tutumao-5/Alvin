@@ -1,0 +1,37 @@
+.unit-tools,.uweek,.upick,.umark{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unit-tools button,.unit-staff button:not(.primary),.ulist button{padding:9px 13px;font-size:14px}
+.uweek{margin:18px 0 14px;flex-wrap:nowrap}
+.uweek button{flex:1;white-space:nowrap}
+.uweek .marked{background:var(--green);color:#fff}
+.upick{font-weight:700;color:#326559}
+.upick select{min-width:0;flex:1;border-radius:12px;border:1px solid #b1d6ca;background:white;padding:9px 12px;color:#154f4c;font-weight:700;cursor:pointer}
+.uhead{margin:19px 0 10px}
+.uhead h3{font-size:18px;margin:4px 0}
+.usplit{display:grid;grid-template-columns:1fr 1.05fr;gap:14px;align-items:center;margin:10px 0 16px}
+.usplit p{font-size:14px;margin:4px 0}
+.unit-art{display:block;width:100%;background:#f3faf7;border-radius:18px;max-width:580px;margin:12px auto}
+.unit-staff .unit-art{margin:0}
+.umark{margin:16px 0 20px}
+.ulist{border-top:1px solid #dae8e1;padding:12px 3px;line-height:1.75;font-size:15px}
+.ulist summary,dialog summary{cursor:pointer;color:#136b60;font-weight:700}
+.caution{font-size:14px;color:#55746c}
+.unit-staff>.notice,.unit-staff .notice{line-height:1.72}
+.unit-staff small button{margin:4px 1px}
+.unit-staff>div,.unit-work>section,.unit-staff .line,.unit-work p{min-width:0;overflow-wrap:anywhere}
+.unit-work .utask{font-size:18px;font-weight:600;color:#224c4c}
+.unit-work .actions{justify-content:center;margin:16px 0;flex-wrap:wrap;align-items:center}
+.talk .usend{width:100%;background:var(--green);color:white;font-size:16px;margin-top:10px}
+.talk .usend:hover{background:#066455}
+.unit-work .alvin{color:var(--green)}
+#answer{margin-top:12px}
+@media(min-width:951px){.cols.unit-staff{grid-template-columns:1.18fr 1fr}}
+@media(max-width:950px){.cols.unit-staff,.cols.unit-work{grid-template-columns:1fr}}
+@media(max-width:630px){
+.usplit{grid-template-columns:1fr;gap:8px}
+.unit-staff .uweek button{font-size:13px;padding:9px 3px}
+.upick{display:block}.upick select{display:block;width:100%;margin:6px 0}
+.unit-staff .umark button{font-size:14px;padding:9px 11px}
+.unit-tools button{font-size:13px;padding:7px 8px}
+.uweek{gap:5px}.unit-work .utask{font-size:16px}
+.unit-work .actions{gap:6px}.unit-work .actions button{padding:10px 12px}
+}

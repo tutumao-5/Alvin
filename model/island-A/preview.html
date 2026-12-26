@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alvin 艾文 · 前院广场白模</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#233d40;font:15px/1.55 "Microsoft YaHei",sans-serif}header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:auto;max-width:1500px;padding:16px 3vw}b{font-size:18px}strong{color:#047462;font-size:24px;margin-right:15px}button{font:inherit;font-size:14px;border:1px solid #c5d7d9;background:#fff;color:inherit;padding:8px 15px;cursor:pointer;border-radius:30px}button[aria-pressed=true]{background:#115c58;border-color:#115c58;color:white}button:hover{box-shadow:0 3px 12px #17464524}main{width:min(96vw,calc((100dvh - 168px)*1.29));margin:auto;position:relative}main.top{width:min(96vw,calc(100dvh - 168px))}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}img{display:block;width:100%;border-radius:20px}nav{display:flex;gap:6px;flex-wrap:wrap}.tag{position:absolute;transform:translate(-50%,-50%);border-radius:20px;color:#233d40;background:#fffef2ed;font-size:clamp(10px,1vw,15px);padding:4px 10px;font-weight:bold;box-shadow:0 2px 5px #12272118;white-space:nowrap}footer{color:#486066;justify-content:center;text-align:center}small{color:#526e70;font-size:13px}#status{font-weight:bold;color:#075e58}
+@media(max-width:740px){main,main.top{width:97vw}button{padding:7px 10px;font-size:13px}.tag{padding:2px 4px}header{justify-content:center}footer{font-size:13px}}
+</style><body>
+<header><div><strong>Alvin</strong><b>前院广场</b>　<small>方案 A · 布局白模</small></div><nav><button onclick="view(0)">待建</button><button onclick="view(1)">铺装示意</button><button onclick="view(2)">俯视布局</button></nav><button id="label" onclick="labels()">区域名称</button></header>
+<main><img src="island.png" alt="圆盘小镇主屋与前院"><svg id="bricks" viewBox="0 0 1600 1240" style="display:none"></svg><div id="tags" hidden></div></main>
+<footer><span id="status"></span><span>保留六个外圈区域与南侧海湾。青绿色用于标识广场，模型暂未上色。</span></footer>
+<script>
+let pos=0
+function xy(u,v){const x=-3.3+.8*u+.3*v,y=-4.59+.4*v,k=1600/36.06
+return [800+x*k,620-k*(25.1*y-31*1.255)/Math.hypot(31,25.1)].join(',')}
+for(let i=0;i<36;i++){
+ const x=i%6,y=Math.floor(i/6)
+ const tile=document.createElementNS('http://www.w3.org/2000/svg','polygon')
+ tile.setAttribute('points',[[.032,.033],[.968,.033],[.968,.967],[.032,.967]].map(([u,v])=>xy(x+u,y+v)).join(' '))
+ tile.setAttribute('fill',(x+y)%2?'#d1f8e5':'#41ae9e');document.querySelector('#bricks').append(tile)
+}
+const tags=document.querySelector('#tags'),label=document.querySelector('#label')
+function labels(){tags.hidden=!tags.hidden;label.setAttribute('aria-pressed',!tags.hidden)}
+function view(i){
+pos=i;document.querySelector('main').classList.toggle('top',i===2)
+document.querySelector('img').src=['island.png','island.png','plan.png'][i];document.querySelector('#bricks').style.display=i===1?'block':'none'
+document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+const points=i===2?[[50,34],[20,23],[50,6],[80,22],[81,51],[50,77],[20,57]]:[[50,34],[20,22],[50,5],[79,18],[81,48],[50,73],[19,49]]
+tags.innerHTML=points.map(([x,y],k)=>'<span class="tag" style="left:'+x+'%;top:'+y+'%">'+['艾文之家','测量花园','天文台','风车菜园','双屋溪桥','沙滩海湾','密铺画室'][k]+'</span>').join('')
+document.querySelector('#status').textContent=['建设用地　12 米 × 6 米 = 72 平方米','网页叠加示意　6 行 × 6 块 = 36 块','俯视　每块砖底 2 米、高 1 米'][i]
+}
+view(0);window.onkeydown=e=>{if(e.key==='ArrowRight')view((pos+1)%3);if(e.key==='ArrowLeft')view((pos+2)%3)}
+</script></body></html>
